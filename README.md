@@ -26,6 +26,7 @@
 - 概念レベルの使い方（1サイクル）: [`docs/14_usage_concept.md`](docs/14_usage_concept.md)
 - まじのベイズ（正確な推論）: [`docs/15_bayesian_inference.md`](docs/15_bayesian_inference.md)
 - ベイズ最適化: [`docs/16_bayesian_optimization.md`](docs/16_bayesian_optimization.md)
+- 任意モデル＋説明可能性: [`docs/17_ml_explainability.md`](docs/17_ml_explainability.md)
 
 ## 現状（Phase 0）
 

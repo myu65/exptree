@@ -27,5 +27,6 @@ jobs:
           python tests/test_store.py
           python tests/test_bn.py
           python tests/test_bo.py
+          python tests/test_ml.py
           python tests/test_doe.py
           python tests/test_blob.py

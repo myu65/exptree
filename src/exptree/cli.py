@@ -196,6 +196,37 @@ def _cmd_ledger(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_ml(args: argparse.Namespace) -> int:
+    from . import cheminfo as C
+    from . import ml as M
+
+    rows = C.load_table(args.csv)
+    X, names = M.featurize(rows, args.target, smiles_col=args.smiles,
+                           include_interactions=not args.no_interactions)
+    y = [float(r[args.target]) for r in rows]
+    if args.model == "knn":
+        make = lambda: M.KNN(args.k)  # noqa: E731
+    else:
+        make = lambda: M.Ridge(args.alpha)  # noqa: E731
+    cv = M.loocv(make, X, y)
+    model = make().fit(X, y)
+    imp = M.permutation_importance(model, X, y, names, n_repeats=5)
+    shap = M.shapley_values(model, X, names, n_samples=args.n_samples)
+    top_feat = shap["ranking"][0]["feature"]
+    pdp = {"feature": top_feat, "points": M.partial_dependence(model, X, names.index(top_feat))}
+    coefs = None
+    if isinstance(model, M.Ridge):
+        coefs = sorted(({"feature": nm, "coef": c} for nm, c in zip(names, model.coef)),
+                       key=lambda d: -abs(d["coef"]))
+    res = {"n": len(y), "p": len(names), "model": args.model, "loocv": cv,
+           "importance": imp, "shap": shap, "pdp": pdp, "coefficients": coefs}
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=1, default=str))
+    else:
+        print(M.format_report(res, top=args.top))
+    return 0
+
+
 def _cmd_bo(args: argparse.Namespace) -> int:
     from . import bo as B
     from . import cheminfo as C
@@ -455,6 +486,19 @@ def build_parser() -> argparse.ArgumentParser:
     p2.add_argument("uri")
     p2.add_argument("--root", default="data/blobs")
     p2.set_defaults(func=_cmd_blob)
+
+    s = sub.add_parser("ml", help="small-data ML + explainability (permutation importance, SHAP, PDP)")
+    s.add_argument("csv")
+    s.add_argument("--target", required=True)
+    s.add_argument("--smiles", default=None)
+    s.add_argument("--model", default="ridge", choices=["ridge", "knn"])
+    s.add_argument("--alpha", type=float, default=1.0)
+    s.add_argument("--k", type=int, default=3)
+    s.add_argument("--no-interactions", action="store_true")
+    s.add_argument("--n-samples", type=int, default=60)
+    s.add_argument("--top", type=int, default=8)
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=_cmd_ml)
 
     s = sub.add_parser("bo", help="Bayesian optimization (GP + EI/UCB/PI)")
     bsub = s.add_subparsers(dest="bo_cmd", required=True)

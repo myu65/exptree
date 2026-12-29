@@ -140,6 +140,26 @@ def exptree_bo_suggest(csv_path: str, x: str, y: str, bounds: str | None = None,
 
 
 @server.tool()
+def exptree_ml(csv_path: str, target: str, smiles: str | None = None, model: str = "ridge",
+               alpha: float = 1.0, k: int = 3) -> str:
+    """Small-data ML + explainability (permutation importance, SHAP, PDP)."""
+    from . import cheminfo as C
+    from . import ml as M
+
+    rows = C.load_table(csv_path)
+    X, names = M.featurize(rows, target, smiles_col=smiles)
+    y = [float(r[target]) for r in rows]
+    make = (lambda: M.KNN(k)) if model == "knn" else (lambda: M.Ridge(alpha))
+    cv = M.loocv(make, X, y)
+    m = make().fit(X, y)
+    imp = M.permutation_importance(m, X, y, names, n_repeats=3)
+    sh = M.shapley_values(m, X, names, n_samples=40)
+    res = {"n": len(y), "p": len(names), "model": model, "loocv": {"r2": cv["r2"], "rmse": cv["rmse"]},
+           "importance": imp[:8], "shap": sh["ranking"][:8]}
+    return json.dumps(res, ensure_ascii=False, default=str)
+
+
+@server.tool()
 def exptree_ledger(ledger_path: str) -> str:
     """Summarize the experiment ledger."""
     return L.summary(ledger_path)
