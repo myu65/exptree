@@ -1,0 +1,42 @@
+[
+ {
+  "name": "arr_inv_T",
+  "formula": "1/(temp_C + 273.15)",
+  "why": "粘度のArrhenius温度依存性を直接的に表す逆絶対温度。5°C粘度への温度効果の一次項"
+ },
+ {
+  "name": "salt_curve",
+  "formula": "NaCl_pct * (2.0 - NaCl_pct)",
+  "why": "AESは塩添加で粘度が山型に増減するため、最適塩濃度(約2%)からの位置を捉える山型項"
+ },
+ {
+  "name": "salt_x_aes",
+  "formula": "NaCl_pct * AES_ratio",
+  "why": "塩イオンがAESのエトキシル基を遮蔽しミセル成長を促す相互作用(塩性増粘の主効果)"
+ },
+ {
+  "name": "poly_x_salt",
+  "formula": "xanthan_pct * NaCl_pct",
+  "why": "キサンタン網棒構造と塩の相乗効果。塩存在下で増粘ポリマー効果が強まる交互作用"
+ },
+ {
+  "name": "poly_nonlin",
+  "formula": "xanthan_pct ** 2",
+  "why": "ポリマー濃度と粘度は非線形(べき乗則)関係にあるため、二次項で濃厚側の急増を表現"
+ },
+ {
+  "name": "shear_x_poly",
+  "formula": "mix_rpm * xanthan_pct",
+  "why": "高攪拌によるポリマー鎖切断・配向で増粘が弱まるせん断履歴の影響"
+ },
+ {
+  "name": "surfactant_power",
+  "formula": "(AES_ratio ** 2) / (temp_C + 273.15)",
+  "why": "ミセル形成は界面活性剤比の高次依存であり、温度で修飾される非線形主効果"
+ },
+ {
+  "name": "ph_salt_balance",
+  "formula": "pH * NaCl_pct",
+  "why": "pHによる AES 頭基の電荷状態変化が塩感受性を変える交互作用項"
+ }
+]

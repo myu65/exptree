@@ -28,6 +28,7 @@
 - ベイズ最適化: [`docs/16_bayesian_optimization.md`](docs/16_bayesian_optimization.md)
 - 任意モデル＋説明可能性: [`docs/17_ml_explainability.md`](docs/17_ml_explainability.md)
 - 説明変数を見つける（特徴選択）: [`docs/18_feature_selection.md`](docs/18_feature_selection.md)
+- LLMが中間変数を作る: [`docs/19_llm_features.md`](docs/19_llm_features.md)
 
 ## 現状（Phase 0）
 
