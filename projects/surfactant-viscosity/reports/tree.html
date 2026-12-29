@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AES系液体洗剤の低温粘度上昇 — 仮説ツリー</title>
+<title>surfactant-viscosity</title>
 <style>
   :root { --fg:#1f2937; --muted:#6b7280; --line:#e5e7eb; --bg:#ffffff; --card:#f8fafc; }
   * { box-sizing: border-box; }
@@ -16,7 +16,9 @@
   .kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; min-width:130px; }
   .kpi b { display:block; font-size:18px; }
   .kpi span { color:var(--muted); font-size:12px; }
-  .controls { display:flex; gap:16px; align-items:center; font-size:13px; margin-bottom:8px; color:var(--muted); }
+  .controls { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; font-size:13px; margin-bottom:8px; color:var(--muted); }
+  .controls label { white-space:nowrap; }
+  .controls button { white-space:nowrap; padding:3px 9px; font-size:12px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc; cursor:pointer; }
   .panel { border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:18px; overflow:auto; }
   table { border-collapse:collapse; width:100%; font-size:13px; }
   th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
@@ -27,11 +29,12 @@
   code { background:var(--card); padding:1px 5px; border-radius:4px; }
   /* hide pruned when the toggle is on */
   body.hide-pruned g.node.st-pruned { display:none; }
+  g.c-hidden, path.c-hidden { display:none; }
   body.hide-pruned path.edge { stroke:#e2e8f0; }
 </style>
 </head>
 <body>
-  <h1>AES系液体洗剤の低温粘度上昇 — 仮説ツリー</h1>
+  <h1>surfactant-viscosity</h1>
   <div class="sub">冬場（5°C）でも注ぎやすい粘度（≤5,000 mPa·s）を保てる</div>
   <div class="verdict" style="background:#eff6ff">未解決 — 次の一手: PRE（計測系は正常（粘度計の校正・測定温度 20±0.5°C・サンプリング手順））</div>
   <div class="kpis">
@@ -43,23 +46,28 @@
   </div>
   <div class="controls">
     <label><input type="checkbox" id="hidePruned"> 剪定(pruned)を隠す</label>
-    <span>色が濃いほど P が高い / 青枠=NEXT</span>
+    <button id="zoomOut" title="縮小">−</button><button id="zoomIn" title="拡大">＋</button>
+    <button id="zoomFit">幅に合わせる</button>
+    <button id="collapseAll">折りたたむ（深さ1）</button><button id="expandAll">すべて展開</button>
+    <span>ノードをクリックで折りたたみ／展開 ・ 色が濃いほど P が高い ・ 青枠=NEXT</span>
   </div>
   <div class="panel">
     <svg xmlns="http://www.w3.org/2000/svg" width="966" height="996" viewBox="0 0 966 996" style="max-width:100%;height:auto" font-family="Segoe UI, Hiragino Sans, Yu Gothic, sans-serif">
-<path class="edge to-PRE" d="M230.0,308.0 C247.0,308.0 247.0,35.0 264.0,35.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
-<path class="edge to-SOL" d="M230.0,308.0 C247.0,308.0 247.0,581.0 264.0,581.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
-<path class="edge to-A" d="M464.0,581.0 C481.0,581.0 481.0,295.0 498.0,295.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
-<path class="edge to-B" d="M464.0,581.0 C481.0,581.0 481.0,659.0 498.0,659.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
-<path class="edge to-OUT" d="M464.0,581.0 C481.0,581.0 481.0,867.0 498.0,867.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
-<path class="edge to-H_salt" d="M698.0,295.0 C715.0,295.0 715.0,139.0 732.0,139.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
-<path class="edge to-H_polymer" d="M698.0,295.0 C715.0,295.0 715.0,243.0 732.0,243.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
-<path class="edge to-H_pH" d="M698.0,295.0 C715.0,295.0 715.0,347.0 732.0,347.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
-<path class="edge to-H_blend" d="M698.0,295.0 C715.0,295.0 715.0,451.0 732.0,451.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
-<path class="edge to-H_lot" d="M698.0,659.0 C715.0,659.0 715.0,555.0 732.0,555.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
-<path class="edge to-H_mix" d="M698.0,659.0 C715.0,659.0 715.0,659.0 732.0,659.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
-<path class="edge to-H_store" d="M698.0,659.0 C715.0,659.0 715.0,763.0 732.0,763.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
-<g class="node st-open" data-id="G0">
+<path class="edge to-PRE" data-child="PRE" d="M230.0,308.0 C247.0,308.0 247.0,35.0 264.0,35.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-SOL" data-child="SOL" d="M230.0,308.0 C247.0,308.0 247.0,581.0 264.0,581.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-A" data-child="A" d="M464.0,581.0 C481.0,581.0 481.0,295.0 498.0,295.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-B" data-child="B" d="M464.0,581.0 C481.0,581.0 481.0,659.0 498.0,659.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT" data-child="OUT" d="M464.0,581.0 C481.0,581.0 481.0,867.0 498.0,867.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_salt" data-child="H_salt" d="M698.0,295.0 C715.0,295.0 715.0,139.0 732.0,139.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_polymer" data-child="H_polymer" d="M698.0,295.0 C715.0,295.0 715.0,243.0 732.0,243.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_pH" data-child="H_pH" d="M698.0,295.0 C715.0,295.0 715.0,347.0 732.0,347.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_blend" data-child="H_blend" d="M698.0,295.0 C715.0,295.0 715.0,451.0 732.0,451.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_lot" data-child="H_lot" d="M698.0,659.0 C715.0,659.0 715.0,555.0 732.0,555.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_mix" data-child="H_mix" d="M698.0,659.0 C715.0,659.0 715.0,659.0 732.0,659.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_store" data-child="H_store" d="M698.0,659.0 C715.0,659.0 715.0,763.0 732.0,763.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<g class="node st-open" data-id="G0" data-parent="" data-depth="0"><title>G0: 冬場の粘度上昇の原因を特定し、規格内に抑えられる
+P=0.81 (open)
+根拠: 計測系が正常であること（前提）と、原因が特定できること（OR）の両方が必要。</title>
 <rect x="30.0" y="273.0" width="200" height="70" rx="10" fill="#bedcfd" stroke="#9aa4b2" stroke-width="1.6"/>
 <rect x="38.0" y="330.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
 <rect x="38.0" y="330.0" width="149.6" height="6" rx="3" fill="#9aa4b2"/>
@@ -69,7 +77,9 @@
 <text x="38.0" y="309.0" font-size="11" fill="#1f2937">冬場の粘度上昇の原因を特定し、</text>
 <text x="38.0" y="323.0" font-size="11" fill="#1f2937">規格内に抑えられる</text>
 </g>
-<g class="node st-open" data-id="PRE">
+<g class="node st-open" data-id="PRE" data-parent="G0" data-depth="1"><title>PRE: 計測系は正常（粘度計の校正・測定温度 20±0.5°C・サンプリング手順）
+P=0.90 (open)
+根拠: 測定が狂っていれば他の実験は無意味。最初に確認する。</title>
 <rect x="264.0" y="0.0" width="200" height="70" rx="10" fill="#b9d9fd" stroke="#2563eb" stroke-width="3.2"/>
 <rect x="420.0" y="-9.0" width="44" height="18" rx="9" fill="#2563eb"/>
 <text x="442.0" y="4.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">NEXT</text>
@@ -81,7 +91,8 @@
 <text x="272.0" y="36.0" font-size="11" fill="#1f2937">計測系は正常（粘度計の校正・測</text>
 <text x="272.0" y="50.0" font-size="11" fill="#1f2937">定温度 20±0.5°C・サ…</text>
 </g>
-<g class="node st-open" data-id="SOL">
+<g class="node st-open" data-id="SOL" data-parent="G0" data-depth="1"><title>SOL: 粘度上昇の原因があり、対策できる
+P=0.90 (open)</title>
 <rect x="264.0" y="546.0" width="200" height="70" rx="10" fill="#b9d9fd" stroke="#9aa4b2" stroke-width="1.6"/>
 <rect x="272.0" y="603.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
 <rect x="272.0" y="603.0" width="166.3" height="6" rx="3" fill="#9aa4b2"/>
@@ -91,7 +102,9 @@
 <text x="272.0" y="582.0" font-size="11" fill="#1f2937">粘度上昇の原因があり、対策でき</text>
 <text x="272.0" y="596.0" font-size="11" fill="#1f2937">る</text>
 </g>
-<g class="node st-open" data-id="A">
+<g class="node st-open" data-id="A" data-parent="SOL" data-depth="2"><title>A: 配合の調整で下がる
+P=0.80 (open)
+根拠: 配合（Method）の候補: 塩濃度・増粘ポリマー・pH・界面活性剤ブレンド。</title>
 <rect x="498.0" y="260.0" width="200" height="70" rx="10" fill="#bfdcfd" stroke="#9aa4b2" stroke-width="1.6"/>
 <rect x="506.0" y="317.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
 <rect x="506.0" y="317.0" width="146.8" height="6" rx="3" fill="#9aa4b2"/>
@@ -100,7 +113,9 @@
 <text x="556.0" y="278.0" font-size="11" fill="#1f2937" font-weight="700">A</text>
 <text x="506.0" y="296.0" font-size="11" fill="#1f2937">配合の調整で下がる</text>
 </g>
-<g class="node st-open" data-id="H_salt">
+<g class="node st-open" data-id="H_salt" data-parent="A" data-depth="3"><title>H_salt: NaCl 濃度が最適域（0.5–1.5%）から外れている
+P=0.45 (open)
+根拠: NaCl 増粘は塩濃度に対して放物線。最適域を外れると粘度が落ちる／過剰で上がる（PMC10568579）。</title>
 <rect x="732.0" y="104.0" width="200" height="70" rx="10" fill="#d4e7fe" stroke="#9aa4b2" stroke-width="1.6"/>
 <rect x="740.0" y="161.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
 <rect x="740.0" y="161.0" width="82.8" height="6" rx="3" fill="#9aa4b2"/>
@@ -110,7 +125,9 @@
 <text x="740.0" y="140.0" font-size="11" fill="#1f2937">NaCl 濃度が最適域（0.5</text>
 <text x="740.0" y="154.0" font-size="11" fill="#1f2937">–1.5%）から外れている</text>
 </g>
-<g class="node st-open" data-id="H_polymer">
+<g class="node st-open" data-id="H_polymer" data-parent="A" data-depth="3"><title>H_polymer: キサンタンガム（増粘ポリマー）が多い
+P=0.30 (open)
+根拠: QbD の報告ではキサンタンガム比がゲル物性に正の影響（PMC11354169）。</title>
 <rect x="732.0" y="208.0" width="200" height="70" rx="10" fill="#dcecfe" stroke="#9aa4b2" stroke-width="1.6"/>
 <rect x="740.0" y="265.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
 <rect x="740.0" y="265.0" width="55.2" height="6" rx="3" fill="#9aa4b2"/>
@@ -120,7 +137,9 @@
 <text x="740.0" y="244.0" font-size="11" fill="#1f2937">キサンタンガム（増粘ポリマー）</text>
 <text x="740.0" y="258.0" font-size="11" fill="#1f2937">が多い</text>
 </g>
-<g class="node st-open" data-id="H_pH">
+<g class="node st-open" data-id="H_pH" data-parent="A" data-depth="3"><title>H_pH: pH が 8.0 から外れている
+P=0.25 (open)
+根拠: AES 系の粘度–温度パラボラは pH 8.0 付近で評価されている（PMC10568579）。</title>
 <rect x="732.0" y="312.0" width="200" height="70" rx="10" fill="#dfeefe" stroke="#9aa4b2" stroke-width="1.6"/>
 <rect x="740.0" y="369.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
 <rect x="740.0" y="369.0" width="46.0" height="6" rx="3" fill="#9aa4b2"/>
@@ -130,7 +149,9 @@
 <text x="740.0" y="348.0" font-size="11" fill="#1f2937">pH が 8.0 から外れてい</text>
 <text x="740.0" y="362.0" font-size="11" fill="#1f2937">る</text>
 </g>
-<g class="node st-open" data-id="H_blend">
+<g class="node st-open" data-id="H_blend" data-parent="A" data-depth="3"><title>H_blend: AES/LAS 比が低温側でパラボラを強めている
+P=0.30 (open)
+根拠: エトキシル化アニオン（AES）はパラボラ、非エトキシ（LAS）は単調（PMC10568579）。</title>
 <rect x="732.0" y="416.0" width="200" height="70" rx="10" fill="#dcecfe" stroke="#9aa4b2" stroke-width="1.6"/>
 <rect x="740.0" y="473.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
 <rect x="740.0" y="473.0" width="55.2" height="6" rx="3" fill="#9aa4b2"/>
@@ -140,7 +161,8 @@
 <text x="740.0" y="452.0" font-size="11" fill="#1f2937">AES/LAS 比が低温側でパ</text>
 <text x="740.0" y="466.0" font-size="11" fill="#1f2937">ラボラを強めている</text>
 </g>
-<g class="node st-open" data-id="B">
+<g class="node st-open" data-id="B" data-parent="SOL" data-depth="2"><title>B: 配合以外が原因
+P=0.46 (open)</title>
 <rect x="498.0" y="624.0" width="200" height="70" rx="10" fill="#d3e7fe" stroke="#9aa4b2" stroke-width="1.6"/>
 <rect x="506.0" y="681.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
 <rect x="506.0" y="681.0" width="84.3" height="6" rx="3" fill="#9aa4b2"/>
@@ -149,7 +171,9 @@
 <text x="556.0" y="642.0" font-size="11" fill="#1f2937" font-weight="700">B</text>
 <text x="506.0" y="660.0" font-size="11" fill="#1f2937">配合以外が原因</text>
 </g>
-<g class="node st-open" data-id="H_lot">
+<g class="node st-open" data-id="H_lot" data-parent="B" data-depth="3"><title>H_lot: AES 原料ロットのエトキシレート分布の差
+P=0.25 (open)
+根拠: AES のエトキシレート分布は水和挙動（粘度–温度）に効く。</title>
 <rect x="732.0" y="520.0" width="200" height="70" rx="10" fill="#dfeefe" stroke="#9aa4b2" stroke-width="1.6"/>
 <rect x="740.0" y="577.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
 <rect x="740.0" y="577.0" width="46.0" height="6" rx="3" fill="#9aa4b2"/>
@@ -159,7 +183,9 @@
 <text x="740.0" y="556.0" font-size="11" fill="#1f2937">AES 原料ロットのエトキシレ</text>
 <text x="740.0" y="570.0" font-size="11" fill="#1f2937">ート分布の差</text>
 </g>
-<g class="node st-open" data-id="H_mix">
+<g class="node st-open" data-id="H_mix" data-parent="B" data-depth="3"><title>H_mix: 攪拌条件（泡の混入）
+P=0.15 (open)
+根拠: 泡が混じると見かけ粘度が下がる／上がる。</title>
 <rect x="732.0" y="624.0" width="200" height="70" rx="10" fill="#e5f1fe" stroke="#9aa4b2" stroke-width="1.6"/>
 <rect x="740.0" y="681.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
 <rect x="740.0" y="681.0" width="27.6" height="6" rx="3" fill="#9aa4b2"/>
@@ -168,7 +194,9 @@
 <text x="790.0" y="642.0" font-size="11" fill="#1f2937" font-weight="700">H_mix  #8</text>
 <text x="740.0" y="660.0" font-size="11" fill="#1f2937">攪拌条件（泡の混入）</text>
 </g>
-<g class="node st-open" data-id="H_store">
+<g class="node st-open" data-id="H_store" data-parent="B" data-depth="3"><title>H_store: 冬場の保管温度（5°C 以下）
+P=0.15 (open)
+根拠: 低温で粘度が急上昇する（PMC10568579 の動機）。</title>
 <rect x="732.0" y="728.0" width="200" height="70" rx="10" fill="#e5f1fe" stroke="#9aa4b2" stroke-width="1.6"/>
 <rect x="740.0" y="785.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
 <rect x="740.0" y="785.0" width="27.6" height="6" rx="3" fill="#9aa4b2"/>
@@ -177,7 +205,9 @@
 <text x="790.0" y="746.0" font-size="11" fill="#1f2937" font-weight="700">H_store  #6</text>
 <text x="740.0" y="764.0" font-size="11" fill="#1f2937">冬場の保管温度（5°C 以下）</text>
 </g>
-<g class="node st-open" data-id="OUT">
+<g class="node st-open" data-id="OUT" data-parent="SOL" data-depth="2"><title>OUT: ツリーに無い原因（設備の温度制御・原料の不純物など）
+P=0.12 (open)
+根拠: MECE の漏れを吸収する受け皿。ここが支持されたらツリーを拡張する。</title>
 <rect x="498.0" y="832.0" width="200" height="70" rx="10" fill="#e7f2fe" stroke="#9aa4b2" stroke-width="1.6"/>
 <rect x="506.0" y="889.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
 <rect x="506.0" y="889.0" width="22.1" height="6" rx="3" fill="#9aa4b2"/>
@@ -211,8 +241,122 @@
     </table>
   </div>
   <script>
+
     const cb = document.getElementById('hidePruned');
     cb.addEventListener('change', () => document.body.classList.toggle('hide-pruned', cb.checked));
+    const BOX_W = 200, BOX_H = 70, LINE = 84, COL = 232, PAD = 20;
+    const svg = document.querySelector('svg');
+    const nodes = Array.from(svg.querySelectorAll('g.node'));
+    const edges = Array.from(svg.querySelectorAll('path.edge'));
+    const kids = {}, depth = {}, parentOf = {}, ox = {}, oy = {};
+    nodes.forEach(g => {
+      const id = g.dataset.id; depth[id] = +(g.dataset.depth || 0);
+      const p = g.dataset.parent; if (p) { (kids[p] = kids[p] || []).push(id); parentOf[id] = p; }
+      const r = g.querySelector('rect');
+      ox[id] = +r.getAttribute('x'); oy[id] = +r.getAttribute('y');
+    });
+    const rootId = nodes.find(g => !g.dataset.parent).dataset.id;
+    const od = {}; edges.forEach(e => { od[e.dataset.child] = e.getAttribute('d'); });
+    const origW = +svg.getAttribute('width'), origH = +svg.getAttribute('height');
+    const collapsed = new Set();
+    let scale = 1.0, baseW = origW, baseH = origH;
+    function desc(id) { let out = []; (kids[id] || []).forEach(c => { out.push(c); out = out.concat(desc(c)); }); return out; }
+    function layout() {
+      const vis = new Set(nodes.filter(g => !g.classList.contains('c-hidden')).map(g => g.dataset.id));
+      const pos = {}; let slot = 0;
+      function place(id) {
+        const vkids = (kids[id] || []).filter(c => vis.has(c));
+        let y;
+        if (!vkids.length) { y = slot * LINE; slot++; }
+        else { const ys = vkids.map(place); y = (ys[0] + ys[ys.length - 1]) / 2; }
+        pos[id] = { x: 30 + depth[id] * COL, y: y };
+        return y;
+      }
+      place(rootId);
+      return pos;
+    }
+    function setScale(s) {
+      scale = Math.max(0.15, Math.min(2.0, s));
+      svg.style.maxWidth = 'none';
+      svg.style.width = (baseW * scale) + 'px';
+      svg.style.height = 'auto';
+    }
+    function refit(pos) {
+      const ids = Object.keys(pos);
+      if (!ids.length) return;
+      let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+      ids.forEach(id => { minX = Math.min(minX, pos[id].x); minY = Math.min(minY, pos[id].y); maxX = Math.max(maxX, pos[id].x + BOX_W); maxY = Math.max(maxY, pos[id].y + BOX_H); });
+      baseW = maxX - minX + 2 * PAD; baseH = maxY - minY + 2 * PAD;
+      svg.setAttribute('viewBox', (minX - PAD) + ' ' + (minY - PAD) + ' ' + baseW + ' ' + baseH);
+      svg.setAttribute('width', baseW); svg.setAttribute('height', baseH);
+      svg.style.maxWidth = 'none'; svg.style.width = (baseW * scale) + 'px'; svg.style.height = 'auto';
+    }
+    function apply() {
+      if (!collapsed.size) {
+        nodes.forEach(g => { g.classList.remove('c-hidden'); g.setAttribute('transform', 'translate(0,0)');
+          const t = g.querySelector('text.cbadge'); if (t) t.textContent = ''; });
+        edges.forEach(e => { e.classList.remove('c-hidden'); if (od[e.dataset.child]) e.setAttribute('d', od[e.dataset.child]); });
+        baseW = origW; baseH = origH;
+        svg.setAttribute('viewBox', '0 0 ' + origW + ' ' + origH);
+        svg.setAttribute('width', origW); svg.setAttribute('height', origH);
+        svg.style.maxWidth = 'none'; svg.style.width = (origW * scale) + 'px'; svg.style.height = 'auto';
+        return;
+      }
+      const hidden = new Set();
+      collapsed.forEach(id => desc(id).forEach(d => hidden.add(d)));
+      nodes.forEach(g => {
+        const id = g.dataset.id;
+        g.classList.toggle('c-hidden', hidden.has(id));
+        let t = g.querySelector('text.cbadge');
+        if (!t) {
+          t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t.setAttribute('class', 'cbadge'); t.setAttribute('font-size', '11');
+          t.setAttribute('font-weight', '700'); t.setAttribute('fill', '#1d4ed8');
+          t.setAttribute('text-anchor', 'end');
+          g.appendChild(t);
+        }
+        t.setAttribute('x', (ox[id] + BOX_W - 8)); t.setAttribute('y', (oy[id] + 18));
+        t.textContent = collapsed.has(id) ? ('+' + desc(id).length) : '';
+      });
+      const pos = layout();
+      nodes.forEach(g => {
+        const id = g.dataset.id;
+        if (!pos[id]) return;
+        g.setAttribute('transform', 'translate(' + (pos[id].x - ox[id]) + ',' + (pos[id].y - oy[id]) + ')');
+      });
+      edges.forEach(e => {
+        const ch = e.dataset.child, pa = parentOf[ch];
+        if (!pos[ch] || !pos[pa]) { e.classList.add('c-hidden'); return; }
+        e.classList.remove('c-hidden');
+        const px = pos[pa].x + BOX_W, py = pos[pa].y + BOX_H / 2;
+        const tx = pos[ch].x, ty = pos[ch].y + BOX_H / 2, mid = (px + tx) / 2;
+        e.setAttribute('d', 'M' + px + ',' + py + ' C' + mid + ',' + py + ' ' + mid + ',' + ty + ' ' + tx + ',' + ty);
+      });
+      refit(pos);
+    }
+    nodes.forEach(g => {
+      g.style.cursor = (kids[g.dataset.id] || []).length ? 'pointer' : 'default';
+      g.addEventListener('click', ev => {
+        ev.stopPropagation();
+        const id = g.dataset.id;
+        if (!(kids[id] || []).length) return;
+        if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id);
+        apply();
+      });
+    });
+    document.getElementById('collapseAll').onclick = () => {
+      collapsed.clear();
+      nodes.forEach(g => { const id = g.dataset.id; if ((kids[id] || []).length && depth[id] >= 1) collapsed.add(id); });
+      apply();
+    };
+    document.getElementById('expandAll').onclick = () => { collapsed.clear(); apply(); };
+    document.getElementById('zoomIn').onclick = () => setScale(scale * 1.2);
+    document.getElementById('zoomOut').onclick = () => setScale(scale / 1.2);
+    document.getElementById('zoomFit').onclick = () => { const w = svg.parentElement.clientWidth - 24; setScale(w / baseW); };
+    const leaves = nodes.filter(g => !(kids[g.dataset.id] || []).length).length;
+    if (leaves > 30) { document.getElementById('collapseAll').click(); }
+    apply();
+    if (leaves > 30) document.getElementById('zoomFit').click();
   </script>
 </body>
 </html>

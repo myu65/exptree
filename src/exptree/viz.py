@@ -283,8 +283,10 @@ def render_html(tree: Tree, *, title: str | None = None, out: str | Path | None 
       ox[id] = +r.getAttribute('x'); oy[id] = +r.getAttribute('y');
     }});
     const rootId = nodes.find(g => !g.dataset.parent).dataset.id;
+    const od = {{}}; edges.forEach(e => {{ od[e.dataset.child] = e.getAttribute('d'); }});
+    const origW = +svg.getAttribute('width'), origH = +svg.getAttribute('height');
     const collapsed = new Set();
-    let scale = 1.0, baseW = +svg.getAttribute('width'), baseH = +svg.getAttribute('height');
+    let scale = 1.0, baseW = origW, baseH = origH;
     function desc(id) {{ let out = []; (kids[id] || []).forEach(c => {{ out.push(c); out = out.concat(desc(c)); }}); return out; }}
     function layout() {{
       const vis = new Set(nodes.filter(g => !g.classList.contains('c-hidden')).map(g => g.dataset.id));
@@ -317,6 +319,16 @@ def render_html(tree: Tree, *, title: str | None = None, out: str | Path | None 
       svg.style.maxWidth = 'none'; svg.style.width = (baseW * scale) + 'px'; svg.style.height = 'auto';
     }}
     function apply() {{
+      if (!collapsed.size) {{
+        nodes.forEach(g => {{ g.classList.remove('c-hidden'); g.setAttribute('transform', 'translate(0,0)');
+          const t = g.querySelector('text.cbadge'); if (t) t.textContent = ''; }});
+        edges.forEach(e => {{ e.classList.remove('c-hidden'); if (od[e.dataset.child]) e.setAttribute('d', od[e.dataset.child]); }});
+        baseW = origW; baseH = origH;
+        svg.setAttribute('viewBox', '0 0 ' + origW + ' ' + origH);
+        svg.setAttribute('width', origW); svg.setAttribute('height', origH);
+        svg.style.maxWidth = 'none'; svg.style.width = (origW * scale) + 'px'; svg.style.height = 'auto';
+        return;
+      }}
       const hidden = new Set();
       collapsed.forEach(id => desc(id).forEach(d => hidden.add(d)));
       nodes.forEach(g => {{
@@ -330,7 +342,7 @@ def render_html(tree: Tree, *, title: str | None = None, out: str | Path | None 
           t.setAttribute('text-anchor', 'end');
           g.appendChild(t);
         }}
-        t.setAttribute('x', (ox[id] + BOX_W - 8)); t.setAttribute('y', (oy[id] + 62));
+        t.setAttribute('x', (ox[id] + BOX_W - 8)); t.setAttribute('y', (oy[id] + 18));
         t.textContent = collapsed.has(id) ? ('+' + desc(id).length) : '';
       }});
       const pos = layout();
@@ -368,9 +380,10 @@ def render_html(tree: Tree, *, title: str | None = None, out: str | Path | None 
     document.getElementById('zoomIn').onclick = () => setScale(scale * 1.2);
     document.getElementById('zoomOut').onclick = () => setScale(scale / 1.2);
     document.getElementById('zoomFit').onclick = () => {{ const w = svg.parentElement.clientWidth - 24; setScale(w / baseW); }};
-    if (nodes.length > 20) {{ document.getElementById('collapseAll').click(); }}
+    const leaves = nodes.filter(g => !(kids[g.dataset.id] || []).length).length;
+    if (leaves > 30) {{ document.getElementById('collapseAll').click(); }}
     apply();
-    document.getElementById('zoomFit').click();
+    if (leaves > 30) document.getElementById('zoomFit').click();
   </script>
 </body>
 </html>
