@@ -1,9 +1,8 @@
 project: exp-design-dev
-title: "ExpTree 本体の開発 — 実験ベース（複数仮説）"
 goal:
   id: G0
-  claim: "曖昧な人間の要件から、問題や開発を最速で進められる状態で ExpTree を公開できる"
-  kpi: "README の最短手順が動く / テスト全パス / MCP ツールで一巡できる"
+  claim: 曖昧な人間の要件から、問題や開発を最速で進められる状態で ExpTree を公開できる
+  kpi: README の最短手順が動く / テスト全パス / MCP ツールで一巡できる
   voi_value_units_per_nat: 30
 cost_unit:
   runs: 1
@@ -12,206 +11,298 @@ threshold_hi: 0.95
 threshold_lo: 0.05
 nodes:
   - id: G0
+    claim: 公開できる（動く × 入口 × 伝わる × 品質 × 機能）
     kind: question
     logic: AND
-    claim: "公開できる（動く × 入口 × 伝わる × 品質 × 機能）"
+    status: open
   - id: P1
-    parent: G0
+    claim: テストと CI が通る（81件・CI green）
     kind: assumption
-    claim: "テストと CI が通る（76件・CI green）"
-    falsification: "テストが1件でも落ちる / 件数が76未満 / CI が赤"
     prior: 0.99
-    cost: {runs: 1}
-    tags: [measurement]
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 1.0
+    falsification: テストが1件でも落ちる / 件数が81未満 / CI が赤
     status: supported
+    tags:
+      - measurement
+    parent: G0
   - id: R
-    parent: G0
+    claim: 入口のどれかで1サイクル回せる（競合する仮説）
     kind: question
     logic: OR
-    claim: "入口のどれかで1サイクル回せる（競合する仮説）"
+    status: supported
+    parent: G0
   - id: H_cli
-    parent: R
+    claim: CLI だけで1サイクル回せる（新規 venv で README 6コマンド）
     kind: claim
-    claim: "CLI だけで1サイクル回せる（新規 venv で README 6コマンド）"
+    prior: 0.99
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 1.0
+    falsification: README のコマンドが1つでも失敗する
     rationale: "実験: 新規 venv で README の最短手順を実行する。"
-    falsification: "README のコマンドが1つでも失敗する"
-    prior: 0.99
-    cost: {runs: 1}
-    tags: [method]
     status: supported
+    tags:
+      - method
+    parent: R
   - id: H_mcp
-    parent: R
+    claim: MCP だけで1サイクル回せる（ハーネスに MCP ツールだけ渡す）
     kind: claim
-    claim: "MCP だけで1サイクル回せる（ハーネスに MCP ツールだけ渡す）"
+    prior: 0.99
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 2.0
+    falsification: ハーネスが MCP ツールだけで一巡できない
     rationale: "実験: pi に exptree MCP だけ渡して advise→実行→update を回させる。"
-    falsification: "ハーネスが MCP ツールだけで一巡できない"
-    prior: 0.99
-    cost: {runs: 2}
-    tags: [method]
     status: supported
+    tags:
+      - method
+    parent: R
   - id: H_pip
-    parent: R
+    claim: pip install した exptree で回せる（uv venv→install→実行）
     kind: claim
-    claim: "pip install した exptree で回せる（uv venv→install→実行）"
+    prior: 0.99
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 2.0
+    falsification: install 後に exptree --help が失敗する
     rationale: "実験: 新規 venv に install して exptree show を実行する。"
-    falsification: "install 後に exptree --help が失敗する"
-    prior: 0.99
-    cost: {runs: 2}
-    tags: [method]
     status: supported
-  - id: OUT_R
+    tags:
+      - method
     parent: R
+  - id: OUT_R
+    claim: この構成に無い入口（別カテゴリで追加）
     kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 10.0
+    status: open
+    tags:
+      - outside
     outside: true
-    claim: "この構成に無い入口（別カテゴリで追加）"
-    prior: 0.10
-    cost: {runs: 10}
-    tags: [outside]
+    parent: R
   - id: T
-    parent: G0
+    claim: 伝わる方法のどれかがある
     kind: question
     logic: OR
-    claim: "伝わる方法のどれかがある"
+    status: supported
+    parent: G0
   - id: H_quick
-    parent: T
+    claim: README の最短手順だけで回せる
     kind: claim
-    claim: "README の最短手順だけで回せる"
+    prior: 0.99
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 1.0
+    falsification: コピペで1つでも失敗する
     rationale: "実験: README だけを渡して最短手順を実行する。"
-    falsification: "コピペで1つでも失敗する"
-    prior: 0.99
-    cost: {runs: 1}
-    tags: [method]
     status: supported
+    tags:
+      - method
+    parent: T
   - id: H_docs
-    parent: T
+    claim: docs だけで回せる（00〜26 の27本）
     kind: claim
-    claim: "docs だけで回せる（00〜23 の24本）"
+    prior: 0.99
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 2.0
+    falsification: docs が27本未満 / 手順の欠番
     rationale: "実験: docs だけを読んで1サイクル回せるか試す。"
-    falsification: "docs が24本未満 / 手順の欠番"
-    prior: 0.99
-    cost: {runs: 2}
-    tags: [method]
     status: supported
+    tags:
+      - method
+    parent: T
   - id: H_handson
-    parent: T
+    claim: 初見の人に1サイクル回してもらえる（ハンズオン）
     kind: claim
-    claim: "初見の人に1サイクル回してもらえる（ハンズオン）"
+    prior: 0.3
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 3.0
+    falsification: 詰まって完了できない箇所が1つ以上ある
     rationale: "実験: 第三者に README だけ渡して1サイクル回してもらう。"
-    falsification: "詰まって完了できない箇所が1つ以上ある"
-    prior: 0.30
-    cost: {runs: 3}
-    tags: [man]
-  - id: OUT_T
+    status: open
+    tags:
+      - man
     parent: T
+  - id: OUT_T
+    claim: この構成に無い説明（別カテゴリで追加）
     kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 10.0
+    status: open
+    tags:
+      - outside
     outside: true
-    claim: "この構成に無い説明（別カテゴリで追加）"
-    prior: 0.10
-    cost: {runs: 10}
-    tags: [outside]
+    parent: T
   - id: Q
-    parent: G0
+    claim: 品質が担保される（テスト × CI × lint × レビュー）
     kind: question
     logic: AND
-    claim: "品質が担保される（テスト × CI × lint × レビュー）"
+    status: supported
+    parent: G0
   - id: H_tests
-    parent: Q
+    claim: テストが81件あり全パスする
     kind: claim
-    claim: "テストが76件あり全パスする"
-    falsification: "1件でも落ちる / 件数が76未満"
     prior: 0.99
-    cost: {runs: 1}
-    tags: [measurement]
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 1.0
+    falsification: 1件でも落ちる / 件数が81未満
     status: supported
+    tags:
+      - measurement
+    parent: Q
   - id: H_ci
-    parent: Q
+    claim: GitHub Actions が green
     kind: claim
-    claim: "GitHub Actions が green"
-    falsification: "直近の run が failure"
     prior: 0.99
-    cost: {runs: 1}
-    tags: [measurement]
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 1.0
+    falsification: 直近の run が failure
     status: supported
+    tags:
+      - measurement
+    parent: Q
   - id: H_lint
-    parent: Q
+    claim: 仮説の書き方 lint が動く（exptree lint）
     kind: claim
-    claim: "仮説の書き方 lint が動く（exptree lint）"
-    falsification: "lint コマンドが動かない / 指摘ゼロにならない"
     prior: 0.99
-    cost: {runs: 1}
-    tags: [method]
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 1.0
+    falsification: lint コマンドが動かない / 指摘ゼロにならない
     status: supported
-  - id: H_review
+    tags:
+      - method
     parent: Q
+  - id: H_review
+    claim: 第三者レビューで重大な指摘が出ない
     kind: claim
-    claim: "第三者レビューで重大な指摘が出ない"
+    prior: 0.999999
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 5.0
+    falsification: 再現できないバグ・誤った主張が1件以上見つかる
     rationale: "実験: 第三者にコードと docs を読んでもらう。"
-    falsification: "再現できないバグ・誤った主張が1件以上見つかる"
-    prior: 0.50
-    cost: {runs: 5}
-    tags: [man]
+    status: supported
+    tags:
+      - man
+    parent: Q
   - id: F
-    parent: G0
+    claim: 機能が揃う（ツール連携 × UI）
     kind: question
     logic: AND
-    claim: "機能が揃う（ツール連携 × UI）"
+    status: open
+    parent: G0
   - id: F1
-    parent: F
+    claim: ツール連携のどれかがある
     kind: question
     logic: OR
-    claim: "ツール連携のどれかがある"
-  - id: H_history
-    parent: F1
-    kind: claim
-    claim: "仮説更新の差分が見える（exptree diff）"
-    falsification: "diff コマンドが変更を表示しない / スナップショットが記録されない"
-    prior: 0.99
-    cost: {runs: 2}
-    tags: [method]
     status: supported
-  - id: H_mcp_cycle
-    parent: F1
-    kind: claim
-    claim: "MCP から cycle / doe / infer / draft を呼べる（15→19ツール）"
-    falsification: "pi mcp list のツール数が19未満"
-    prior: 0.45
-    cost: {runs: 2}
-    tags: [method]
-  - id: H_lit
-    parent: F1
-    kind: claim
-    claim: "文献検索を葉の根拠に紐づけられる"
-    falsification: "葉の根拠に文献IDが1件も引けない"
-    prior: 0.50
-    cost: {runs: 3}
-    tags: [method]
-  - id: OUT_F1
-    parent: F1
-    kind: question
-    outside: true
-    claim: "この構成に無いツール連携（別カテゴリで追加）"
-    prior: 0.10
-    cost: {runs: 10}
-    tags: [outside]
-  - id: F2
     parent: F
+  - id: H_history
+    claim: 仮説更新の差分が見える（exptree diff）
+    kind: claim
+    prior: 0.99
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 2.0
+    falsification: diff コマンドが変更を表示しない / スナップショットが記録されない
+    status: supported
+    tags:
+      - method
+    parent: F1
+  - id: H_mcp_cycle
+    claim: MCP から cycle / doe / infer / draft を呼べる（15→19ツール）
+    kind: claim
+    prior: 1e-06
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 2.0
+    falsification: pi mcp list のツール数が19未満
+    status: refuted
+    tags:
+      - method
+    parent: F1
+  - id: H_lit
+    claim: 文献検索を葉の根拠に紐づけられる
+    kind: claim
+    prior: 0.5
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 3.0
+    falsification: 葉の根拠に文献IDが1件も引けない
+    status: open
+    tags:
+      - method
+    parent: F1
+  - id: OUT_F1
+    claim: この構成に無いツール連携（別カテゴリで追加）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 10.0
+    status: open
+    tags:
+      - outside
+    outside: true
+    parent: F1
+  - id: F2
+    claim: UI がある
     kind: question
     logic: OR
-    claim: "UI がある"
+    status: open
+    parent: F
   - id: H_ui
-    parent: F2
+    claim: Web UI で1サイクル回せる
     kind: claim
-    claim: "Web UI で1サイクル回せる"
+    prior: 0.4
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 4.0
+    falsification: UI で1サイクル回せない
     rationale: "実験: ブラウザでツリー編集→viz 表示→更新まで回す。"
-    falsification: "UI で1サイクル回せない"
-    prior: 0.40
-    cost: {runs: 4}
-    tags: [method]
-  - id: OUT_F2
+    status: open
+    tags:
+      - method
     parent: F2
+  - id: OUT_F2
+    claim: この構成に無い UI（別カテゴリで追加）
     kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 10.0
+    status: open
+    tags:
+      - outside
     outside: true
-    claim: "この構成に無い UI（別カテゴリで追加）"
-    prior: 0.10
-    cost: {runs: 10}
-    tags: [outside]
+    parent: F2

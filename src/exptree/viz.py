@@ -116,7 +116,11 @@ def tree_to_svg(tree: Tree, *, title: str | None = None, show_rank: bool = True,
             stroke = "#2563eb"
         if heat and node.status == "open":
             fill = _shade("#93c5fd", 0.15 + 0.55 * p)
-        parts.append(f'<g class="node st-{html.escape(node.status)}" data-id="{html.escape(nid)}">')
+        tip = (f"{nid}: {node.claim}\nP={p:.2f} ({node.status})"
+               + (f"\n文献: {', '.join(node.literature)}" if node.literature else "")
+               + (f"\n根拠: {node.rationale}" if node.rationale else ""))
+        parts.append(f'<g class="node st-{html.escape(node.status)}" data-id="{html.escape(nid)}">'
+                     f'<title>{html.escape(tip)}</title>')
         parts.append(
             f'<rect x="{x:.1f}" y="{y:.1f}" width="{BOX_W}" height="{BOX_H}" rx="10" '
             f'fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{dashed}/>'

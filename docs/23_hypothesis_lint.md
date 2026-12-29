@@ -16,7 +16,7 @@
 | `no_6m_tag` | warn | 6M タグがないみょ |
 | `no_cost` | error | コスト 0（ランキングできない）みょ |
 | `duplicate_claim` | warn | 同じ主張の重複みょ |
-| `or_many_children` | warn | OR の子が5個以上（確率が膨らむ）みょ |
+| `or_many_children` | warn | OR の子が5個以上（確率が膨らむ）みょ。**例外**: 子が6Mの別カテゴリ（5個以上・重複なし）なら魚骨の形なので警告しないみょ |
 | `and_single_child` | warn | AND の子が1つ（意味がない）みょ |
 
 ## 使い方
@@ -36,5 +36,6 @@ PYTHONPATH=src python -m exptree.cli lint projects/exp-design-dev/tree.yaml --js
 4. **AND は「全部必要」、OR は「どれか1つ」**みょ（「全部必要」を OR にしない）みょ
 5. **OR の子は4個以下に**（多いと P が膨らむ → AND で分ける）みょ
 6. **6M タグ**を付ける（魚骨・カバレッジ検査に使う）みょ
+6b. **魚骨ルートの OR は prior を低めに**（独立仮定で確率が膨らみ、supported が1つ増えるだけで stop になりうる）みょ
 7. **OUT（ツリー外）**を OR ごとに置くみょ
 8. **粒度は「測れる単位」に**（「70件以上」ではなく実測に合わせる／足りなければテストを1本足す）みょ

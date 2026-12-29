@@ -204,6 +204,9 @@ class Tree:
                 raise ValueError(f"cycle detected: {' -> '.join(path + [nid])}")
             node = self.nodes[nid]
             seen.add(nid)
+            # children first: a cycle must raise ValueError before prob() recurses
+            for ch in node.children:
+                walk(ch, path + [nid])
             if node.is_leaf:
                 if node.prior is None:
                     warnings.append(f"{nid}: leaf has no prior (defaulting to 0.5)")
@@ -221,8 +224,6 @@ class Tree:
                     if abs(p_from_children - node.prior) > 0.15:
                         warnings.append(
                             f"{nid}: stated prior {node.prior:.2f} differs from children ({p_from_children:.2f})")
-            for ch in node.children:
-                walk(ch, path + [nid])
 
         walk(self.root_id, [])
         unreachable = set(self.nodes) - seen
@@ -340,7 +341,7 @@ class Tree:
                 for k in kids:
                     c += surv * k.cost
                     surv *= k.p
-                p = surv
+                p = surv + self.leak * (1.0 - surv)
             else:
                 testable = [k for k in kids if not self.nodes[k.node_id].outside]
                 outside_p = [k.p for k in kids if self.nodes[k.node_id].outside]
@@ -352,7 +353,7 @@ class Tree:
                 prod_out = 1.0
                 for po in outside_p:
                     prod_out *= (1.0 - po)
-                p = 1.0 - surv * prod_out
+                p = 1.0 - (1.0 - self.leak) * surv * prod_out
                 kids = testable
             r = Resolved(nid, c, p, [x for k in kids for x in k.order], kids)
         memo[nid] = r
@@ -521,8 +522,12 @@ class Tree:
 
     def _dfs_order(self) -> list[str]:
         out: list[str] = []
+        seen: set[str] = set()
 
         def walk(nid: str) -> None:
+            if nid in seen or nid not in self.nodes:
+                return
+            seen.add(nid)
             out.append(nid)
             for c in self.nodes[nid].children:
                 walk(c)

@@ -1,5 +1,7 @@
 # exp-design — 実験計画補助システム（ExpTree）
 
+> **目的**: 曖昧な人間の要件から、問題解決・開発を最速で進めるための実験計画補助システム（要件→検証可能な仮説ツリー→安く反証できる順に実験→結果で更新）みょ。
+>
 > **English**: ExpTree is a local, stdlib-only experiment-planning assistant for chemistry / materials / process labs:
 > hypothesis logic trees (AND/OR) → minimal-order experiment ranking (exact DP) → DoE/BO helpers →
 > GEMD-lite experiment ledger → coverage check ("is the answer even in this tree?") → HTML/SVG visualisation.
@@ -37,10 +39,10 @@
 - 手法の対応表（FTA/QFD/FMEA/魚骨）: [`docs/25_methods_mapping.md`](docs/25_methods_mapping.md)
 - 実装の文献検証: [`docs/26_literature_verification.md`](docs/26_literature_verification.md)
 
-## 現状（Phase 0）
+## 現状（Phase 0–1 ＋ 追加機能）
 
 - [x] 設計書一式
-- [x] 文献カタログ（11分類、165件、OpenAlex + Crossref + 手動、日本語キュレーション要約23件）
+- [x] 文献カタログ（12分類、186件、OpenAlex + Crossref + 手動、日本語キュレーション要約31件）
 - [x] PDF原本（arXiv 20件）
 - [x] DuckDB 全文検索（BM25）
 - [x] Phase 1（部分）: 仮説ツリー＋最小順エンジン（`tree.py`, `priority.py`, `cli.py`, `yamlite.py`）
@@ -49,7 +51,11 @@
 - [x] 練習ケース3: `projects/surfactant-viscosity/`（AES系洗剤の低温粘度上昇、魚骨→ツリー→可視化→ツリー外検出）
 - [x] 可視化 `viz`（HTML/SVG）とカバレッジ検査 `coverage`、`outside_tree` 判定
 - [x] cheminfo-lite: SMILES記述子＋少量データの特徴量探索（`cheminfo.py`, docs/09）
-- [ ] Phase 2: DoE（`doe.py`）
+- [x] Phase 2（部分）: DoE-lite（`doe.py`: 必要n・全因子表）
+- [x] BO（`bo.py`: GP Matérn5/2 + EI/UCB/PI、LHS）／BN 正確推論（`bn.py`: sum-product）
+- [x] 特徴量選択（`select.py`: MI/LASSO/stability/best subset）／ML+説明可能性（`ml.py`: permutation/Shapley/PDP）
+- [x] 台帳（`ledger.py`: GEMD-lite）／SQLストア（`store.py`）／blob（`blob.py`）／レポートDB（`report`）
+- [x] 魚骨（`fishbone.py`）／ハーネス編集（`edit.py`）／サイクルレポート（`cycle.py`）／差分履歴（`history.py`）／lint（`lint.py`）
 
 ## クイックスタート
 

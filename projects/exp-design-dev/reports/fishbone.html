@@ -12,11 +12,11 @@
 <rect x="1190" y="390" width="400" height="340" rx="16" fill="#fff1f2" stroke="#e11d48" stroke-width="2.4"/>
 <path d="M1190,406 q0,-16 16,-16 h368 q16,0 16,16 v22 h-400 z" fill="#e11d48"/>
 <text x="1208" y="417" font-size="13" font-weight="700" fill="#ffffff">問題（ゴール）</text>
-<text x="1208" y="452" font-size="14" font-weight="700" fill="#881337">第三者が実験計画を回せる状態で ExpTree</text>
-<text x="1208" y="473" font-size="14" font-weight="700" fill="#881337">を公開できる</text>
+<text x="1208" y="452" font-size="14" font-weight="700" fill="#881337">曖昧な人間の要件から、問題や開発を最速で進められる状態で</text>
+<text x="1208" y="473" font-size="14" font-weight="700" fill="#881337">ExpTree を公開できる</text>
 <text x="1208" y="498" font-size="11" fill="#9f1239">KPI: README の最短手順が動く / テスト全パス /</text>
 <text x="1208" y="515" font-size="11" fill="#9f1239">MCP ツールで一巡できる</text>
-<text x="1208" y="544" font-size="13" fill="#334155">root P = <tspan font-weight="700" font-size="15">0.220</tspan></text>
+<text x="1208" y="544" font-size="13" fill="#334155">root P = <tspan font-weight="700" font-size="15">0.440</tspan></text>
 <text x="1208" y="568" font-size="12" fill="#334155">ツリー外 P = 0.00　葉 15 件</text>
 <line x1="360" y1="560" x2="230" y2="170" stroke="#7c3aed" stroke-width="2.4" opacity="0.6"/>
 <rect x="150" y="96" width="268.0" height="30" rx="8" fill="#7c3aed"/>
@@ -35,14 +35,14 @@ P=0.30 (open)
 </g>
 <text x="154" y="236" font-size="11" font-weight="700" fill="#7c3aed">▸ 品質が担保される（テスト × CI …</text>
 <g><title>H_review: 第三者レビューで重大な指摘が出ない
-P=0.50 (open)
+P=1.00 (supported)
 根拠: 実験: 第三者にコードと docs を読んでもらう。
 反証: 再現できないバグ・誤った主張が1件以上見つかる
 コスト: 5  タグ: man</title>
 <rect x="160.0" y="264.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
-<rect x="160.0" y="264.0" width="4" height="30" rx="2" fill="#94a3b8"/>
-<text x="172.0" y="277.0" font-size="11" font-weight="700" fill="#0f172a">H_review</text>
-<text x="410.0" y="277.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.50</text>
+<rect x="160.0" y="264.0" width="4" height="30" rx="2" fill="#16a34a"/>
+<text x="172.0" y="277.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_review</text>
+<text x="410.0" y="277.0" font-size="10.5" fill="#64748b" text-anchor="end">P=1.00</text>
 <text x="172.0" y="289.0" font-size="10" fill="#475569">第三者レビューで重大な指摘が出ない</text>
 </g>
 <line x1="660" y1="560" x2="530" y2="170" stroke="#ea580c" stroke-width="2.4" opacity="0.6"/>
@@ -102,42 +102,42 @@ P=0.99 (supported)
 <text x="410.0" y="755.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.99</text>
 <text x="172.0" y="767.0" font-size="10" fill="#475569">README の最短手順だけで回せる</text>
 </g>
-<g><title>H_docs: docs だけで回せる（00〜23 の24本）
+<g><title>H_docs: docs だけで回せる（00〜26 の27本）
 P=0.99 (supported)
 根拠: 実験: docs だけを読んで1サイクル回せるか試す。
-反証: docs が24本未満 / 手順の欠番
+反証: docs が27本未満 / 手順の欠番
 コスト: 2  タグ: method</title>
 <rect x="160.0" y="698.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
 <rect x="160.0" y="698.0" width="4" height="30" rx="2" fill="#16a34a"/>
 <text x="172.0" y="711.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_docs</text>
 <text x="410.0" y="711.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.99</text>
-<text x="172.0" y="723.0" font-size="10" fill="#475569">docs だけで回せる（00〜23 の24本）</text>
+<text x="172.0" y="723.0" font-size="10" fill="#475569">docs だけで回せる（00〜26 の27本）</text>
 </g>
 <text x="154" y="670" font-size="11" font-weight="700" fill="#2563eb">▸ 品質が担保される（テスト × CI …</text>
 <text x="154" y="630" font-size="11" fill="#64748b">… 他 7 行</text>
 <line x1="660" y1="560" x2="530" y2="950" stroke="#0891b2" stroke-width="2.4" opacity="0.6"/>
 <rect x="450" y="996" width="268.0" height="30" rx="8" fill="#0891b2"/>
 <text x="584.0" y="1016" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">測定  Measurement (3)</text>
-<g><title>P1: テストと CI が通る（76件・CI green）
+<g><title>P1: テストと CI が通る（81件・CI green）
 P=0.99 (supported)
-反証: テストが1件でも落ちる / 件数が76未満 / CI が赤
+反証: テストが1件でも落ちる / 件数が81未満 / CI が赤
 コスト: 1  タグ: measurement</title>
 <rect x="460.0" y="962.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
 <rect x="460.0" y="962.0" width="4" height="30" rx="2" fill="#16a34a"/>
 <text x="472.0" y="975.0" font-size="11" font-weight="700" fill="#0f172a">✓ P1</text>
 <text x="710.0" y="975.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.99</text>
-<text x="472.0" y="987.0" font-size="10" fill="#475569">テストと CI が通る（76件・C…</text>
+<text x="472.0" y="987.0" font-size="10" fill="#475569">テストと CI が通る（81件・C…</text>
 </g>
 <text x="454" y="934" font-size="11" font-weight="700" fill="#0891b2">▸ 品質が担保される（テスト × CI …</text>
-<g><title>H_tests: テストが76件あり全パスする
+<g><title>H_tests: テストが81件あり全パスする
 P=0.99 (supported)
-反証: 1件でも落ちる / 件数が76未満
+反証: 1件でも落ちる / 件数が81未満
 コスト: 1  タグ: measurement</title>
 <rect x="460.0" y="874.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
 <rect x="460.0" y="874.0" width="4" height="30" rx="2" fill="#16a34a"/>
 <text x="472.0" y="887.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_tests</text>
 <text x="710.0" y="887.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.99</text>
-<text x="472.0" y="899.0" font-size="10" fill="#475569">テストが76件あり全パスする</text>
+<text x="472.0" y="899.0" font-size="10" fill="#475569">テストが81件あり全パスする</text>
 </g>
 <g><title>H_ci: GitHub Actions が green
 P=0.99 (supported)

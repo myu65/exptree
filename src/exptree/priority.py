@@ -187,6 +187,7 @@ def format_ranking(result: dict[str, Any], top: int | None = None) -> str:
     lines = []
     lines.append(f"root P = {result['root_p']:.3f} / expected cost = {result['expected_cost']:.2f} units")
     lines.append("")
+    lines.append("(順序は DP の最小順。score 列は参考値で、score 昇順のソートではない)")
     lines.append(f"{'#':>2}  {'node':<5} {'P':>5} {'cost':>6} {'C/p or C/(1-p)':>15} {'VOI(nat)':>9}  claim")
     for r in rows:
         lines.append(

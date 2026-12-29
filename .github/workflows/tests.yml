@@ -17,22 +17,8 @@ jobs:
         run: pip install mcp
       - name: Run stdlib tests
         run: |
-          python tests/test_tree_priority.py
-          python tests/test_cheminfo.py
-          python tests/test_literature.py
-          python tests/test_paper_helicopter.py
-          python tests/test_surfactant_case.py
-          python tests/test_ledger.py
-          python tests/test_mcp_server.py
-          python tests/test_store.py
-          python tests/test_bn.py
-          python tests/test_bo.py
-          python tests/test_ml.py
-          python tests/test_select.py
-          python tests/test_draft.py
-          python tests/test_edit_fishbone.py
-          python tests/test_cycle.py
-          python tests/test_lint.py
-          python tests/test_history.py
-          python tests/test_doe.py
-          python tests/test_blob.py
+          set -e
+          for f in tests/test_*.py; do
+            echo "== $f"
+            python "$f"
+          done

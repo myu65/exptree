@@ -122,6 +122,7 @@ def _card_svg(tree: Tree, nid: str, x: float, y: float, w: float = 268.0) -> lis
     tip = (f"{nid}: {n.claim}\nP={p:.2f} ({n.status})\n"
            + (f"根拠: {n.rationale}\n" if n.rationale else "")
            + (f"反証: {n.falsification}\n" if n.falsification else "")
+           + (f"文献: {', '.join(n.literature)}\n" if n.literature else "")
            + f"コスト: {n.cost.weighted(tree.cost_unit):g}  タグ: {','.join(n.tags) or '-'}")
     claim = _wrap(n.claim, 24, 1)[0]
     label = (glyph + " " if glyph else "") + nid
