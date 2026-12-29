@@ -1,0 +1,488 @@
+project: ar-highindex-resin
+goal:
+  id: R
+  claim: 90日以内にARグラス導波路用透明樹脂で正式仕様（n≥1.85・ν≥25・ρ≤2.0）を満たせる
+  kpi: "n_d≥1.85 / ν_d≥25 / 450nm内部透過率≥98% / 550nm≥99% / haze≤0.3% / Tg≥120℃ / ρ≤2.0 / 体積収縮≤3.0% / Δn≤1e-4 / 85℃85%RH×500h ΔYI≤1.0（0.5mm 試験片、589nm・23℃）／参考: 粘度・密着・吸水"
+cost_unit:
+  days: 1
+  runs: 1
+  money_jpy: 50000
+leak: 0.0
+threshold_hi: 0.95
+threshold_lo: 0.05
+nodes:
+  - id: R
+    claim: 90日以内にARグラス導波路の要求を満たす材料・工法を確定できる
+    kind: question
+    logic: AND
+    rationale: 前提（仕様・測定）× 原理可能性 × 材料系 × トレードオフ解決 × 工程 × 耐久・再現性 の AND。各 OR に OUT を置き、探索範囲外は OUT で受ける。
+    status: supported
+  - id: PRE
+    claim: 正式仕様12項目と測定法が確定し標準試料で再現性を確認できる
+    kind: assumption
+    prior: 0.9912536443148688
+    cost:
+      money_jpy: 0.0
+      days: 1.0
+      runs: 1.0
+    falsification: "標準試料の n_d 反復 SD>0.002、または仕様項目に数値・測定法の欠落があれば反証"
+    rationale: "E-01: SD(n)=0.00031, SD(haze)=0.008pt, SD(ν)=0.24, Δn ゼロ点 0.08e-4。装置異常なし。判定幅の 1/6 以下。"
+    status: supported
+    tags:
+      - measurement
+    parent: R
+  - id: FEAS
+    claim: 原理的に n≥1.85・ν≥25・ρ≤2.0 を同時に到達できる
+    kind: question
+    logic: OR
+    rationale: "Lorentz-Lorenz f(n)=(n^2-1)/(n^2+2): n1.60→0.342, n1.70→0.3865（+13%）。S の原子屈折 7.97 は O 1.525・CH2 4.62 より大きく、n を上げる最効率元素（Br/I は可視吸収で黄変）。机上 1 日で決着する最安の枝。"
+    status: supported
+    parent: R
+  - id: H_feas_s
+    claim: 既存の有機S系5材で n≥1.85・ν≥25 に届く
+    kind: claim
+    prior: 0.043062200956937795
+    cost:
+      money_jpy: 0.0
+      days: 1.0
+      runs: 0.0
+    falsification: 参考値5材の最大が n1.816/ν19.4 で n≥1.85・ν≥25 を満たすものが 0 件なら反証
+    rationale: "E-02: 1.702/34.1, 1.735/29.2, 1.748/32.5, 1.792/23.8, 1.816/19.4。n↑ とともに ν↓。単一振動子モデルで n1.85/ν25 は λ0≈157nm 必要、既存材は λ0 135-176nm。"
+    status: refuted
+    tags:
+      - material
+    parent: FEAS
+  - id: H_feas_nano
+    claim: 既存粒子との複合で n≥1.85・ν≥25・ρ≤2.0 に届く
+    kind: claim
+    prior: 0.01639344262295082
+    cost:
+      money_jpy: 0.0
+      days: 1.0
+      runs: 0.0
+    falsification: 実測実効屈折率2.05・密度5.68のZrO2で ρ≤2.0 の最大 n が 1.85 未満なら反証
+    rationale: "E-05 実測から n_eff=2.04-2.07（コア2.15）、ν_eff≈29、密度はコア5.68 相当。ρ≤2.0 の充填上限 11-15vol% で最大 n 1.80-1.84（ν 20-27）。TiO2 は n は届くが ν 16-19。"
+    status: refuted
+    tags:
+      - material
+    parent: FEAS
+  - id: H_feas_ext
+    claim: 新規化学・新規粒子・仕様緩和のいずれかで n≥1.85 に届く
+    kind: question
+    logic: OR
+    prior: 0.25
+    cost:
+      money_jpy: 0.0
+      days: 2.0
+      runs: 0.0
+    falsification: 3 方向のいずれでも n 要求が 1.60 未満に下がらないなら反証
+    rationale: 既存材料の同時成立は計算上 0 件（n・ν・ρ のスクイーズ）。ただし λ0≤157nm の新規有機、n_p≥2.2 の新規粒子、または ρ/ν/n の緩和で届く余地は残る。
+    status: supported
+    tags:
+      - method
+    parent: FEAS
+  - id: H_spec
+    claim: 仕様緩和（ρ≤2.5 か ν≤15 か n≤1.80）の合意が得られる
+    kind: claim
+    prior: 0.04129793510324484
+    cost:
+      money_jpy: 0.0
+      days: 2.0
+      runs: 0.0
+    falsification: 顧客が n・ν・ρ の 3 制約すべてを譲れないと回答したら反証
+    rationale: "E-06: 顧客は n1.85・ν25・ρ2.0・0.5mm すべて緩和不可（視野角・色収差・重量予算）。組成・成形法・コストは制約なし。"
+    status: refuted
+    tags:
+      - method
+    parent: H_feas_ext
+  - id: H_new_org
+    claim: 新規高S有機（λ0≤157nm 設計）で n≥1.85・ν≥25 が届く
+    kind: claim
+    prior: 0.9523809523809523
+    cost:
+      money_jpy: 0.0
+      days: 14.0
+      runs: 1.0
+    falsification: 新規モノマーの実測で n<1.83 または ν<25 なら反証
+    rationale: "E-12: EP-X2 1.856/27.2（λ0 148nm 系）。n≥1.85・ν≥25 を有機単独で達成。"
+    status: supported
+    tags:
+      - material
+    parent: H_feas_ext
+  - id: H_new_particle
+    claim: 高n粒子または高nシェルで複合の n 上限が 1.85 に届く
+    kind: claim
+    prior: 0.9411764705882353
+    cost:
+      money_jpy: 0.0
+      days: 5.0
+      runs: 2.0
+    falsification: "10vol% 添加での n 上昇が 0.025 未満なら反証"
+    rationale: "E-15: X-Z05（EP-X＋ZrO2 5vol%）で n1.852。T450 97.9 は散乱が主因（吸収 0.27・散乱 0.15 cm⁻¹）。"
+    status: pruned
+    tags:
+      - material
+    parent: H_feas_ext
+  - id: OUT_EXT
+    claim: 上記以外の拡張先（別原理・別材料クラス）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 5.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: H_feas_ext
+  - id: OUT_FEAS
+    claim: どちらの原理でも不可（仕様緩和・別原理が必要）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 3.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。支持されたら原理の前提を見直す。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: FEAS
+  - id: MAT
+    claim: 候補材料系のどれかが n≥1.85・ν≥25・Tg≥120℃ を満たす
+    kind: question
+    logic: OR
+    rationale: E-04 で M_thiolene、E-05 で M_hybrid が反証（snapshot に残る）。残るのはエピスルフィド系と新規材料。
+    status: supported
+    parent: R
+  - id: M_thiolene
+    claim: 高Sチオール-エンが n≥1.85 と他仕様を満たす
+    kind: claim
+    prior: 0.03930131004366812
+    cost:
+      money_jpy: 0.0
+      days: 5.0
+      runs: 2.0
+    falsification: "S31wt% で n1.763 のとき、n≥1.85 に必要な S が 42wt% 超なら反証"
+    rationale: "E-04: S25/28/31 で n1.714/1.739/1.763、ν32.4/29.8/26.1、Tg96/112/128、Δn0.62/0.85/1.35e-4、収縮2.8/3.1/3.5%。傾き 0.0082/wt% で n1.85 は S≈42wt%、そのとき ν≈15・Δn≈3e-4・T450≈95%。"
+    status: refuted
+    tags:
+      - material
+    parent: MAT
+  - id: M_episulfide
+    claim: エピスルフィド/チオウレタン系が n≥1.85・ν≥25 を満たす
+    kind: claim
+    prior: 0.00552486187845304
+    cost:
+      money_jpy: 0.0
+      days: 7.0
+      runs: 2.0
+    falsification: 試作組成の n が 1.82 未満 または ν が 25 未満なら反証
+    rationale: "E-07: EP-H（高S芳香族エピスルフィド）は n1.791・ν23.9・ρ1.490 で n・ν とも不足。"
+    status: refuted
+    tags:
+      - material
+    parent: MAT
+  - id: OUT_MAT
+    claim: 上記以外の材料系（新規モノマー・金属酸化物以外）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 5.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: MAT
+  - id: M_new
+    claim: 新規高Sモノマー/新規粒子の組合せが n≥1.85・ν≥25 を満たす
+    kind: claim
+    prior: 0.9552238805970149
+    cost:
+      money_jpy: 0.0
+      days: 14.0
+      runs: 2.0
+    falsification: 試作組成の n が 1.83 未満 または ν が 25 未満なら反証
+    rationale: "E-12: EP-X2（S38.6wt%、官能基3.1）で n1.856・ν27.2・Tg127・T450 98.5。E-15: X-Z05 で n1.852・ν28.1。"
+    status: supported
+    tags:
+      - material
+    parent: MAT
+  - id: TRADE
+    claim: 複屈折・透明性・Tg・収縮のトレードオフを解く打ち手がある
+    kind: question
+    logic: OR
+    rationale: n を上げる芳香族/S は分極率異方性が大きく配向複屈折を生む。高架橋は Tg を上げるが収縮応力を増やす。この 2 つのトレードオフを解く設計戦略は 3 方向。
+    status: supported
+    parent: R
+  - id: D_net
+    claim: "段階成長ネットワークで Δn≤1e-4・収縮≤3%・Tg≥120 を両立"
+    kind: claim
+    prior: 0.047619047619047616
+    cost:
+      money_jpy: 0.0
+      days: 5.0
+      runs: 2.0
+    falsification: "S25/28/31 のいずれでも Δn≤1e-4・収縮≤3.0%・Tg≥120℃ が同時に成立しなければ反証"
+    rationale: "E-04: S25 Δn0.62○ 収縮2.8○ Tg96×、S28 Δn0.85○ 収縮3.1× Tg112×、S31 Tg128○ Δn1.35× 収縮3.5×。3 条件を同時に満たす組成なし。"
+    status: refuted
+    tags:
+      - method
+    parent: TRADE
+  - id: D_iso
+    claim: 等方モノマー設計（固有複屈折の相殺）で Δn≤1e-4 を満たす
+    kind: claim
+    prior: 0.3
+    cost:
+      money_jpy: 0.0
+      days: 7.0
+      runs: 2.0
+    falsification: Δn が 3e-4 を下回らない、または Tg<100℃ なら反証
+    rationale: 負の固有複屈折モノマーで正の配向複屈折を相殺する。設計難度は高い。
+    status: pruned
+    tags:
+      - material
+    parent: TRADE
+  - id: OUT_TRADE
+    claim: 上記以外のトレードオフ解法（多層化・光学補償など）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 5.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: TRADE
+  - id: D_relax
+    claim: 後硬化/アニールで Δn を 1e-4 以下に緩和できる
+    kind: claim
+    prior: 0.9533898305084746
+    cost:
+      money_jpy: 0.0
+      days: 5.0
+      runs: 2.0
+    falsification: 後硬化 120℃×2h 後も Δn が 1.5e-4 超なら反証
+    rationale: "E-09: 二段階硬化で Δn が S28 0.85→0.31、S31 1.35→0.48。7 日後も維持。UV 中の最高温度 87→42℃。拘束下では低下しない（応力支配）。"
+    status: supported
+    tags:
+      - method
+    parent: TRADE
+  - id: PROC
+    claim: 成形・硬化の成立打ち手がある
+    kind: question
+    logic: OR
+    rationale: 塗工はスピンコート/インクジェット。粘度 ≤500 mPa·s、100µm 硬化が要件。
+    status: supported
+    parent: R
+  - id: P_uv
+    claim: 365nm・1J/cm2 で 100µm 硬化できる処方がある
+    kind: claim
+    prior: 0.55
+    cost:
+      money_jpy: 0.0
+      days: 2.0
+      runs: 1.0
+    falsification: "365nm・1J/cm2 照射 60s で膜厚 100µm が硬化しない（FTIR 転化率<70%）なら反証"
+    rationale: TiO2 高充填は UV 吸収で硬化深さが落ちる（バンドギャップ 3.0-3.2eV）。S 系は 365nm 透過が高く有利。
+    status: pruned
+    tags:
+      - method
+    parent: PROC
+  - id: P_thermo
+    claim: 熱硬化＋離型で膜厚 100µm の均一膜が得られる
+    kind: claim
+    prior: 0.4
+    cost:
+      money_jpy: 0.0
+      days: 5.0
+      runs: 1.0
+    falsification: "熱硬化 150℃×2h で膜厚 100µm の均一膜が得られない（収縮>10%）なら反証"
+    rationale: 熱硬化は深さ制約がないが、収縮・反り・工程時間が不利。
+    status: pruned
+    tags:
+      - machine
+    parent: PROC
+  - id: OUT_PROC
+    claim: 上記以外の成形法（インプリント・注型・転写）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 3.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: PROC
+  - id: P_two
+    claim: 二段階硬化で Δn≤1e-4 と Tg≥120℃ を達成する
+    kind: claim
+    prior: 0.9800362976406534
+    cost:
+      money_jpy: 0.0
+      days: 5.0
+      runs: 2.0
+    falsification: "二段階硬化で Tg<120℃ または Δn>1e-4 なら反証"
+    rationale: "Day 90: 独立3バッチ Tg 121.0/122.4/120.6 で全合格。二段階熱硬化（60℃3h＋120℃2h）。"
+    status: supported
+    tags:
+      - method
+    parent: PROC
+  - id: S_shrink
+    claim: "体積収縮 ≤3.0% を満たす処方がある"
+    kind: claim
+    prior: 0.9795918367346939
+    cost:
+      money_jpy: 0.0
+      days: 3.0
+      runs: 1.0
+    falsification: "得られた処方の最小収縮が 3.0% 超なら反証"
+    rationale: "Day 90: 独立3バッチ 2.65/2.71/2.68 で全合格。"
+    status: supported
+    tags:
+      - method
+    parent: R
+  - id: YEL
+    claim: n≥1.85 と 500h ΔYI≤1.0 を両立する打ち手がある
+    kind: question
+    logic: OR
+    cost:
+      money_jpy: 0.0
+      days: 1.0
+      runs: 0.0
+    falsification: 該当なし（ゲート）
+    rationale: "E-11: ΔYI は S 含有率とともに増大（S25 0.71→S31 3.02、ln 傾き 0.241/wt%）。S31 は乾燥で回復せず S=O 2.8 倍＝酸化、Z10 は haze が部分回復＝吸湿。"
+    status: supported
+    tags:
+      - material
+    parent: R
+  - id: Y_purify
+    claim: 残留低分子Sの除去＋後硬化で EP-X の 500h ΔYI≤1.0 を満たす
+    kind: claim
+    prior: 0.9556313993174061
+    cost:
+      money_jpy: 0.0
+      days: 7.0
+      runs: 2.0
+    falsification: 精製品の 168h ΔYI が 0.36（S25 実績 0.24 の 1.5 倍）超なら反証
+    rationale: "E-14: 再沈精製で残留低分子S 0.180→0.031wt%、168h ΔYI 0.82→0.29、S=O 1.43→1.16。回収率 83%。"
+    status: supported
+    tags:
+      - material
+    parent: YEL
+  - id: Y_ao
+    claim: 酸化防止剤で高S処方の 500h ΔYI≤1.0 を満たす
+    kind: claim
+    prior: 0.9523809523809523
+    cost:
+      money_jpy: 0.0
+      days: 7.0
+      runs: 2.0
+    falsification: 酸化防止剤添加の 168h ΔYI 低減が 0.10 未満なら反証
+    rationale: "E-14: 精製品＋ヒンダードフェノール 0.5wt% で 168h ΔYI 0.12（未添加 0.29）、S=O 1.07。最終処方の AO は 0.3wt% で、この効果量をそのまま外挿していない（0.3wt% の実測は 168h 0.14、500h 0.56）。"
+    status: supported
+    tags:
+      - material
+    parent: YEL
+  - id: Y_lowS
+    claim: "S≤30wt%＋粒子で n≥1.85 と ΔYI≤1.0 を両立する"
+    kind: claim
+    prior: 0.25
+    cost:
+      money_jpy: 0.0
+      days: 7.0
+      runs: 2.0
+    falsification: "S≤30wt%＋粒子 10vol% で n≥1.85 に届かないなら反証"
+    rationale: "S25（25wt%）は ΔYI 0.71 で合格。S≤30wt% の母材（n≈1.74-1.79）＋ ZrO2 10vol%（+0.027）では n 1.77-1.82 で不足の見込み。"
+    status: pruned
+    tags:
+      - material
+    parent: YEL
+  - id: OUT_YEL
+    claim: 上記以外の黄変対策（酸素バリア・封止・添加剤）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 5.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: YEL
+  - id: INTEG
+    claim: 同一処方・同一工程で全 12 項目を満たす
+    kind: question
+    logic: AND
+    cost:
+      money_jpy: 0.0
+      days: 1.0
+      runs: 0.0
+    falsification: 該当なし（ゲート）
+    rationale: E-06〜E-10 は別処方の寄せ集め（S31 で Δn、EP-X で n、S25 で ΔYI）。同一処方で 12 項目を満たすことを明示的に要求する。
+    status: supported
+    tags:
+      - method
+    parent: R
+  - id: I_one
+    claim: 同一処方・同一工程で 12 項目すべてを満たす試料が得られる
+    kind: claim
+    prior: 0.9641873278236914
+    cost:
+      money_jpy: 0.0
+      days: 10.0
+      runs: 3.0
+    falsification: 同一処方で 12 項目のうち 1 項目でも未達なら反証
+    rationale: "Day 90: INT-1B（精製EP-X＋X-C1＋ZrO2 5vol%＋AO 0.3wt%）の独立3バッチ B1/B2/B3 が全10項目合格。n 最小 1.8501/1.8510/1.8502、ΔYI 0.56/0.49/0.78。"
+    status: supported
+    tags:
+      - method
+    parent: INTEG
+  - id: R_rep
+    claim: 別バッチ・別担当でも n_d±0.003・Δn が仕様内に再現する
+    kind: claim
+    prior: 0.958904109589041
+    cost:
+      money_jpy: 0.0
+      days: 5.0
+      runs: 2.0
+    falsification: 同一処方 3 バッチで n_d の範囲が 0.006 超、または Δn が 2 倍超にばらつくなら反証
+    rationale: "Day 90: 独立3バッチ B1/B2/B3 が全項目合格。バッチ平均 n の範囲 0.0011（≤0.006）、15/15 測定点合格。ロット A 内。"
+    status: supported
+    tags:
+      - man
+    parent: INTEG
+  - id: R_dur
+    claim: 500h ΔYI≤1.0 を満たす処方がある
+    kind: claim
+    prior: 0.9795918367346939
+    cost:
+      money_jpy: 0.0
+      days: 21.0
+      runs: 1.0
+    falsification: 500h ΔYI が全処方で 1.0 超なら反証
+    rationale: "Day 90: 500h ΔYI B1 0.56 / B2 0.49 / B3 0.78（全合格）。参考: haze 0.49/0.43/0.57、T450 97.1/97.4/96.8（正式仕様外の参考値）。"
+    status: supported
+    tags:
+      - environment
+    parent: R

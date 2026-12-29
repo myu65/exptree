@@ -209,6 +209,55 @@ def _parse_lr_range(text: str) -> tuple[float, float | None]:
     return float(t), None
 
 
+def _cmd_plan(args: argparse.Namespace) -> int:
+    tree = Tree.load(args.tree)
+    res = tree.plan(deadline_days=args.deadline)
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=1))
+        return 0
+    dl = res["deadline_days"]
+    print(f"計画: {len(res['rows'])} 件" + (f" / 期限 {dl:g} 日" if dl is not None else ""))
+    for i, r in enumerate(res["rows"], 1):
+        sb = f" start_by=Day{r['start_by_day']:g}" if "start_by_day" in r else ""
+        print(f"  {i:>2}. {r['node']:<14} lead={r['lead_days']:g}d cum={r['cum_lead']:g}d{sb}  res={r['resource'] or '-'}")
+    if res["resources_used"]:
+        print("リソース使用:", ", ".join(f"{k}={v:g}/{tree.resources.get(k, '-')}" for k, v in res["resources_used"].items()))
+    for k, v in res["resources_over"].items():
+        print(f"  ! 予算超過: {k} {v['used']:g} > {v['capacity']:g}")
+    for b in res["blocked"]:
+        print(f"  待ち: {b['node']} ← {', '.join(b['waiting'])} が未解決")
+    return 0
+
+
+def _cmd_split(args: argparse.Namespace) -> int:
+    tree = Tree.load(args.tree)
+    nid = args.node
+    if nid not in tree.nodes:
+        print(f"no such node: {nid}", file=sys.stderr)
+        return 2
+    ids = [nid] + tree._descendants(nid)
+    new_nodes = {}
+    for i in ids:
+        n = tree.nodes[i]
+        if i == nid:
+            n.parent = None
+        new_nodes[i] = n
+    new = Tree(nodes=new_nodes, root_id=nid, goal={"id": nid, "claim": tree.nodes[nid].claim},
+               cost_unit=tree.cost_unit, leak=tree.leak, threshold_hi=tree.threshold_hi,
+               threshold_lo=tree.threshold_lo, name=Path(args.to).resolve().parent.name)
+    new.save(args.to)
+    if nid in tree.nodes and tree.nodes[nid].parent:
+        tree.nodes[tree.nodes[nid].parent].children = [c for c in tree.nodes[tree.nodes[nid].parent].children if c != nid]
+    for i in ids:
+        tree.nodes.pop(i, None)
+    if args.keep_pointer:
+        tree.nodes[nid] = Node(id=nid, claim=f"（{Path(args.to).name} へ移管）", kind="assumption",
+                               status="supported", parent=None)
+    tree.save(args.tree)
+    print(f"moved {len(ids)} nodes ({nid}) -> {args.to}")
+    return 0
+
+
 def _cmd_exp(args: argparse.Namespace) -> int:
     from . import experiments as X
 
@@ -739,6 +788,19 @@ def build_parser() -> argparse.ArgumentParser:
     p2.add_argument("uri")
     p2.add_argument("--root", default="data/blobs")
     p2.set_defaults(func=_cmd_blob)
+
+    s = sub.add_parser("plan", help="deadline-aware + resource-aware plan along the minimal order")
+    s.add_argument("tree")
+    s.add_argument("--deadline", type=float, default=None, help="deadline in days from now")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=_cmd_plan)
+
+    s = sub.add_parser("split", help="move a subtree to another tree file (dev tree -> production tree)")
+    s.add_argument("tree")
+    s.add_argument("--node", required=True)
+    s.add_argument("--to", required=True)
+    s.add_argument("--keep-pointer", action="store_true")
+    s.set_defaults(func=_cmd_split)
 
     s = sub.add_parser("exp", help="experiment layer (experiments.jsonl): add / link / list")
     s.add_argument("action", choices=["add", "link", "list"])

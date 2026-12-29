@@ -66,6 +66,10 @@ class Node:
     outside: bool = False          # catch-all leaf: "the cause is outside this tree"
     relation: str = ""             # "" | necessary | sufficient | amplifier | surrogate (Q27)
     lr_range: list[float] | None = None   # posterior interval [lo, hi] when LR was given as a range (Q25)
+    requires: list[str] = field(default_factory=list)   # precondition nodes (must be supported before running)
+    scope: str = ""                # "" | within_lot | between_lot | ... (applicability scope, Q30)
+    resource: dict[str, float] = field(default_factory=dict)   # resource consumption e.g. {"wet_slot": 2}
+    same_object: bool = False      # AND gate: all children must be evidenced on the same object/formulation
 
     @property
     def is_leaf(self) -> bool:
@@ -94,6 +98,14 @@ class Node:
             d["relation"] = self.relation
         if self.lr_range:
             d["lr_range"] = list(self.lr_range)
+        if self.requires:
+            d["requires"] = list(self.requires)
+        if self.scope:
+            d["scope"] = self.scope
+        if self.resource:
+            d["resource"] = dict(self.resource)
+        if self.same_object:
+            d["same_object"] = True
         if self.outside:
             d["outside"] = True
         if self.parent:
@@ -120,7 +132,8 @@ class Tree:
     def __init__(self, nodes: dict[str, Node], root_id: str, *, cost_unit: dict[str, float] | None = None,
                  leak: float = 0.0, threshold_hi: float = 0.95, threshold_lo: float = 0.05,
                  goal: dict[str, Any] | None = None, name: str = "",
-                 experiments: dict[str, Any] | None = None, layers: dict[str, str] | None = None):
+                 experiments: dict[str, Any] | None = None, layers: dict[str, str] | None = None,
+                 resources: dict[str, float] | None = None, deadline_days: float | None = None):
         self.nodes = nodes
         self.root_id = root_id
         self.cost_unit = dict(DEFAULT_COST_UNIT if cost_unit is None else cost_unit)
@@ -131,6 +144,8 @@ class Tree:
         self.name = name
         self.experiments: dict[str, Any] = dict(experiments or {})
         self.layers: dict[str, str] = dict(layers or {})   # e.g. {"tech": "R", "practical": "P", "assurance": "A"}
+        self.resources: dict[str, float] = dict(resources or {})   # capacity per resource, e.g. {"wet_slot": 6}
+        self.deadline_days: float | None = (float(deadline_days) if deadline_days is not None else None)
 
     # ------------------------------------------------------------ load/save
 
@@ -158,6 +173,10 @@ class Tree:
                 outside=bool(raw.get("outside", False)),
                 relation=str(raw.get("relation", "") or ""),
                 lr_range=(list(raw["lr_range"]) if raw.get("lr_range") else None),
+                requires=list(raw.get("requires") or []),
+                scope=str(raw.get("scope", "") or ""),
+                resource={str(k): float(v) for k, v in (raw.get("resource") or {}).items()},
+                same_object=bool(raw.get("same_object", False)),
             )
             nodes[nid] = node
         for node in nodes.values():
@@ -182,6 +201,8 @@ class Tree:
             goal=goal,
             name=str(data.get("project", "") or ""),
             layers=({str(k): str(v) for k, v in (data.get("layers") or {}).items()} or None),
+            resources=({str(k): float(v) for k, v in (data.get("resources") or {}).items()} or None),
+            deadline_days=(float(data["deadline_days"]) if data.get("deadline_days") is not None else None),
         )
 
     @classmethod
@@ -201,6 +222,8 @@ class Tree:
             "leak": self.leak,
             "threshold_hi": self.threshold_hi,
             "threshold_lo": self.threshold_lo,
+            "resources": self.resources,
+            "deadline_days": self.deadline_days,
             "nodes": [self.nodes[nid].to_dict() for nid in self._dfs_order()],
         }
 
@@ -398,6 +421,8 @@ class Tree:
             if node.status in ("supported", "refuted", "pruned") or node.outside:
                 return
             if node.is_leaf:
+                if node.requires and not self.ready(node.id):
+                    return          # precondition not met: not a candidate yet (Q29)
                 parent = by_id.get(node.parent or "")
                 gate = parent.logic if parent else None
                 if gate == "AND":
@@ -515,6 +540,56 @@ class Tree:
                         "message": f"root P={self.root_prob():.2f} と低く、残りの葉の最大 P も {max_open_p:.2f}",
                         "action": "探索範囲を広げる（別カテゴリの仮説を追加）"})
         return out
+
+    def ready(self, nid: str) -> bool:
+        """Preconditions (Q29): a leaf can run only if all `requires` nodes are supported."""
+        n = self.nodes.get(nid)
+        if n is None:
+            return False
+        return all(self.nodes.get(r) is not None and self.nodes[r].status == "supported" for r in n.requires)
+
+    def blocked_leaves(self) -> list[dict[str, Any]]:
+        out = []
+        for n in self.iter_nodes():
+            if n.is_leaf and not n.outside and n.requires and not self.ready(n.id) and n.status not in ("supported", "refuted", "pruned"):
+                out.append({"node": n.id, "requires": list(n.requires),
+                            "waiting": [r for r in n.requires if self.nodes.get(r) is None or self.nodes[r].status != "supported"]})
+        return out
+
+    def plan(self, deadline_days: float | None = None) -> dict[str, Any]:
+        """Deadline-aware + resource-aware plan along the minimal order (Q30/Q31).
+
+        Lead time per leaf: experiment lead_time_days if linked, else cost.days, else 0.
+        Start-by day = deadline - remaining lead time from the end of the plan.
+        """
+        dl = deadline_days if deadline_days is not None else self.deadline_days
+        order = [r["node_id"] for r in self.ranking() if self.ready(r["node_id"])]
+        rows: list[dict[str, Any]] = []
+        cum = 0.0
+        for nid in order:
+            n = self.nodes[nid]
+            lead = 0.0
+            if n.experiment_ids and self.experiments:
+                leads = [float(getattr(self.experiments.get(e), "lead_time_days", 0.0) or 0.0) for e in n.experiment_ids if self.experiments.get(e)]
+                lead = max(leads) if leads else 0.0
+            if lead <= 0:
+                lead = float(n.cost.days or 0.0)
+            cum += lead
+            rows.append({"node": nid, "lead_days": lead, "cum_lead": round(cum, 2), "resource": dict(n.resource)})
+        if dl is not None:
+            rem = 0.0
+            for r in reversed(rows):
+                rem += r["lead_days"]
+                r["start_by_day"] = round(dl - rem, 2)
+        # resource check
+        usage: dict[str, float] = {}
+        for r in rows:
+            for k, v in (r.get("resource") or {}).items():
+                usage[k] = usage.get(k, 0.0) + float(v)
+        over = {k: {"used": v, "capacity": self.resources.get(k)} for k, v in usage.items()
+                if self.resources.get(k) is not None and v > self.resources[k]}
+        return {"deadline_days": dl, "rows": rows, "resources_used": usage, "resources_over": over,
+                "blocked": self.blocked_leaves()}
 
     def layer_status(self) -> list[dict[str, Any]]:
         """Stop layers (Q26): tech / practical / assurance as separate flags."""

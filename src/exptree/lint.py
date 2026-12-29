@@ -32,10 +32,23 @@ def lint_tree(tree: Tree) -> list[dict[str, Any]]:
     def add(level: str, nid: str, code: str, msg: str) -> None:
         out.append({"level": level, "node": nid, "code": code, "message": msg})
 
+    for nid in tree._dfs_order():
+        n = tree.nodes[nid]
+        if n.same_object and n.logic == "AND" and n.children:
+            scopes = {tree.nodes[c].scope for c in n.children if tree.nodes[c].scope}
+            if len(scopes) > 1:
+                add("warn", nid, "same_object_scope_mismatch",
+                    f"同一対象 AND なのに子の scope が混在: {', '.join(sorted(scopes))}")
     seen_claims: dict[str, str] = {}
     for nid in tree._dfs_order():
         n = tree.nodes[nid]
         if n.is_leaf and not n.outside:
+            for r in n.requires:
+                if r not in tree.nodes:
+                    add("warn", nid, "requires_unknown", f"requires の {r} がツリーに無い")
+            if n.requires and n.status == "supported" and any(
+                    (tree.nodes.get(r) is None or tree.nodes[r].status != "supported") for r in n.requires):
+                add("warn", nid, "requires_unmet", "前提（requires）が未解決のまま supported になっている")
             if n.relation == "surrogate" and n.status == "supported":
                 add("warn", nid, "surrogate_supported",
                     "代理指標（surrogate）が supported になっている — KPI で確認する実験をセットにする")

@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARグラス用高屈折透明樹脂 Day90 最終（開発）</title>
+<style>
+  :root { --fg:#1f2937; --muted:#6b7280; --line:#e5e7eb; --bg:#ffffff; --card:#f8fafc; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px; font-family: "Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;
+         color:var(--fg); background:var(--bg); }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:12px; }
+  .verdict { font-size:14px; font-weight:700; padding:10px 14px; border-radius:10px; margin-bottom:12px; border:1px solid var(--line); }
+  .kpis { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; min-width:130px; }
+  .kpi b { display:block; font-size:18px; }
+  .kpi span { color:var(--muted); font-size:12px; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; font-size:13px; margin-bottom:8px; color:var(--muted); }
+  .controls label { white-space:nowrap; }
+  .controls button { white-space:nowrap; padding:3px 9px; font-size:12px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc; cursor:pointer; }
+  .panel { border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:18px; overflow:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--card); position:sticky; top:0; }
+  td.num { text-align:right; white-space:nowrap; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:8px; }
+  .sw { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:4px; vertical-align:-2px; border:1px solid #94a3b8; }
+  code { background:var(--card); padding:1px 5px; border-radius:4px; }
+  /* hide pruned when the toggle is on */
+  body.hide-pruned g.node.st-pruned { display:none; }
+  g.c-hidden, path.c-hidden { display:none; }
+  body.hide-pruned path.edge { stroke:#e2e8f0; }
+</style>
+</head>
+<body>
+  <h1>ARグラス用高屈折透明樹脂 Day90 最終（開発）</h1>
+  <div class="sub">90日以内にARグラス導波路用透明樹脂で正式仕様（n≥1.85・ν≥25・ρ≤2.0）を満たせる</div>
+  <div class="verdict" style="background:#dcfce7">結論: root supported (P=0.815)</div>
+  <div class="kpis">
+    <div class="kpi"><span>root P</span><b>0.815</b></div>
+    <div class="kpi"><span>期待コスト (units)</span><b>0.00</b></div>
+    <div class="kpi"><span>停止規則</span><b style="font-size:13px">root supported (P=0.815)</b></div>
+    <div class="kpi"><span>次の実験</span><b style="font-size:13px">—</b></div>
+    <div class="kpi"><span>ツリー外の確率</span><b>0.00</b></div>
+  </div>
+  <div class="controls">
+    <label><input type="checkbox" id="hidePruned"> 剪定(pruned)を隠す</label>
+    <button id="zoomOut" title="縮小">−</button><button id="zoomIn" title="拡大">＋</button>
+    <button id="zoomFit">幅に合わせる</button>
+    <button id="collapseAll">折りたたむ（深さ1）</button><button id="expandAll">すべて展開</button>
+    <span>ノードをクリックで折りたたみ／展開 ・ 色が濃いほど P が高い ・ 青枠=NEXT</span>
+  </div>
+  <div class="panel">
+    <svg xmlns="http://www.w3.org/2000/svg" width="966" height="2972" viewBox="0 0 966 2972" style="max-width:100%;height:auto" font-family="Segoe UI, Hiragino Sans, Yu Gothic, sans-serif">
+<path class="edge to-PRE" data-child="PRE" d="M230.0,1439.0 C247.0,1439.0 247.0,35.0 264.0,35.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-FEAS" data-child="FEAS" d="M230.0,1439.0 C247.0,1439.0 247.0,451.0 264.0,451.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-MAT" data-child="MAT" d="M230.0,1439.0 C247.0,1439.0 247.0,1023.0 264.0,1023.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-TRADE" data-child="TRADE" d="M230.0,1439.0 C247.0,1439.0 247.0,1439.0 264.0,1439.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-PROC" data-child="PROC" d="M230.0,1439.0 C247.0,1439.0 247.0,1855.0 264.0,1855.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-S_shrink" data-child="S_shrink" d="M230.0,1439.0 C247.0,1439.0 247.0,2115.0 264.0,2115.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-YEL" data-child="YEL" d="M230.0,1439.0 C247.0,1439.0 247.0,2375.0 264.0,2375.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-INTEG" data-child="INTEG" d="M230.0,1439.0 C247.0,1439.0 247.0,2687.0 264.0,2687.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-R_dur" data-child="R_dur" d="M230.0,1439.0 C247.0,1439.0 247.0,2843.0 264.0,2843.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_feas_s" data-child="H_feas_s" d="M464.0,451.0 C481.0,451.0 481.0,139.0 498.0,139.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_feas_nano" data-child="H_feas_nano" d="M464.0,451.0 C481.0,451.0 481.0,243.0 498.0,243.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_feas_ext" data-child="H_feas_ext" d="M464.0,451.0 C481.0,451.0 481.0,503.0 498.0,503.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_FEAS" data-child="OUT_FEAS" d="M464.0,451.0 C481.0,451.0 481.0,763.0 498.0,763.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_spec" data-child="H_spec" d="M698.0,503.0 C715.0,503.0 715.0,347.0 732.0,347.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_new_org" data-child="H_new_org" d="M698.0,503.0 C715.0,503.0 715.0,451.0 732.0,451.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_new_particle" data-child="H_new_particle" d="M698.0,503.0 C715.0,503.0 715.0,555.0 732.0,555.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_EXT" data-child="OUT_EXT" d="M698.0,503.0 C715.0,503.0 715.0,659.0 732.0,659.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-M_thiolene" data-child="M_thiolene" d="M464.0,1023.0 C481.0,1023.0 481.0,867.0 498.0,867.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-M_episulfide" data-child="M_episulfide" d="M464.0,1023.0 C481.0,1023.0 481.0,971.0 498.0,971.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_MAT" data-child="OUT_MAT" d="M464.0,1023.0 C481.0,1023.0 481.0,1075.0 498.0,1075.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-M_new" data-child="M_new" d="M464.0,1023.0 C481.0,1023.0 481.0,1179.0 498.0,1179.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-D_net" data-child="D_net" d="M464.0,1439.0 C481.0,1439.0 481.0,1283.0 498.0,1283.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-D_iso" data-child="D_iso" d="M464.0,1439.0 C481.0,1439.0 481.0,1387.0 498.0,1387.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_TRADE" data-child="OUT_TRADE" d="M464.0,1439.0 C481.0,1439.0 481.0,1491.0 498.0,1491.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-D_relax" data-child="D_relax" d="M464.0,1439.0 C481.0,1439.0 481.0,1595.0 498.0,1595.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-P_uv" data-child="P_uv" d="M464.0,1855.0 C481.0,1855.0 481.0,1699.0 498.0,1699.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-P_thermo" data-child="P_thermo" d="M464.0,1855.0 C481.0,1855.0 481.0,1803.0 498.0,1803.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_PROC" data-child="OUT_PROC" d="M464.0,1855.0 C481.0,1855.0 481.0,1907.0 498.0,1907.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-P_two" data-child="P_two" d="M464.0,1855.0 C481.0,1855.0 481.0,2011.0 498.0,2011.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-Y_purify" data-child="Y_purify" d="M464.0,2375.0 C481.0,2375.0 481.0,2219.0 498.0,2219.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-Y_ao" data-child="Y_ao" d="M464.0,2375.0 C481.0,2375.0 481.0,2323.0 498.0,2323.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-Y_lowS" data-child="Y_lowS" d="M464.0,2375.0 C481.0,2375.0 481.0,2427.0 498.0,2427.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_YEL" data-child="OUT_YEL" d="M464.0,2375.0 C481.0,2375.0 481.0,2531.0 498.0,2531.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-I_one" data-child="I_one" d="M464.0,2687.0 C481.0,2687.0 481.0,2635.0 498.0,2635.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-R_rep" data-child="R_rep" d="M464.0,2687.0 C481.0,2687.0 481.0,2739.0 498.0,2739.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<g class="node st-supported" data-id="R" data-parent="" data-depth="0"><title>R: 90日以内にARグラス導波路の要求を満たす材料・工法を確定できる
+P=0.82 (supported)
+根拠: 前提（仕様・測定）× 原理可能性 × 材料系 × トレードオフ解決 × 工程 × 耐久・再現性 の AND。各 OR に OUT を置き、探索範囲外は OUT で受ける。</title>
+<rect x="30.0" y="1404.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="38.0" y="1461.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="38.0" y="1461.0" width="150.0" height="6" rx="3" fill="#16a34a"/>
+<rect x="36.0" y="1410.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="59.0" y="1422.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">AND</text>
+<text x="88.0" y="1422.0" font-size="11" fill="#14532d" font-weight="700">✓ R</text>
+<text x="38.0" y="1440.0" font-size="11" fill="#14532d">90日以内にARグラス導波路の</text>
+<text x="38.0" y="1454.0" font-size="11" fill="#14532d">要求を満たす材料・工法を確定…</text>
+</g>
+<g class="node st-supported" data-id="PRE" data-parent="R" data-depth="1"><title>PRE: 正式仕様12項目と測定法が確定し標準試料で再現性を確認できる
+P=0.99 (supported)
+根拠: E-01: SD(n)=0.00031, SD(haze)=0.008pt, SD(ν)=0.24, Δn ゼロ点 0.08e-4。装置異常なし。判定幅の 1/6 以下。</title>
+<rect x="264.0" y="0.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="57.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="57.0" width="182.4" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="6.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="293.0" y="18.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.99</text>
+<text x="322.0" y="18.0" font-size="11" fill="#14532d" font-weight="700">✓ PRE</text>
+<text x="272.0" y="36.0" font-size="11" fill="#14532d">正式仕様12項目と測定法が確定</text>
+<text x="272.0" y="50.0" font-size="11" fill="#14532d">し標準試料で再現性を確認できる</text>
+</g>
+<g class="node st-supported" data-id="FEAS" data-parent="R" data-depth="1"><title>FEAS: 原理的に n≥1.85・ν≥25・ρ≤2.0 を同時に到達できる
+P=1.00 (supported)
+根拠: Lorentz-Lorenz f(n)=(n^2-1)/(n^2+2): n1.60→0.342, n1.70→0.3865（+13%）。S の原子屈折 7.97 は O 1.525・CH2 4.62 より大きく、n を上げる最効率元素（Br/I は可視吸収で黄変）。机上 1 日で決着する最安の枝。</title>
+<rect x="264.0" y="416.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="473.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="473.0" width="183.6" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="422.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="293.0" y="434.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="322.0" y="434.0" font-size="11" fill="#14532d" font-weight="700">✓ FEAS</text>
+<text x="272.0" y="452.0" font-size="11" fill="#14532d">原理的に n≥1.85・ν≥2</text>
+<text x="272.0" y="466.0" font-size="11" fill="#14532d">5・ρ≤2.0 を同時に到達…</text>
+</g>
+<g class="node st-refuted" data-id="H_feas_s" data-parent="FEAS" data-depth="2"><title>H_feas_s: 既存の有機S系5材で n≥1.85・ν≥25 に届く
+P=0.04 (refuted)
+根拠: E-02: 1.702/34.1, 1.735/29.2, 1.748/32.5, 1.792/23.8, 1.816/19.4。n↑ とともに ν↓。単一振動子モデルで n1.85/ν25 は λ0≈157nm 必要、既存材は λ0 135-176nm。</title>
+<rect x="498.0" y="104.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="506.0" y="161.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="161.0" width="7.9" height="6" rx="3" fill="#dc2626"/>
+<rect x="504.0" y="110.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="527.0" y="122.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.04</text>
+<text x="556.0" y="122.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_feas_s</text>
+<text x="506.0" y="140.0" font-size="11" fill="#7f1d1d">既存の有機S系5材で n≥1.</text>
+<text x="506.0" y="154.0" font-size="11" fill="#7f1d1d">85・ν≥25 に届く</text>
+</g>
+<g class="node st-refuted" data-id="H_feas_nano" data-parent="FEAS" data-depth="2"><title>H_feas_nano: 既存粒子との複合で n≥1.85・ν≥25・ρ≤2.0 に届く
+P=0.02 (refuted)
+根拠: E-05 実測から n_eff=2.04-2.07（コア2.15）、ν_eff≈29、密度はコア5.68 相当。ρ≤2.0 の充填上限 11-15vol% で最大 n 1.80-1.84（ν 20-27）。TiO2 は n は届くが ν 16-19。</title>
+<rect x="498.0" y="208.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="506.0" y="265.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="265.0" width="3.0" height="6" rx="3" fill="#dc2626"/>
+<rect x="504.0" y="214.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="527.0" y="226.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.02</text>
+<text x="556.0" y="226.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_feas_nano</text>
+<text x="506.0" y="244.0" font-size="11" fill="#7f1d1d">既存粒子との複合で n≥1.8</text>
+<text x="506.0" y="258.0" font-size="11" fill="#7f1d1d">5・ν≥25・ρ≤2.0 に…</text>
+</g>
+<g class="node st-supported" data-id="H_feas_ext" data-parent="FEAS" data-depth="2"><title>H_feas_ext: 新規化学・新規粒子・仕様緩和のいずれかで n≥1.85 に届く
+P=1.00 (supported)
+根拠: 既存材料の同時成立は計算上 0 件（n・ν・ρ のスクイーズ）。ただし λ0≤157nm の新規有機、n_p≥2.2 の新規粒子、または ρ/ν/n の緩和で届く余地は残る。</title>
+<rect x="498.0" y="468.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="506.0" y="525.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="525.0" width="183.6" height="6" rx="3" fill="#16a34a"/>
+<rect x="504.0" y="474.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="527.0" y="486.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="556.0" y="486.0" font-size="11" fill="#14532d" font-weight="700">✓ H_feas_ext</text>
+<text x="506.0" y="504.0" font-size="11" fill="#14532d">新規化学・新規粒子・仕様緩和の</text>
+<text x="506.0" y="518.0" font-size="11" fill="#14532d">いずれかで n≥1.85 に…</text>
+</g>
+<g class="node st-refuted" data-id="H_spec" data-parent="H_feas_ext" data-depth="3"><title>H_spec: 仕様緩和（ρ≤2.5 か ν≤15 か n≤1.80）の合意が得られる
+P=0.04 (refuted)
+根拠: E-06: 顧客は n1.85・ν25・ρ2.0・0.5mm すべて緩和不可（視野角・色収差・重量予算）。組成・成形法・コストは制約なし。</title>
+<rect x="732.0" y="312.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="740.0" y="369.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="369.0" width="7.6" height="6" rx="3" fill="#dc2626"/>
+<rect x="738.0" y="318.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="761.0" y="330.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.04</text>
+<text x="790.0" y="330.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_spec</text>
+<text x="740.0" y="348.0" font-size="11" fill="#7f1d1d">仕様緩和（ρ≤2.5 か ν≤</text>
+<text x="740.0" y="362.0" font-size="11" fill="#7f1d1d">15 か n≤1.80）の合…</text>
+</g>
+<g class="node st-supported" data-id="H_new_org" data-parent="H_feas_ext" data-depth="3"><title>H_new_org: 新規高S有機（λ0≤157nm 設計）で n≥1.85・ν≥25 が届く
+P=0.95 (supported)
+根拠: E-12: EP-X2 1.856/27.2（λ0 148nm 系）。n≥1.85・ν≥25 を有機単独で達成。</title>
+<rect x="732.0" y="416.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="740.0" y="473.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="473.0" width="175.2" height="6" rx="3" fill="#16a34a"/>
+<rect x="738.0" y="422.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="761.0" y="434.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.95</text>
+<text x="790.0" y="434.0" font-size="11" fill="#14532d" font-weight="700">✓ H_new_org</text>
+<text x="740.0" y="452.0" font-size="11" fill="#14532d">新規高S有機（λ0≤157nm</text>
+<text x="740.0" y="466.0" font-size="11" fill="#14532d"> 設計）で n≥1.85・ν…</text>
+</g>
+<g class="node st-pruned" data-id="H_new_particle" data-parent="H_feas_ext" data-depth="3"><title>H_new_particle: 高n粒子または高nシェルで複合の n 上限が 1.85 に届く
+P=0.94 (pruned)
+根拠: E-15: X-Z05（EP-X＋ZrO2 5vol%）で n1.852。T450 97.9 は散乱が主因（吸収 0.27・散乱 0.15 cm⁻¹）。</title>
+<rect x="732.0" y="520.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="740.0" y="577.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="577.0" width="173.2" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="738.0" y="526.0" width="46" height="16" rx="5" fill="#cbd5e1" opacity="0.92"/>
+<text x="761.0" y="538.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.94</text>
+<text x="790.0" y="538.0" font-size="11" fill="#94a3b8" font-weight="700">– H_new_particle</text>
+<text x="740.0" y="556.0" font-size="11" fill="#94a3b8">高n粒子または高nシェルで複合</text>
+<text x="740.0" y="570.0" font-size="11" fill="#94a3b8">の n 上限が 1.85 に…</text>
+</g>
+<g class="node st-pruned" data-id="OUT_EXT" data-parent="H_feas_ext" data-depth="3"><title>OUT_EXT: 上記以外の拡張先（別原理・別材料クラス）
+P=0.10 (pruned)
+根拠: 受け皿。</title>
+<rect x="732.0" y="624.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="740.0" y="681.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="681.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="738.0" y="630.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="761.0" y="642.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="790.0" y="642.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_EXT</text>
+<text x="740.0" y="660.0" font-size="11" fill="#94a3b8">上記以外の拡張先（別原理・別材</text>
+<text x="740.0" y="674.0" font-size="11" fill="#94a3b8">料クラス）</text>
+</g>
+<g class="node st-pruned" data-id="OUT_FEAS" data-parent="FEAS" data-depth="2"><title>OUT_FEAS: どちらの原理でも不可（仕様緩和・別原理が必要）
+P=0.10 (pruned)
+根拠: 受け皿。支持されたら原理の前提を見直す。</title>
+<rect x="498.0" y="728.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="785.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="785.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="734.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="527.0" y="746.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="556.0" y="746.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_FEAS</text>
+<text x="506.0" y="764.0" font-size="11" fill="#94a3b8">どちらの原理でも不可（仕様緩和</text>
+<text x="506.0" y="778.0" font-size="11" fill="#94a3b8">・別原理が必要）</text>
+</g>
+<g class="node st-supported" data-id="MAT" data-parent="R" data-depth="1"><title>MAT: 候補材料系のどれかが n≥1.85・ν≥25・Tg≥120℃ を満たす
+P=0.96 (supported)
+根拠: E-04 で M_thiolene、E-05 で M_hybrid が反証（snapshot に残る）。残るのはエピスルフィド系と新規材料。</title>
+<rect x="264.0" y="988.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="1045.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="1045.0" width="176.9" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="994.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="293.0" y="1006.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="322.0" y="1006.0" font-size="11" fill="#14532d" font-weight="700">✓ MAT</text>
+<text x="272.0" y="1024.0" font-size="11" fill="#14532d">候補材料系のどれかが n≥1.</text>
+<text x="272.0" y="1038.0" font-size="11" fill="#14532d">85・ν≥25・Tg≥120…</text>
+</g>
+<g class="node st-refuted" data-id="M_thiolene" data-parent="MAT" data-depth="2"><title>M_thiolene: 高Sチオール-エンが n≥1.85 と他仕様を満たす
+P=0.04 (refuted)
+根拠: E-04: S25/28/31 で n1.714/1.739/1.763、ν32.4/29.8/26.1、Tg96/112/128、Δn0.62/0.85/1.35e-4、収縮2.8/3.1/3.5%。傾き 0.0082/wt% で n1.85 は S≈42wt%、そのとき ν≈15・Δn≈3e-4・T450≈95%。</title>
+<rect x="498.0" y="832.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="506.0" y="889.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="889.0" width="7.2" height="6" rx="3" fill="#dc2626"/>
+<rect x="504.0" y="838.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="527.0" y="850.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.04</text>
+<text x="556.0" y="850.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ M_thiolene</text>
+<text x="506.0" y="868.0" font-size="11" fill="#7f1d1d">高Sチオール-エンが n≥1.</text>
+<text x="506.0" y="882.0" font-size="11" fill="#7f1d1d">85 と他仕様を満たす</text>
+</g>
+<g class="node st-refuted" data-id="M_episulfide" data-parent="MAT" data-depth="2"><title>M_episulfide: エピスルフィド/チオウレタン系が n≥1.85・ν≥25 を満たす
+P=0.01 (refuted)
+根拠: E-07: EP-H（高S芳香族エピスルフィド）は n1.791・ν23.9・ρ1.490 で n・ν とも不足。</title>
+<rect x="498.0" y="936.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="506.0" y="993.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="993.0" width="1.0" height="6" rx="3" fill="#dc2626"/>
+<rect x="504.0" y="942.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="527.0" y="954.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.01</text>
+<text x="556.0" y="954.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ M_episulfide</text>
+<text x="506.0" y="972.0" font-size="11" fill="#7f1d1d">エピスルフィド/チオウレタン系</text>
+<text x="506.0" y="986.0" font-size="11" fill="#7f1d1d">が n≥1.85・ν≥25 …</text>
+</g>
+<g class="node st-pruned" data-id="OUT_MAT" data-parent="MAT" data-depth="2"><title>OUT_MAT: 上記以外の材料系（新規モノマー・金属酸化物以外）
+P=0.10 (pruned)
+根拠: 受け皿。</title>
+<rect x="498.0" y="1040.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="1097.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1097.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="1046.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="527.0" y="1058.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="556.0" y="1058.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_MAT</text>
+<text x="506.0" y="1076.0" font-size="11" fill="#94a3b8">上記以外の材料系（新規モノマー</text>
+<text x="506.0" y="1090.0" font-size="11" fill="#94a3b8">・金属酸化物以外）</text>
+</g>
+<g class="node st-supported" data-id="M_new" data-parent="MAT" data-depth="2"><title>M_new: 新規高Sモノマー/新規粒子の組合せが n≥1.85・ν≥25 を満たす
+P=0.96 (supported)
+根拠: E-12: EP-X2（S38.6wt%、官能基3.1）で n1.856・ν27.2・Tg127・T450 98.5。E-15: X-Z05 で n1.852・ν28.1。</title>
+<rect x="498.0" y="1144.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="506.0" y="1201.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1201.0" width="175.8" height="6" rx="3" fill="#16a34a"/>
+<rect x="504.0" y="1150.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="527.0" y="1162.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.96</text>
+<text x="556.0" y="1162.0" font-size="11" fill="#14532d" font-weight="700">✓ M_new</text>
+<text x="506.0" y="1180.0" font-size="11" fill="#14532d">新規高Sモノマー/新規粒子の組</text>
+<text x="506.0" y="1194.0" font-size="11" fill="#14532d">合せが n≥1.85・ν≥2…</text>
+</g>
+<g class="node st-supported" data-id="TRADE" data-parent="R" data-depth="1"><title>TRADE: 複屈折・透明性・Tg・収縮のトレードオフを解く打ち手がある
+P=0.97 (supported)
+根拠: n を上げる芳香族/S は分極率異方性が大きく配向複屈折を生む。高架橋は Tg を上げるが収縮応力を増やす。この 2 つのトレードオフを解く設計戦略は 3 方向。</title>
+<rect x="264.0" y="1404.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="1461.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="1461.0" width="178.9" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="1410.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="293.0" y="1422.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="322.0" y="1422.0" font-size="11" fill="#14532d" font-weight="700">✓ TRADE</text>
+<text x="272.0" y="1440.0" font-size="11" fill="#14532d">複屈折・透明性・Tg・収縮のト</text>
+<text x="272.0" y="1454.0" font-size="11" fill="#14532d">レードオフを解く打ち手がある</text>
+</g>
+<g class="node st-refuted" data-id="D_net" data-parent="TRADE" data-depth="2"><title>D_net: 段階成長ネットワークで Δn≤1e-4・収縮≤3%・Tg≥120 を両立
+P=0.05 (refuted)
+根拠: E-04: S25 Δn0.62○ 収縮2.8○ Tg96×、S28 Δn0.85○ 収縮3.1× Tg112×、S31 Tg128○ Δn1.35× 収縮3.5×。3 条件を同時に満たす組成なし。</title>
+<rect x="498.0" y="1248.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="506.0" y="1305.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1305.0" width="8.8" height="6" rx="3" fill="#dc2626"/>
+<rect x="504.0" y="1254.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="527.0" y="1266.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.05</text>
+<text x="556.0" y="1266.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ D_net</text>
+<text x="506.0" y="1284.0" font-size="11" fill="#7f1d1d">段階成長ネットワークで Δn≤</text>
+<text x="506.0" y="1298.0" font-size="11" fill="#7f1d1d">1e-4・収縮≤3%・Tg≥…</text>
+</g>
+<g class="node st-pruned" data-id="D_iso" data-parent="TRADE" data-depth="2"><title>D_iso: 等方モノマー設計（固有複屈折の相殺）で Δn≤1e-4 を満たす
+P=0.30 (pruned)
+根拠: 負の固有複屈折モノマーで正の配向複屈折を相殺する。設計難度は高い。</title>
+<rect x="498.0" y="1352.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="1409.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1409.0" width="55.2" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="1358.0" width="46" height="16" rx="5" fill="#cbd5e1" opacity="0.92"/>
+<text x="527.0" y="1370.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.30</text>
+<text x="556.0" y="1370.0" font-size="11" fill="#94a3b8" font-weight="700">– D_iso</text>
+<text x="506.0" y="1388.0" font-size="11" fill="#94a3b8">等方モノマー設計（固有複屈折の</text>
+<text x="506.0" y="1402.0" font-size="11" fill="#94a3b8">相殺）で Δn≤1e-4 を…</text>
+</g>
+<g class="node st-pruned" data-id="OUT_TRADE" data-parent="TRADE" data-depth="2"><title>OUT_TRADE: 上記以外のトレードオフ解法（多層化・光学補償など）
+P=0.10 (pruned)
+根拠: 受け皿。</title>
+<rect x="498.0" y="1456.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="1513.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1513.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="1462.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="527.0" y="1474.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="556.0" y="1474.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_TRADE</text>
+<text x="506.0" y="1492.0" font-size="11" fill="#94a3b8">上記以外のトレードオフ解法（多</text>
+<text x="506.0" y="1506.0" font-size="11" fill="#94a3b8">層化・光学補償など）</text>
+</g>
+<g class="node st-supported" data-id="D_relax" data-parent="TRADE" data-depth="2"><title>D_relax: 後硬化/アニールで Δn を 1e-4 以下に緩和できる
+P=0.95 (supported)
+根拠: E-09: 二段階硬化で Δn が S28 0.85→0.31、S31 1.35→0.48。7 日後も維持。UV 中の最高温度 87→42℃。拘束下では低下しない（応力支配）。</title>
+<rect x="498.0" y="1560.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="506.0" y="1617.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1617.0" width="175.4" height="6" rx="3" fill="#16a34a"/>
+<rect x="504.0" y="1566.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="527.0" y="1578.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.95</text>
+<text x="556.0" y="1578.0" font-size="11" fill="#14532d" font-weight="700">✓ D_relax</text>
+<text x="506.0" y="1596.0" font-size="11" fill="#14532d">後硬化/アニールで Δn を </text>
+<text x="506.0" y="1610.0" font-size="11" fill="#14532d">1e-4 以下に緩和できる</text>
+</g>
+<g class="node st-supported" data-id="PROC" data-parent="R" data-depth="1"><title>PROC: 成形・硬化の成立打ち手がある
+P=1.00 (supported)
+根拠: 塗工はスピンコート/インクジェット。粘度 ≤500 mPa·s、100µm 硬化が要件。</title>
+<rect x="264.0" y="1820.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="1877.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="1877.0" width="183.1" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="1826.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="293.0" y="1838.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="322.0" y="1838.0" font-size="11" fill="#14532d" font-weight="700">✓ PROC</text>
+<text x="272.0" y="1856.0" font-size="11" fill="#14532d">成形・硬化の成立打ち手がある</text>
+</g>
+<g class="node st-pruned" data-id="P_uv" data-parent="PROC" data-depth="2"><title>P_uv: 365nm・1J/cm2 で 100µm 硬化できる処方がある
+P=0.55 (pruned)
+根拠: TiO2 高充填は UV 吸収で硬化深さが落ちる（バンドギャップ 3.0-3.2eV）。S 系は 365nm 透過が高く有利。</title>
+<rect x="498.0" y="1664.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="1721.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1721.0" width="101.2" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="1670.0" width="46" height="16" rx="5" fill="#cbd5e1" opacity="0.92"/>
+<text x="527.0" y="1682.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.55</text>
+<text x="556.0" y="1682.0" font-size="11" fill="#94a3b8" font-weight="700">– P_uv</text>
+<text x="506.0" y="1700.0" font-size="11" fill="#94a3b8">365nm・1J/cm2 で </text>
+<text x="506.0" y="1714.0" font-size="11" fill="#94a3b8">100µm 硬化できる処方が…</text>
+</g>
+<g class="node st-pruned" data-id="P_thermo" data-parent="PROC" data-depth="2"><title>P_thermo: 熱硬化＋離型で膜厚 100µm の均一膜が得られる
+P=0.40 (pruned)
+根拠: 熱硬化は深さ制約がないが、収縮・反り・工程時間が不利。</title>
+<rect x="498.0" y="1768.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="1825.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1825.0" width="73.6" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="1774.0" width="46" height="16" rx="5" fill="#cbd5e1" opacity="0.92"/>
+<text x="527.0" y="1786.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.40</text>
+<text x="556.0" y="1786.0" font-size="11" fill="#94a3b8" font-weight="700">– P_thermo</text>
+<text x="506.0" y="1804.0" font-size="11" fill="#94a3b8">熱硬化＋離型で膜厚 100µm</text>
+<text x="506.0" y="1818.0" font-size="11" fill="#94a3b8"> の均一膜が得られる</text>
+</g>
+<g class="node st-pruned" data-id="OUT_PROC" data-parent="PROC" data-depth="2"><title>OUT_PROC: 上記以外の成形法（インプリント・注型・転写）
+P=0.10 (pruned)
+根拠: 受け皿。</title>
+<rect x="498.0" y="1872.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="1929.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1929.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="1878.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="527.0" y="1890.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="556.0" y="1890.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_PROC</text>
+<text x="506.0" y="1908.0" font-size="11" fill="#94a3b8">上記以外の成形法（インプリント</text>
+<text x="506.0" y="1922.0" font-size="11" fill="#94a3b8">・注型・転写）</text>
+</g>
+<g class="node st-supported" data-id="P_two" data-parent="PROC" data-depth="2"><title>P_two: 二段階硬化で Δn≤1e-4 と Tg≥120℃ を達成する
+P=0.98 (supported)
+根拠: Day 90: 独立3バッチ Tg 121.0/122.4/120.6 で全合格。二段階熱硬化（60℃3h＋120℃2h）。</title>
+<rect x="498.0" y="1976.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="506.0" y="2033.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="2033.0" width="180.3" height="6" rx="3" fill="#16a34a"/>
+<rect x="504.0" y="1982.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="527.0" y="1994.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.98</text>
+<text x="556.0" y="1994.0" font-size="11" fill="#14532d" font-weight="700">✓ P_two</text>
+<text x="506.0" y="2012.0" font-size="11" fill="#14532d">二段階硬化で Δn≤1e-4 </text>
+<text x="506.0" y="2026.0" font-size="11" fill="#14532d">と Tg≥120℃ を達成する</text>
+</g>
+<g class="node st-supported" data-id="S_shrink" data-parent="R" data-depth="1"><title>S_shrink: 体積収縮 ≤3.0% を満たす処方がある
+P=0.98 (supported)
+根拠: Day 90: 独立3バッチ 2.65/2.71/2.68 で全合格。</title>
+<rect x="264.0" y="2080.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="2137.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="2137.0" width="180.2" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="2086.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="293.0" y="2098.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.98</text>
+<text x="322.0" y="2098.0" font-size="11" fill="#14532d" font-weight="700">✓ S_shrink</text>
+<text x="272.0" y="2116.0" font-size="11" fill="#14532d">体積収縮 ≤3.0% を満たす</text>
+<text x="272.0" y="2130.0" font-size="11" fill="#14532d">処方がある</text>
+</g>
+<g class="node st-supported" data-id="YEL" data-parent="R" data-depth="1"><title>YEL: n≥1.85 と 500h ΔYI≤1.0 を両立する打ち手がある
+P=1.00 (supported)
+根拠: E-11: ΔYI は S 含有率とともに増大（S25 0.71→S31 3.02、ln 傾き 0.241/wt%）。S31 は乾燥で回復せず S=O 2.8 倍＝酸化、Z10 は haze が部分回復＝吸湿。</title>
+<rect x="264.0" y="2340.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="2397.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="2397.0" width="183.7" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="2346.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="293.0" y="2358.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="322.0" y="2358.0" font-size="11" fill="#14532d" font-weight="700">✓ YEL</text>
+<text x="272.0" y="2376.0" font-size="11" fill="#14532d">n≥1.85 と 500h Δ</text>
+<text x="272.0" y="2390.0" font-size="11" fill="#14532d">YI≤1.0 を両立する打ち…</text>
+</g>
+<g class="node st-supported" data-id="Y_purify" data-parent="YEL" data-depth="2"><title>Y_purify: 残留低分子Sの除去＋後硬化で EP-X の 500h ΔYI≤1.0 を満たす
+P=0.96 (supported)
+根拠: E-14: 再沈精製で残留低分子S 0.180→0.031wt%、168h ΔYI 0.82→0.29、S=O 1.43→1.16。回収率 83%。</title>
+<rect x="498.0" y="2184.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="506.0" y="2241.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="2241.0" width="175.8" height="6" rx="3" fill="#16a34a"/>
+<rect x="504.0" y="2190.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="527.0" y="2202.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.96</text>
+<text x="556.0" y="2202.0" font-size="11" fill="#14532d" font-weight="700">✓ Y_purify</text>
+<text x="506.0" y="2220.0" font-size="11" fill="#14532d">残留低分子Sの除去＋後硬化で </text>
+<text x="506.0" y="2234.0" font-size="11" fill="#14532d">EP-X の 500h ΔY…</text>
+</g>
+<g class="node st-supported" data-id="Y_ao" data-parent="YEL" data-depth="2"><title>Y_ao: 酸化防止剤で高S処方の 500h ΔYI≤1.0 を満たす
+P=0.95 (supported)
+根拠: E-14: 精製品＋ヒンダードフェノール 0.5wt% で 168h ΔYI 0.12、S=O 1.07。転化率 93.9% と最も低いのに ΔYI 最小＝転化率の交絡ではない。</title>
+<rect x="498.0" y="2288.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="506.0" y="2345.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="2345.0" width="175.2" height="6" rx="3" fill="#16a34a"/>
+<rect x="504.0" y="2294.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="527.0" y="2306.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.95</text>
+<text x="556.0" y="2306.0" font-size="11" fill="#14532d" font-weight="700">✓ Y_ao</text>
+<text x="506.0" y="2324.0" font-size="11" fill="#14532d">酸化防止剤で高S処方の 500</text>
+<text x="506.0" y="2338.0" font-size="11" fill="#14532d">h ΔYI≤1.0 を満たす</text>
+</g>
+<g class="node st-pruned" data-id="Y_lowS" data-parent="YEL" data-depth="2"><title>Y_lowS: S≤30wt%＋粒子で n≥1.85 と ΔYI≤1.0 を両立する
+P=0.25 (pruned)
+根拠: S25（25wt%）は ΔYI 0.71 で合格。S≤30wt% の母材（n≈1.74-1.79）＋ ZrO2 10vol%（+0.027）では n 1.77-1.82 で不足の見込み。</title>
+<rect x="498.0" y="2392.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="2449.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="2449.0" width="46.0" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="2398.0" width="46" height="16" rx="5" fill="#cbd5e1" opacity="0.92"/>
+<text x="527.0" y="2410.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.25</text>
+<text x="556.0" y="2410.0" font-size="11" fill="#94a3b8" font-weight="700">– Y_lowS</text>
+<text x="506.0" y="2428.0" font-size="11" fill="#94a3b8">S≤30wt%＋粒子で n≥1</text>
+<text x="506.0" y="2442.0" font-size="11" fill="#94a3b8">.85 と ΔYI≤1.0 …</text>
+</g>
+<g class="node st-pruned" data-id="OUT_YEL" data-parent="YEL" data-depth="2"><title>OUT_YEL: 上記以外の黄変対策（酸素バリア・封止・添加剤）
+P=0.10 (pruned)
+根拠: 受け皿。</title>
+<rect x="498.0" y="2496.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="2553.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="2553.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="2502.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="527.0" y="2514.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="556.0" y="2514.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_YEL</text>
+<text x="506.0" y="2532.0" font-size="11" fill="#94a3b8">上記以外の黄変対策（酸素バリア</text>
+<text x="506.0" y="2546.0" font-size="11" fill="#94a3b8">・封止・添加剤）</text>
+</g>
+<g class="node st-supported" data-id="INTEG" data-parent="R" data-depth="1"><title>INTEG: 同一処方・同一工程で全 12 項目を満たす
+P=0.92 (supported)
+根拠: E-06〜E-10 は別処方の寄せ集め（S31 で Δn、EP-X で n、S25 で ΔYI）。同一処方で 12 項目を満たすことを明示的に要求する。</title>
+<rect x="264.0" y="2652.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="2709.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="2709.0" width="170.1" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="2658.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="293.0" y="2670.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">AND</text>
+<text x="322.0" y="2670.0" font-size="11" fill="#14532d" font-weight="700">✓ INTEG</text>
+<text x="272.0" y="2688.0" font-size="11" fill="#14532d">同一処方・同一工程で全 12 </text>
+<text x="272.0" y="2702.0" font-size="11" fill="#14532d">項目を満たす</text>
+</g>
+<g class="node st-supported" data-id="I_one" data-parent="INTEG" data-depth="2"><title>I_one: 同一処方・同一工程で 12 項目すべてを満たす試料が得られる
+P=0.96 (supported)
+根拠: Day 90: INT-1B（精製EP-X＋X-C1＋ZrO2 5vol%＋AO 0.3wt%）の独立3バッチ B1/B2/B3 が全10項目合格。n 最小 1.8501/1.8510/1.8502、ΔYI 0.56/0.49/0.78。</title>
+<rect x="498.0" y="2600.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="506.0" y="2657.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="2657.0" width="177.4" height="6" rx="3" fill="#16a34a"/>
+<rect x="504.0" y="2606.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="527.0" y="2618.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.96</text>
+<text x="556.0" y="2618.0" font-size="11" fill="#14532d" font-weight="700">✓ I_one</text>
+<text x="506.0" y="2636.0" font-size="11" fill="#14532d">同一処方・同一工程で 12 項</text>
+<text x="506.0" y="2650.0" font-size="11" fill="#14532d">目すべてを満たす試料が得られる</text>
+</g>
+<g class="node st-supported" data-id="R_rep" data-parent="INTEG" data-depth="2"><title>R_rep: 別バッチ・別担当でも n_d±0.003・Δn が仕様内に再現する
+P=0.96 (supported)
+根拠: Day 90: 独立3バッチ B1/B2/B3 が全項目合格。バッチ平均 n の範囲 0.0011（≤0.006）、15/15 測定点合格。ロット A 内。</title>
+<rect x="498.0" y="2704.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="506.0" y="2761.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="2761.0" width="176.4" height="6" rx="3" fill="#16a34a"/>
+<rect x="504.0" y="2710.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="527.0" y="2722.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.96</text>
+<text x="556.0" y="2722.0" font-size="11" fill="#14532d" font-weight="700">✓ R_rep</text>
+<text x="506.0" y="2740.0" font-size="11" fill="#14532d">別バッチ・別担当でも n_d±</text>
+<text x="506.0" y="2754.0" font-size="11" fill="#14532d">0.003・Δn が仕様内に…</text>
+</g>
+<g class="node st-supported" data-id="R_dur" data-parent="R" data-depth="1"><title>R_dur: 500h ΔYI≤1.0 を満たす処方がある
+P=0.98 (supported)
+根拠: Day 90: 500h ΔYI B1 0.56 / B2 0.49 / B3 0.78（全合格）。参考: haze 0.49/0.43/0.57、T450 97.1/97.4/96.8（正式仕様外の参考値）。</title>
+<rect x="264.0" y="2808.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="2865.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="2865.0" width="180.2" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="2814.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="293.0" y="2826.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.98</text>
+<text x="322.0" y="2826.0" font-size="11" fill="#14532d" font-weight="700">✓ R_dur</text>
+<text x="272.0" y="2844.0" font-size="11" fill="#14532d">500h ΔYI≤1.0 を満</text>
+<text x="272.0" y="2858.0" font-size="11" fill="#14532d">たす処方がある</text>
+</g>
+</svg>
+    <div class="legend">
+      <span><i class="sw" style="background:#ffffff"></i>open</span>
+      <span><i class="sw" style="background:#dcfce7;border-color:#16a34a"></i>supported ✓</span>
+      <span><i class="sw" style="background:#fee2e2;border-color:#dc2626"></i>refuted ✗</span>
+      <span><i class="sw" style="background:#fef3c7;border-color:#d97706"></i>inconclusive ?</span>
+      <span><i class="sw" style="background:#f1f5f9;border-color:#cbd5e1"></i>pruned –</span>
+      <span>葉の #n は最小順の順位</span>
+    </div>
+  </div>
+  <div class="panel">
+    <table>
+      <thead><tr><th>#</th><th>ノード</th><th>P</th><th>コスト</th><th>スコア</th><th>主張</th></tr></thead>
+      <tbody><tr><td colspan='6'>（実験候補なし）</td></tr></tbody>
+    </table>
+  </div>
+  <script>
+
+    const cb = document.getElementById('hidePruned');
+    cb.addEventListener('change', () => document.body.classList.toggle('hide-pruned', cb.checked));
+    const BOX_W = 200, BOX_H = 70, LINE = 84, COL = 232, PAD = 20;
+    const svg = document.querySelector('svg');
+    const nodes = Array.from(svg.querySelectorAll('g.node'));
+    const edges = Array.from(svg.querySelectorAll('path.edge'));
+    const kids = {}, depth = {}, parentOf = {}, ox = {}, oy = {};
+    nodes.forEach(g => {
+      const id = g.dataset.id; depth[id] = +(g.dataset.depth || 0);
+      const p = g.dataset.parent; if (p) { (kids[p] = kids[p] || []).push(id); parentOf[id] = p; }
+      const r = g.querySelector('rect');
+      ox[id] = +r.getAttribute('x'); oy[id] = +r.getAttribute('y');
+    });
+    const rootId = nodes.find(g => !g.dataset.parent).dataset.id;
+    const od = {}; edges.forEach(e => { od[e.dataset.child] = e.getAttribute('d'); });
+    const origW = +svg.getAttribute('width'), origH = +svg.getAttribute('height');
+    const collapsed = new Set();
+    let scale = 1.0, baseW = origW, baseH = origH;
+    function desc(id) { let out = []; (kids[id] || []).forEach(c => { out.push(c); out = out.concat(desc(c)); }); return out; }
+    function layout() {
+      const vis = new Set(nodes.filter(g => !g.classList.contains('c-hidden')).map(g => g.dataset.id));
+      const pos = {}; let slot = 0;
+      function place(id) {
+        const vkids = (kids[id] || []).filter(c => vis.has(c));
+        let y;
+        if (!vkids.length) { y = slot * LINE; slot++; }
+        else { const ys = vkids.map(place); y = (ys[0] + ys[ys.length - 1]) / 2; }
+        pos[id] = { x: 30 + depth[id] * COL, y: y };
+        return y;
+      }
+      place(rootId);
+      return pos;
+    }
+    function setScale(s) {
+      scale = Math.max(0.15, Math.min(2.0, s));
+      svg.style.maxWidth = 'none';
+      svg.style.width = (baseW * scale) + 'px';
+      svg.style.height = 'auto';
+    }
+    function refit(pos) {
+      const ids = Object.keys(pos);
+      if (!ids.length) return;
+      let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+      ids.forEach(id => { minX = Math.min(minX, pos[id].x); minY = Math.min(minY, pos[id].y); maxX = Math.max(maxX, pos[id].x + BOX_W); maxY = Math.max(maxY, pos[id].y + BOX_H); });
+      baseW = maxX - minX + 2 * PAD; baseH = maxY - minY + 2 * PAD;
+      svg.setAttribute('viewBox', (minX - PAD) + ' ' + (minY - PAD) + ' ' + baseW + ' ' + baseH);
+      svg.setAttribute('width', baseW); svg.setAttribute('height', baseH);
+      svg.style.maxWidth = 'none'; svg.style.width = (baseW * scale) + 'px'; svg.style.height = 'auto';
+    }
+    function apply() {
+      if (!collapsed.size) {
+        nodes.forEach(g => { g.classList.remove('c-hidden'); g.setAttribute('transform', 'translate(0,0)');
+          const t = g.querySelector('text.cbadge'); if (t) t.textContent = ''; });
+        edges.forEach(e => { e.classList.remove('c-hidden'); if (od[e.dataset.child]) e.setAttribute('d', od[e.dataset.child]); });
+        baseW = origW; baseH = origH;
+        svg.setAttribute('viewBox', '0 0 ' + origW + ' ' + origH);
+        svg.setAttribute('width', origW); svg.setAttribute('height', origH);
+        svg.style.maxWidth = 'none'; svg.style.width = (origW * scale) + 'px'; svg.style.height = 'auto';
+        return;
+      }
+      const hidden = new Set();
+      collapsed.forEach(id => desc(id).forEach(d => hidden.add(d)));
+      nodes.forEach(g => {
+        const id = g.dataset.id;
+        g.classList.toggle('c-hidden', hidden.has(id));
+        let t = g.querySelector('text.cbadge');
+        if (!t) {
+          t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t.setAttribute('class', 'cbadge'); t.setAttribute('font-size', '11');
+          t.setAttribute('font-weight', '700'); t.setAttribute('fill', '#1d4ed8');
+          t.setAttribute('text-anchor', 'end');
+          g.appendChild(t);
+        }
+        t.setAttribute('x', (ox[id] + BOX_W - 8)); t.setAttribute('y', (oy[id] + 18));
+        t.textContent = collapsed.has(id) ? ('+' + desc(id).length) : '';
+      });
+      const pos = layout();
+      nodes.forEach(g => {
+        const id = g.dataset.id;
+        if (!pos[id]) return;
+        g.setAttribute('transform', 'translate(' + (pos[id].x - ox[id]) + ',' + (pos[id].y - oy[id]) + ')');
+      });
+      edges.forEach(e => {
+        const ch = e.dataset.child, pa = parentOf[ch];
+        if (!pos[ch] || !pos[pa]) { e.classList.add('c-hidden'); return; }
+        e.classList.remove('c-hidden');
+        const px = pos[pa].x + BOX_W, py = pos[pa].y + BOX_H / 2;
+        const tx = pos[ch].x, ty = pos[ch].y + BOX_H / 2, mid = (px + tx) / 2;
+        e.setAttribute('d', 'M' + px + ',' + py + ' C' + mid + ',' + py + ' ' + mid + ',' + ty + ' ' + tx + ',' + ty);
+      });
+      refit(pos);
+    }
+    nodes.forEach(g => {
+      g.style.cursor = (kids[g.dataset.id] || []).length ? 'pointer' : 'default';
+      g.addEventListener('click', ev => {
+        ev.stopPropagation();
+        const id = g.dataset.id;
+        if (!(kids[id] || []).length) return;
+        if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id);
+        apply();
+      });
+    });
+    document.getElementById('collapseAll').onclick = () => {
+      collapsed.clear();
+      nodes.forEach(g => { const id = g.dataset.id; if ((kids[id] || []).length && depth[id] >= 1) collapsed.add(id); });
+      apply();
+    };
+    document.getElementById('expandAll').onclick = () => { collapsed.clear(); apply(); };
+    document.getElementById('zoomIn').onclick = () => setScale(scale * 1.2);
+    document.getElementById('zoomOut').onclick = () => setScale(scale / 1.2);
+    document.getElementById('zoomFit').onclick = () => { const w = svg.parentElement.clientWidth - 24; setScale(w / baseW); };
+    const leaves = nodes.filter(g => !(kids[g.dataset.id] || []).length).length;
+    if (leaves > 30) { document.getElementById('collapseAll').click(); }
+    apply();
+    if (leaves > 30) document.getElementById('zoomFit').click();
+  </script>
+</body>
+</html>

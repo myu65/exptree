@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>量産移行リスク（別root）</title>
+<style>
+  :root { --fg:#1f2937; --muted:#6b7280; --line:#e5e7eb; --bg:#ffffff; --card:#f8fafc; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px; font-family: "Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;
+         color:var(--fg); background:var(--bg); }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:12px; }
+  .verdict { font-size:14px; font-weight:700; padding:10px 14px; border-radius:10px; margin-bottom:12px; border:1px solid var(--line); }
+  .kpis { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; min-width:130px; }
+  .kpi b { display:block; font-size:18px; }
+  .kpi span { color:var(--muted); font-size:12px; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; font-size:13px; margin-bottom:8px; color:var(--muted); }
+  .controls label { white-space:nowrap; }
+  .controls button { white-space:nowrap; padding:3px 9px; font-size:12px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc; cursor:pointer; }
+  .panel { border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:18px; overflow:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--card); position:sticky; top:0; }
+  td.num { text-align:right; white-space:nowrap; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:8px; }
+  .sw { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:4px; vertical-align:-2px; border:1px solid #94a3b8; }
+  code { background:var(--card); padding:1px 5px; border-radius:4px; }
+  /* hide pruned when the toggle is on */
+  body.hide-pruned g.node.st-pruned { display:none; }
+  g.c-hidden, path.c-hidden { display:none; }
+  body.hide-pruned path.edge { stroke:#e2e8f0; }
+</style>
+</head>
+<body>
+  <h1>量産移行リスク（別root）</h1>
+  <div class="sub">INT-1B を量産へ移管できる（別ロット・工程能力・長期信頼性）</div>
+  <div class="verdict" style="background:#dcfce7">結論: root likely refuted (P=0.000 &lt;= 0.05)</div>
+  <div class="kpis">
+    <div class="kpi"><span>root P</span><b>0.000</b></div>
+    <div class="kpi"><span>期待コスト (units)</span><b>7.22</b></div>
+    <div class="kpi"><span>停止規則</span><b style="font-size:13px">root likely refuted (P=0.000 &lt;= 0.05)</b></div>
+    <div class="kpi"><span>次の実験</span><b style="font-size:13px">P_capa</b></div>
+    <div class="kpi"><span>ツリー外の確率</span><b>0.13</b></div>
+  </div>
+  <div class="controls">
+    <label><input type="checkbox" id="hidePruned"> 剪定(pruned)を隠す</label>
+    <button id="zoomOut" title="縮小">−</button><button id="zoomIn" title="拡大">＋</button>
+    <button id="zoomFit">幅に合わせる</button>
+    <button id="collapseAll">折りたたむ（深さ1）</button><button id="expandAll">すべて展開</button>
+    <span>ノードをクリックで折りたたみ／展開 ・ 色が濃いほど P が高い ・ 青枠=NEXT</span>
+  </div>
+  <div class="panel">
+    <svg xmlns="http://www.w3.org/2000/svg" width="498" height="684" viewBox="0 0 498 684" style="max-width:100%;height:auto" font-family="Segoe UI, Hiragino Sans, Yu Gothic, sans-serif">
+<path class="edge to-P_lot" data-child="P_lot" d="M230.0,295.0 C247.0,295.0 247.0,35.0 264.0,35.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-P_capa" data-child="P_capa" d="M230.0,295.0 C247.0,295.0 247.0,139.0 264.0,139.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-P_haze" data-child="P_haze" d="M230.0,295.0 C247.0,295.0 247.0,243.0 264.0,243.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-P_long" data-child="P_long" d="M230.0,295.0 C247.0,295.0 247.0,347.0 264.0,347.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-P_wait" data-child="P_wait" d="M230.0,295.0 C247.0,295.0 247.0,451.0 264.0,451.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-P_area" data-child="P_area" d="M230.0,295.0 C247.0,295.0 247.0,555.0 264.0,555.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<g class="node st-open" data-id="PR" data-parent="" data-depth="0"><title>PR: INT-1B を量産へ移管できる
+P=0.00 (open)
+根拠: 開発（tree.yaml）は Day 90 に supported。ここは開発で残った量産リスクだけを扱う別 root。</title>
+<rect x="30.0" y="260.0" width="200" height="70" rx="10" fill="#eef6fe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="38.0" y="317.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="38.0" y="317.0" width="0.1" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="36.0" y="266.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="59.0" y="278.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">AND</text>
+<text x="88.0" y="278.0" font-size="11" fill="#1f2937" font-weight="700">PR</text>
+<text x="38.0" y="296.0" font-size="11" fill="#1f2937">INT-1B を量産へ移管でき</text>
+<text x="38.0" y="310.0" font-size="11" fill="#1f2937">る</text>
+</g>
+<g class="node st-open" data-id="P_lot" data-parent="PR" data-depth="1"><title>P_lot: 別原料ロット3バッチでも全10項目合格
+P=0.25 (open)
+根拠: X_lot はロット A 内の 3 バッチ合格のみ。ロット B はモノマー n −0.003 で INT-1B の余裕 0.001 を超える。</title>
+<rect x="264.0" y="0.0" width="200" height="70" rx="10" fill="#dfeefe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="272.0" y="57.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="57.0" width="46.0" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="270.0" y="6.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="293.0" y="18.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.25</text>
+<text x="322.0" y="18.0" font-size="11" fill="#1f2937" font-weight="700">P_lot  #2</text>
+<text x="272.0" y="36.0" font-size="11" fill="#1f2937">別原料ロット3バッチでも全10</text>
+<text x="272.0" y="50.0" font-size="11" fill="#1f2937">項目合格</text>
+</g>
+<g class="node st-open" data-id="P_capa" data-parent="PR" data-depth="1"><title>P_capa: n・Tg・haze の工程能力 Cpk≥1.33
+P=0.15 (open)
+根拠: n 最小 1.8501 対 規格 1.850、測定 SD 0.00031 → Cpk=(1.8501-1.850)/(3*0.00031)=0.11。Tg 120.6/120、haze 0.28/0.30 も同様に余裕が小さい。</title>
+<rect x="264.0" y="104.0" width="200" height="70" rx="10" fill="#e5f1fe" stroke="#2563eb" stroke-width="3.2"/>
+<rect x="420.0" y="95.0" width="44" height="18" rx="9" fill="#2563eb"/>
+<text x="442.0" y="108.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">NEXT</text>
+<rect x="272.0" y="161.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="161.0" width="27.6" height="6" rx="3" fill="#2563eb"/>
+<rect x="270.0" y="110.0" width="46" height="16" rx="5" fill="#2563eb" opacity="0.92"/>
+<text x="293.0" y="122.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.15</text>
+<text x="322.0" y="122.0" font-size="11" fill="#1f2937" font-weight="700">P_capa  #1</text>
+<text x="272.0" y="140.0" font-size="11" fill="#1f2937">n・Tg・haze の工程能力</text>
+<text x="272.0" y="154.0" font-size="11" fill="#1f2937"> Cpk≥1.33</text>
+</g>
+<g class="node st-open" data-id="P_haze" data-parent="PR" data-depth="1"><title>P_haze: 耐湿熱後 haze 増加の機構を説明し抑制できる
+P=0.35 (open)
+根拠: Day 90: 500h haze 0.49/0.43/0.57（初期 0.26/0.24/0.28）。T450 97.1/97.4/96.8。正式仕様外だが量産では課題。</title>
+<rect x="264.0" y="208.0" width="200" height="70" rx="10" fill="#daebfe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="272.0" y="265.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="265.0" width="64.4" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="270.0" y="214.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="293.0" y="226.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.35</text>
+<text x="322.0" y="226.0" font-size="11" fill="#1f2937" font-weight="700">P_haze  #5</text>
+<text x="272.0" y="244.0" font-size="11" fill="#1f2937">耐湿熱後 haze 増加の機構</text>
+<text x="272.0" y="258.0" font-size="11" fill="#1f2937">を説明し抑制できる</text>
+</g>
+<g class="node st-open" data-id="P_long" data-parent="PR" data-depth="1"><title>P_long: 長期光照射・熱サイクルで劣化しない
+P=0.30 (open)
+根拠: 未実施。</title>
+<rect x="264.0" y="312.0" width="200" height="70" rx="10" fill="#dcecfe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="272.0" y="369.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="369.0" width="55.2" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="270.0" y="318.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="293.0" y="330.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.30</text>
+<text x="322.0" y="330.0" font-size="11" fill="#1f2937" font-weight="700">P_long  #3</text>
+<text x="272.0" y="348.0" font-size="11" fill="#1f2937">長期光照射・熱サイクルで劣化し</text>
+<text x="272.0" y="362.0" font-size="11" fill="#1f2937">ない</text>
+</g>
+<g class="node st-open" data-id="P_wait" data-parent="PR" data-depth="1"><title>P_wait: 混合後待機時間の影響を管理できる
+P=0.35 (open)
+根拠: B3 は待機 34 分で 500h ΔYI 0.78（B1 18分 0.56、B2 15分 0.49）。3 バッチのみで因果は未確定。</title>
+<rect x="264.0" y="416.0" width="200" height="70" rx="10" fill="#daebfe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="272.0" y="473.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="473.0" width="64.4" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="270.0" y="422.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="293.0" y="434.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.35</text>
+<text x="322.0" y="434.0" font-size="11" fill="#1f2937" font-weight="700">P_wait  #6</text>
+<text x="272.0" y="452.0" font-size="11" fill="#1f2937">混合後待機時間の影響を管理でき</text>
+<text x="272.0" y="466.0" font-size="11" fill="#1f2937">る</text>
+</g>
+<g class="node st-open" data-id="P_area" data-parent="PR" data-depth="1"><title>P_area: 大面積成形の反り・複屈折が仕様内
+P=0.30 (open)
+根拠: 実機は 2 試料のみ。反り 31/38µm、Δn 最大 0.59/0.71。</title>
+<rect x="264.0" y="520.0" width="200" height="70" rx="10" fill="#dcecfe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="272.0" y="577.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="577.0" width="55.2" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="270.0" y="526.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="293.0" y="538.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.30</text>
+<text x="322.0" y="538.0" font-size="11" fill="#1f2937" font-weight="700">P_area  #4</text>
+<text x="272.0" y="556.0" font-size="11" fill="#1f2937">大面積成形の反り・複屈折が仕様</text>
+<text x="272.0" y="570.0" font-size="11" fill="#1f2937">内</text>
+</g>
+</svg>
+    <div class="legend">
+      <span><i class="sw" style="background:#ffffff"></i>open</span>
+      <span><i class="sw" style="background:#dcfce7;border-color:#16a34a"></i>supported ✓</span>
+      <span><i class="sw" style="background:#fee2e2;border-color:#dc2626"></i>refuted ✗</span>
+      <span><i class="sw" style="background:#fef3c7;border-color:#d97706"></i>inconclusive ?</span>
+      <span><i class="sw" style="background:#f1f5f9;border-color:#cbd5e1"></i>pruned –</span>
+      <span>葉の #n は最小順の順位</span>
+    </div>
+  </div>
+  <div class="panel">
+    <table>
+      <thead><tr><th>#</th><th>ノード</th><th>P</th><th>コスト</th><th>スコア</th><th>主張</th></tr></thead>
+      <tbody><tr><td class='num'>1</td><td><code>P_capa</code></td><td class='num'>0.15</td><td class='num'>6.0</td><td class='num'>7.06</td><td>n・Tg・haze の工程能力 Cpk≥1.33</td></tr>
+<tr><td class='num'>2</td><td><code>P_lot</code></td><td class='num'>0.25</td><td class='num'>6.0</td><td class='num'>8.00</td><td>別原料ロット3バッチでも全10項目合格</td></tr>
+<tr><td class='num'>3</td><td><code>P_long</code></td><td class='num'>0.30</td><td class='num'>6.0</td><td class='num'>8.57</td><td>長期光照射・熱サイクルで劣化しない</td></tr>
+<tr><td class='num'>4</td><td><code>P_area</code></td><td class='num'>0.30</td><td class='num'>6.0</td><td class='num'>8.57</td><td>大面積成形の反り・複屈折が仕様内</td></tr>
+<tr><td class='num'>5</td><td><code>P_haze</code></td><td class='num'>0.35</td><td class='num'>6.0</td><td class='num'>9.23</td><td>耐湿熱後 haze 増加の機構を説明し抑制できる</td></tr>
+<tr><td class='num'>6</td><td><code>P_wait</code></td><td class='num'>0.35</td><td class='num'>6.0</td><td class='num'>9.23</td><td>混合後待機時間の影響を管理できる</td></tr></tbody>
+    </table>
+  </div>
+  <script>
+
+    const cb = document.getElementById('hidePruned');
+    cb.addEventListener('change', () => document.body.classList.toggle('hide-pruned', cb.checked));
+    const BOX_W = 200, BOX_H = 70, LINE = 84, COL = 232, PAD = 20;
+    const svg = document.querySelector('svg');
+    const nodes = Array.from(svg.querySelectorAll('g.node'));
+    const edges = Array.from(svg.querySelectorAll('path.edge'));
+    const kids = {}, depth = {}, parentOf = {}, ox = {}, oy = {};
+    nodes.forEach(g => {
+      const id = g.dataset.id; depth[id] = +(g.dataset.depth || 0);
+      const p = g.dataset.parent; if (p) { (kids[p] = kids[p] || []).push(id); parentOf[id] = p; }
+      const r = g.querySelector('rect');
+      ox[id] = +r.getAttribute('x'); oy[id] = +r.getAttribute('y');
+    });
+    const rootId = nodes.find(g => !g.dataset.parent).dataset.id;
+    const od = {}; edges.forEach(e => { od[e.dataset.child] = e.getAttribute('d'); });
+    const origW = +svg.getAttribute('width'), origH = +svg.getAttribute('height');
+    const collapsed = new Set();
+    let scale = 1.0, baseW = origW, baseH = origH;
+    function desc(id) { let out = []; (kids[id] || []).forEach(c => { out.push(c); out = out.concat(desc(c)); }); return out; }
+    function layout() {
+      const vis = new Set(nodes.filter(g => !g.classList.contains('c-hidden')).map(g => g.dataset.id));
+      const pos = {}; let slot = 0;
+      function place(id) {
+        const vkids = (kids[id] || []).filter(c => vis.has(c));
+        let y;
+        if (!vkids.length) { y = slot * LINE; slot++; }
+        else { const ys = vkids.map(place); y = (ys[0] + ys[ys.length - 1]) / 2; }
+        pos[id] = { x: 30 + depth[id] * COL, y: y };
+        return y;
+      }
+      place(rootId);
+      return pos;
+    }
+    function setScale(s) {
+      scale = Math.max(0.15, Math.min(2.0, s));
+      svg.style.maxWidth = 'none';
+      svg.style.width = (baseW * scale) + 'px';
+      svg.style.height = 'auto';
+    }
+    function refit(pos) {
+      const ids = Object.keys(pos);
+      if (!ids.length) return;
+      let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+      ids.forEach(id => { minX = Math.min(minX, pos[id].x); minY = Math.min(minY, pos[id].y); maxX = Math.max(maxX, pos[id].x + BOX_W); maxY = Math.max(maxY, pos[id].y + BOX_H); });
+      baseW = maxX - minX + 2 * PAD; baseH = maxY - minY + 2 * PAD;
+      svg.setAttribute('viewBox', (minX - PAD) + ' ' + (minY - PAD) + ' ' + baseW + ' ' + baseH);
+      svg.setAttribute('width', baseW); svg.setAttribute('height', baseH);
+      svg.style.maxWidth = 'none'; svg.style.width = (baseW * scale) + 'px'; svg.style.height = 'auto';
+    }
+    function apply() {
+      if (!collapsed.size) {
+        nodes.forEach(g => { g.classList.remove('c-hidden'); g.setAttribute('transform', 'translate(0,0)');
+          const t = g.querySelector('text.cbadge'); if (t) t.textContent = ''; });
+        edges.forEach(e => { e.classList.remove('c-hidden'); if (od[e.dataset.child]) e.setAttribute('d', od[e.dataset.child]); });
+        baseW = origW; baseH = origH;
+        svg.setAttribute('viewBox', '0 0 ' + origW + ' ' + origH);
+        svg.setAttribute('width', origW); svg.setAttribute('height', origH);
+        svg.style.maxWidth = 'none'; svg.style.width = (origW * scale) + 'px'; svg.style.height = 'auto';
+        return;
+      }
+      const hidden = new Set();
+      collapsed.forEach(id => desc(id).forEach(d => hidden.add(d)));
+      nodes.forEach(g => {
+        const id = g.dataset.id;
+        g.classList.toggle('c-hidden', hidden.has(id));
+        let t = g.querySelector('text.cbadge');
+        if (!t) {
+          t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t.setAttribute('class', 'cbadge'); t.setAttribute('font-size', '11');
+          t.setAttribute('font-weight', '700'); t.setAttribute('fill', '#1d4ed8');
+          t.setAttribute('text-anchor', 'end');
+          g.appendChild(t);
+        }
+        t.setAttribute('x', (ox[id] + BOX_W - 8)); t.setAttribute('y', (oy[id] + 18));
+        t.textContent = collapsed.has(id) ? ('+' + desc(id).length) : '';
+      });
+      const pos = layout();
+      nodes.forEach(g => {
+        const id = g.dataset.id;
+        if (!pos[id]) return;
+        g.setAttribute('transform', 'translate(' + (pos[id].x - ox[id]) + ',' + (pos[id].y - oy[id]) + ')');
+      });
+      edges.forEach(e => {
+        const ch = e.dataset.child, pa = parentOf[ch];
+        if (!pos[ch] || !pos[pa]) { e.classList.add('c-hidden'); return; }
+        e.classList.remove('c-hidden');
+        const px = pos[pa].x + BOX_W, py = pos[pa].y + BOX_H / 2;
+        const tx = pos[ch].x, ty = pos[ch].y + BOX_H / 2, mid = (px + tx) / 2;
+        e.setAttribute('d', 'M' + px + ',' + py + ' C' + mid + ',' + py + ' ' + mid + ',' + ty + ' ' + tx + ',' + ty);
+      });
+      refit(pos);
+    }
+    nodes.forEach(g => {
+      g.style.cursor = (kids[g.dataset.id] || []).length ? 'pointer' : 'default';
+      g.addEventListener('click', ev => {
+        ev.stopPropagation();
+        const id = g.dataset.id;
+        if (!(kids[id] || []).length) return;
+        if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id);
+        apply();
+      });
+    });
+    document.getElementById('collapseAll').onclick = () => {
+      collapsed.clear();
+      nodes.forEach(g => { const id = g.dataset.id; if ((kids[id] || []).length && depth[id] >= 1) collapsed.add(id); });
+      apply();
+    };
+    document.getElementById('expandAll').onclick = () => { collapsed.clear(); apply(); };
+    document.getElementById('zoomIn').onclick = () => setScale(scale * 1.2);
+    document.getElementById('zoomOut').onclick = () => setScale(scale / 1.2);
+    document.getElementById('zoomFit').onclick = () => { const w = svg.parentElement.clientWidth - 24; setScale(w / baseW); };
+    const leaves = nodes.filter(g => !(kids[g.dataset.id] || []).length).length;
+    if (leaves > 30) { document.getElementById('collapseAll').click(); }
+    apply();
+    if (leaves > 30) document.getElementById('zoomFit').click();
+  </script>
+</body>
+</html>

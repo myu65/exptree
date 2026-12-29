@@ -1,0 +1,102 @@
+project: ar-highindex-resin-production
+goal:
+  id: PR
+  claim: INT-1B を量産へ移管できる（別ロット・工程能力・長期信頼性）
+  kpi: 別ロット3バッチ合格 / n・Tg・haze の Cpk≥1.33 / 耐湿熱後 haze 機構解明 / 長期耐久 OK
+cost_unit:
+  days: 1
+  runs: 1
+leak: 0.0
+threshold_hi: 0.95
+threshold_lo: 0.05
+nodes:
+  - id: PR
+    claim: INT-1B を量産へ移管できる
+    kind: question
+    logic: AND
+    rationale: 開発（tree.yaml）は Day 90 に supported。ここは開発で残った量産リスクだけを扱う別 root。
+    status: open
+  - id: P_lot
+    claim: 別原料ロット3バッチでも全10項目合格
+    kind: claim
+    prior: 0.25
+    cost:
+      money_jpy: 0.0
+      days: 5.0
+      runs: 1.0
+    falsification: "別ロットで n<1.850 または ΔYI>1.0 が出たら反証"
+    rationale: X_lot はロット A 内の 3 バッチ合格のみ。ロット B はモノマー n −0.003 で INT-1B の余裕 0.001 を超える。
+    status: open
+    tags:
+      - material
+    parent: PR
+  - id: P_capa
+    claim: n・Tg・haze の規格余裕が測定ばらつき 3σ 以上
+    kind: claim
+    prior: 0.15
+    cost:
+      money_jpy: 0.0
+      days: 5.0
+      runs: 1.0
+    falsification: 余裕が 3σ_測定 未満なら反証
+    rationale: "規格余裕指標（(最小値-規格)/(3σ_測定)）: n 0.11、Tg 0.21、haze 0.33。これは正式な工程能力 Cpk ではなく、最小測定値と測定 SD から出した余裕の目安。"
+    status: open
+    tags:
+      - method
+    parent: PR
+  - id: P_haze
+    claim: 耐湿熱後 haze 増加の機構を説明し抑制できる
+    kind: claim
+    prior: 0.35
+    cost:
+      money_jpy: 0.0
+      days: 5.0
+      runs: 1.0
+    falsification: "500h で haze 増加 >0.2pt の機構が説明できなければ反証"
+    rationale: "Day 90: 500h haze 0.49/0.43/0.57（初期 0.26/0.24/0.28）。T450 97.1/97.4/96.8。正式仕様外だが量産では課題。"
+    status: open
+    tags:
+      - environment
+    parent: PR
+  - id: P_long
+    claim: 長期光照射・熱サイクルで劣化しない
+    kind: claim
+    prior: 0.3
+    cost:
+      money_jpy: 0.0
+      days: 5.0
+      runs: 1.0
+    falsification: "光照射 500h で ΔYI>1.0 なら反証"
+    rationale: 未実施。
+    status: open
+    tags:
+      - environment
+    parent: PR
+  - id: P_wait
+    claim: 混合後待機時間の影響を管理できる
+    kind: claim
+    prior: 0.35
+    cost:
+      money_jpy: 0.0
+      days: 5.0
+      runs: 1.0
+    falsification: 待機 30 分超で ΔYI が +0.3 以上なら反証
+    rationale: B3 は待機 34 分で 500h ΔYI 0.78（B1 18分 0.56、B2 15分 0.49）。3 バッチのみで因果は未確定。
+    status: open
+    tags:
+      - method
+    parent: PR
+  - id: P_area
+    claim: 大面積成形の反り・複屈折が仕様内
+    kind: claim
+    prior: 0.3
+    cost:
+      money_jpy: 0.0
+      days: 5.0
+      runs: 1.0
+    falsification: "大面積で Δn 最大 >1e-4 なら反証"
+    rationale: 実機は 2 試料のみ。反り 31/38µm、Δn 最大 0.59/0.71。
+    status: open
+    tags:
+      - machine
+    parent: PR
