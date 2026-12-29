@@ -1,0 +1,207 @@
+project: exp-design-dev
+goal:
+  id: G0
+  claim: 第三者が MCP/CLI で実験計画を回せる状態で ExpTree を公開する
+  kpi: README の最短手順が動く / テスト全パス / MCP ツールで一巡できる
+  voi_value_units_per_nat: 30
+cost_unit:
+  runs: 1
+leak: 0.0
+threshold_hi: 0.95
+threshold_lo: 0.05
+nodes:
+  - id: G0
+    claim: 公開して使える状態（動く × 入口 × わかる × 品質）
+    kind: question
+    logic: AND
+    rationale: 動くこと（前提）と、入口・わかる・品質の3つが揃うこと（AND）が必要。
+    status: supported
+  - id: P1
+    claim: コードが動く（テスト全パス・CI green）
+    kind: assumption
+    prior: 0.85
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 1.0
+    falsification: テストが1つでも落ちる / CI が赤
+    status: supported
+    tags:
+      - measurement
+    parent: G0
+  - id: C
+    claim: 入口が揃っている（呼べる）
+    kind: question
+    logic: OR
+    status: supported
+    parent: G0
+  - id: H_cli
+    claim: CLI が一通り揃っている（show〜cycle）
+    kind: claim
+    prior: 0.25
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 1.0
+    falsification: README のコマンドが動かない
+    status: supported
+    tags:
+      - method
+    parent: C
+  - id: H_mcp
+    claim: MCP ツールが一巡できる（15ツール）
+    kind: claim
+    prior: 0.25
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 2.0
+    falsification: pi mcp list でツールが欠ける / 呼んで落ちる
+    rationale: 他のハーネス（pi / Claude Code）から同じツールで回せる。
+    status: supported
+    tags:
+      - method
+    parent: C
+  - id: H_pip
+    claim: "pip install で `exptree` コマンドが入る"
+    kind: claim
+    prior: 0.15
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 2.0
+    falsification: uv pip install -e . の後に exptree --help が動かない
+    rationale: クローンせずに使えると導入の敷居が下がる。
+    status: supported
+    tags:
+      - method
+    parent: C
+  - id: OUT_C
+    claim: 入口の想定外（別カテゴリで追加）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 10.0
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: C
+  - id: D
+    claim: わかる（読めば回せる）
+    kind: question
+    logic: OR
+    status: supported
+    parent: G0
+  - id: H_docs
+    claim: docs が一通り揃っている（00〜22）
+    kind: claim
+    prior: 0.2
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 2.0
+    falsification: 目次に欠番がある / リンク切れ
+    status: supported
+    tags:
+      - method
+    parent: D
+  - id: H_quick
+    claim: README の最短手順（6コマンド）が通る
+    kind: claim
+    prior: 0.25
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 1.0
+    falsification: コピペで1つでも失敗する
+    status: supported
+    tags:
+      - method
+    parent: D
+  - id: H_demo
+    claim: 合成データの実演（select / ml / bo）がある
+    kind: claim
+    prior: 0.2
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 1.0
+    falsification: 実演の出力が再現しない
+    status: supported
+    tags:
+      - method
+    parent: D
+  - id: OUT_D
+    claim: わかりやすさの想定外（別カテゴリで追加）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 10.0
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: D
+  - id: Q
+    claim: 品質が担保されている
+    kind: question
+    logic: OR
+    status: supported
+    parent: G0
+  - id: H_tests
+    claim: テストが69件以上あり全パス
+    kind: claim
+    prior: 0.999999
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 1.0
+    falsification: 件数が減る / 落ちる
+    status: supported
+    tags:
+      - measurement
+    parent: Q
+  - id: H_ci
+    claim: GitHub Actions が green
+    kind: claim
+    prior: 0.999999
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 1.0
+    falsification: 直近の run が failure
+    status: supported
+    tags:
+      - measurement
+    parent: Q
+  - id: H_review
+    claim: 第三者レビューで重大な指摘がない
+    kind: claim
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 5.0
+    falsification: 再現できないバグ・誤った主張が見つかる
+    status: pruned
+    tags:
+      - man
+    parent: Q
+  - id: OUT_Q
+    claim: 品質の想定外（別カテゴリで追加）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 10.0
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: Q

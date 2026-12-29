@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>exp-design-dev</title>
+<style>body{margin:0;padding:20px;font-family:"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;background:#fff;color:#0f172a}
+.panel{border:1px solid #e2e8f0;border-radius:14px;padding:8px;overflow:auto}</style></head>
+<body><div class="panel"><svg xmlns="http://www.w3.org/2000/svg" width="1620" height="1120" viewBox="0 0 1620 1120" style="max-width:100%;height:auto" font-family="Segoe UI, Hiragino Sans, Yu Gothic, sans-serif">
+<rect x="0" y="0" width="1620" height="1120" fill="#ffffff"/>
+<text x="32" y="40" font-size="20" font-weight="700" fill="#0f172a">exp-design-dev</text>
+<text x="32" y="62" font-size="12" fill="#64748b">6M フィッシュボーン — 葉の色=状態、P=確率、カードにホバーで根拠・反証・コスト</text>
+<line x1="30" y1="560" x2="1160" y2="560" stroke="#334155" stroke-width="3.2"/>
+<path d="M1160,560 L1194,546 L1194,574 Z" fill="#334155"/>
+<rect x="1190" y="390" width="400" height="340" rx="16" fill="#fff1f2" stroke="#e11d48" stroke-width="2.4"/>
+<path d="M1190,406 q0,-16 16,-16 h368 q16,0 16,16 v22 h-400 z" fill="#e11d48"/>
+<text x="1208" y="417" font-size="13" font-weight="700" fill="#ffffff">問題（ゴール）</text>
+<text x="1208" y="452" font-size="14" font-weight="700" fill="#881337">第三者が MCP/CLI で実験計画を回せる状態で</text>
+<text x="1208" y="473" font-size="14" font-weight="700" fill="#881337">ExpTree を公開する</text>
+<text x="1208" y="498" font-size="11" fill="#9f1239">KPI: README の最短手順が動く / テスト全パス /</text>
+<text x="1208" y="515" font-size="11" fill="#9f1239">MCP ツールで一巡できる</text>
+<text x="1208" y="544" font-size="13" fill="#334155">root P = <tspan font-weight="700" font-size="15">0.275</tspan></text>
+<text x="1208" y="568" font-size="12" fill="#334155">ツリー外 P = 0.00　葉 10 件</text>
+<line x1="360" y1="560" x2="230" y2="170" stroke="#7c3aed" stroke-width="2.4" opacity="0.6"/>
+<rect x="150" y="96" width="268.0" height="30" rx="8" fill="#7c3aed"/>
+<text x="284.0" y="116" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">人  Man (1)</text>
+<text x="154" y="148" font-size="11" font-weight="700" fill="#7c3aed">▸ 品質が担保されている</text>
+<g><title>H_review: 第三者レビューで重大な指摘がない
+P=0.10 (pruned)
+反証: 再現できないバグ・誤った主張が見つかる
+コスト: 5  タグ: man</title>
+<rect x="160.0" y="176.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="160.0" y="176.0" width="4" height="30" rx="2" fill="#cbd5e1"/>
+<text x="172.0" y="189.0" font-size="11" font-weight="700" fill="#0f172a">– H_review</text>
+<text x="410.0" y="189.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.10</text>
+<text x="172.0" y="201.0" font-size="10" fill="#475569">第三者レビューで重大な指摘がない</text>
+</g>
+<line x1="660" y1="560" x2="530" y2="170" stroke="#ea580c" stroke-width="2.4" opacity="0.6"/>
+<rect x="450" y="96" width="268.0" height="30" rx="8" fill="#ea580c"/>
+<text x="584.0" y="116" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">設備  Machine (0)</text>
+<text x="454" y="150" font-size="11" fill="#94a3b8">（仮説なし）</text>
+<line x1="960" y1="560" x2="830" y2="170" stroke="#16a34a" stroke-width="2.4" opacity="0.6"/>
+<rect x="750" y="96" width="268.0" height="30" rx="8" fill="#16a34a"/>
+<text x="884.0" y="116" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">原料  Material (0)</text>
+<text x="754" y="150" font-size="11" fill="#94a3b8">（仮説なし）</text>
+<line x1="360" y1="560" x2="230" y2="950" stroke="#2563eb" stroke-width="2.4" opacity="0.6"/>
+<rect x="150" y="996" width="268.0" height="30" rx="8" fill="#2563eb"/>
+<text x="284.0" y="1016" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">方法  Method (6)</text>
+<text x="154" y="978" font-size="11" font-weight="700" fill="#2563eb">▸ 入口が揃っている（呼べる）</text>
+<g><title>H_cli: CLI が一通り揃っている（show〜cycle）
+P=0.25 (supported)
+反証: README のコマンドが動かない
+コスト: 1  タグ: method</title>
+<rect x="160.0" y="918.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="160.0" y="918.0" width="4" height="30" rx="2" fill="#16a34a"/>
+<text x="172.0" y="931.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_cli</text>
+<text x="410.0" y="931.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.25</text>
+<text x="172.0" y="943.0" font-size="10" fill="#475569">CL…</text>
+</g>
+<g><title>H_mcp: MCP ツールが一巡できる（15ツール）
+P=0.25 (supported)
+根拠: 他のハーネス（pi / Claude Code）から同じツールで回せる。
+反証: pi mcp list でツールが欠ける / 呼んで落ちる
+コスト: 2  タグ: method</title>
+<rect x="160.0" y="874.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="160.0" y="874.0" width="4" height="30" rx="2" fill="#16a34a"/>
+<text x="172.0" y="887.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_mcp</text>
+<text x="410.0" y="887.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.25</text>
+<text x="172.0" y="899.0" font-size="10" fill="#475569">MCP ツールが一巡できる（15ツール）</text>
+</g>
+<g><title>H_pip: pip install で `exptree` コマンドが入る
+P=0.15 (supported)
+根拠: クローンせずに使えると導入の敷居が下がる。
+反証: uv pip install -e . の後に exptree --help が動かない
+コスト: 2  タグ: method</title>
+<rect x="160.0" y="830.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="160.0" y="830.0" width="4" height="30" rx="2" fill="#16a34a"/>
+<text x="172.0" y="843.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_pip</text>
+<text x="410.0" y="843.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.15</text>
+<text x="172.0" y="855.0" font-size="10" fill="#475569">pip install で `exptree…</text>
+</g>
+<text x="154" y="802" font-size="11" font-weight="700" fill="#2563eb">▸ わかる（読めば回せる）</text>
+<g><title>H_docs: docs が一通り揃っている（00〜22）
+P=0.20 (supported)
+反証: 目次に欠番がある / リンク切れ
+コスト: 2  タグ: method</title>
+<rect x="160.0" y="742.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="160.0" y="742.0" width="4" height="30" rx="2" fill="#16a34a"/>
+<text x="172.0" y="755.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_docs</text>
+<text x="410.0" y="755.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.20</text>
+<text x="172.0" y="767.0" font-size="10" fill="#475569">docs が一通り揃っている（00〜22）</text>
+</g>
+<g><title>H_quick: README の最短手順（6コマンド）が通る
+P=0.25 (supported)
+反証: コピペで1つでも失敗する
+コスト: 1  タグ: method</title>
+<rect x="160.0" y="698.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="160.0" y="698.0" width="4" height="30" rx="2" fill="#16a34a"/>
+<text x="172.0" y="711.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_quick</text>
+<text x="410.0" y="711.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.25</text>
+<text x="172.0" y="723.0" font-size="10" fill="#475569">README の最短手順（6コマンド）が通る</text>
+</g>
+<g><title>H_demo: 合成データの実演（select / ml / bo）がある
+P=0.20 (supported)
+反証: 実演の出力が再現しない
+コスト: 1  タグ: method</title>
+<rect x="160.0" y="654.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="160.0" y="654.0" width="4" height="30" rx="2" fill="#16a34a"/>
+<text x="172.0" y="667.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_demo</text>
+<text x="410.0" y="667.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.20</text>
+<text x="172.0" y="679.0" font-size="10" fill="#475569">合成データの実演（select / ml …</text>
+</g>
+<line x1="660" y1="560" x2="530" y2="950" stroke="#0891b2" stroke-width="2.4" opacity="0.6"/>
+<rect x="450" y="996" width="268.0" height="30" rx="8" fill="#0891b2"/>
+<text x="584.0" y="1016" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">測定  Measurement (3)</text>
+<g><title>P1: コードが動く（テスト全パス・CI green）
+P=0.85 (supported)
+反証: テストが1つでも落ちる / CI が赤
+コスト: 1  タグ: measurement</title>
+<rect x="460.0" y="962.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="460.0" y="962.0" width="4" height="30" rx="2" fill="#16a34a"/>
+<text x="472.0" y="975.0" font-size="11" font-weight="700" fill="#0f172a">✓ P1</text>
+<text x="710.0" y="975.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.85</text>
+<text x="472.0" y="987.0" font-size="10" fill="#475569">コードが動く（テスト全パス・CI green）</text>
+</g>
+<text x="454" y="934" font-size="11" font-weight="700" fill="#0891b2">▸ 品質が担保されている</text>
+<g><title>H_tests: テストが69件以上あり全パス
+P=1.00 (supported)
+反証: 件数が減る / 落ちる
+コスト: 1  タグ: measurement</title>
+<rect x="460.0" y="874.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="460.0" y="874.0" width="4" height="30" rx="2" fill="#16a34a"/>
+<text x="472.0" y="887.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_tests</text>
+<text x="710.0" y="887.0" font-size="10.5" fill="#64748b" text-anchor="end">P=1.00</text>
+<text x="472.0" y="899.0" font-size="10" fill="#475569">テストが69件以上あり全パス</text>
+</g>
+<g><title>H_ci: GitHub Actions が green
+P=1.00 (supported)
+反証: 直近の run が failure
+コスト: 1  タグ: measurement</title>
+<rect x="460.0" y="830.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="460.0" y="830.0" width="4" height="30" rx="2" fill="#16a34a"/>
+<text x="472.0" y="843.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_ci</text>
+<text x="710.0" y="843.0" font-size="10.5" fill="#64748b" text-anchor="end">P=1.00</text>
+<text x="472.0" y="855.0" font-size="10" fill="#475569">GitHub Actions が green</text>
+</g>
+<line x1="960" y1="560" x2="830" y2="950" stroke="#a16207" stroke-width="2.4" opacity="0.6"/>
+<rect x="750" y="996" width="268.0" height="30" rx="8" fill="#a16207"/>
+<text x="884.0" y="1016" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">環境  Environment (0)</text>
+<text x="754" y="980" font-size="11" fill="#94a3b8">（仮説なし）</text>
+<circle cx="32" cy="1086" r="5" fill="#94a3b8"/>
+<text x="42" y="1090" font-size="11" fill="#475569">open (未解決)</text>
+<circle cx="182" cy="1086" r="5" fill="#16a34a"/>
+<text x="192" y="1090" font-size="11" fill="#475569">supported (支持)</text>
+<circle cx="332" cy="1086" r="5" fill="#dc2626"/>
+<text x="342" y="1090" font-size="11" fill="#475569">refuted (反証)</text>
+<circle cx="482" cy="1086" r="5" fill="#d97706"/>
+<text x="492" y="1090" font-size="11" fill="#475569">inconclusive (保留)</text>
+<circle cx="632" cy="1086" r="5" fill="#cbd5e1"/>
+<text x="642" y="1090" font-size="11" fill="#475569">pruned (剪定)</text>
+</svg></div></body></html>

@@ -51,8 +51,29 @@ def build_cycle_html(tree: Tree, ledger: list[dict[str, Any]] | None = None, *,
     effect = goal.get("claim") or "(未記入)"
     kpi = goal.get("kpi") or "(未記入)"
 
-    # 1. 目的
-    purpose = (f'<p><b>目的:</b> {_esc(effect)}</p><p><b>KPI:</b> {_esc(kpi)}</p>')
+    # 1. 目的（＝実験の目的：ツリーのどの仮説を検証するか）
+    nxt_adv = adv.get("next")
+    target_id, why = None, ""
+    if nxt_adv:
+        target_id = nxt_adv["node_id"]
+        why = f"次の一手（score={nxt_adv.get('score', 0):.2f}）— {adv.get('reason', '')}"
+    else:
+        exps_only = [r for r in ledger if r.get("kind", "experiment") == "experiment"]
+        if exps_only and (exps_only[-1].get("hypothesis_ids") or []):
+            target_id = exps_only[-1]["hypothesis_ids"][0]
+            why = f"直近の実験 {exps_only[-1].get('id')} の検証対象"
+    if target_id and target_id in tree.nodes:
+        tn = tree.nodes[target_id]
+        purpose = (
+            f'<p><b>検証する仮説</b> <code>{_esc(target_id)}</code>: {_esc(tn.claim)}</p>'
+            f'<p><b>反証条件</b>: {_esc(tn.falsification or "(未記入)")}</p>'
+            f'<p><b>なぜ今これか</b>: {_esc(why)}</p>'
+            f'<p><b>コスト</b>: {tn.cost.weighted(tree.cost_unit):g} units ／ '
+            f'<b>現在の P</b>: {tree.prob(target_id):.2f}（{_esc(tn.status)}）</p>'
+            f'<p class="empty">ゴール（文脈）: {_esc(effect)} ／ KPI: {_esc(kpi)}</p>')
+    else:
+        purpose = (f'<p><b>検証する仮説</b>: (未定 — 葉が無いか、結論が出ている)</p>'
+                   f'<p class="empty">ゴール（文脈）: {_esc(effect)} ／ KPI: {_esc(kpi)}</p>')
 
     # 2. 仮説
     rows = []
@@ -150,8 +171,21 @@ def cycle_summary(tree: Tree, ledger: list[dict[str, Any]] | None = None) -> str
     """Short text version (目的 / 結論 を必ず含む)."""
     adv = P.advise(tree)
     goal = tree.goal or {}
-    lines = [f"目的: {goal.get('claim') or '(未記入)'}",
-             f"KPI : {goal.get('kpi') or '(未記入)'}"]
+    nxt0 = adv.get("next")
+    target = nxt0["node_id"] if (nxt0 and nxt0["node_id"] in tree.nodes) else None
+    if target is None and ledger:
+        exps_only = [r for r in ledger if r.get("kind", "experiment") == "experiment"]
+        if exps_only and (exps_only[-1].get("hypothesis_ids") or []):
+            cand = exps_only[-1]["hypothesis_ids"][0]
+            target = cand if cand in tree.nodes else None
+    if target:
+        tn = tree.nodes[target]
+        lines = [f"目的（実験）: {target} を検証 — {tn.claim}",
+                 f"反証条件: {tn.falsification or '(未記入)'}",
+                 f"ゴール: {goal.get('claim') or '(未記入)'} ／ KPI: {goal.get('kpi') or '(未記入)'}"]
+    else:
+        lines = [f"目的（実験）: (未定)",
+                 f"ゴール: {goal.get('claim') or '(未記入)'} ／ KPI: {goal.get('kpi') or '(未記入)'}"]
     if ledger:
         exps = [r for r in ledger if r.get("kind", "experiment") == "experiment"]
         lines.append(f"実験: {len(exps)} 件")

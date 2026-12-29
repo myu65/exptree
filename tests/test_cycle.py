@@ -36,7 +36,7 @@ def test_cycle_works_without_ledger_and_with_stop() -> None:
     doc2 = CY.build_cycle_html(t, None)
     assert "ツリー外" in doc2 or "解決" in doc2
     txt = CY.cycle_summary(t)
-    assert txt.startswith("目的:")
+    assert txt.startswith("目的") and "ゴール:" in txt
 
 
 if __name__ == "__main__":

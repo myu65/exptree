@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>exp-design-dev</title><style>
+:root{--fg:#1f2937;--muted:#6b7280;--line:#e5e7eb;--card:#f8fafc}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;font-family:"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;color:var(--fg);background:#fff}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:12px;margin-bottom:16px}
+section{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:14px}
+h2{font-size:14px;margin:0 0 8px;padding-left:8px;border-left:4px solid #2563eb}
+.verdict{font-size:14px;font-weight:700;padding:10px 12px;border-radius:8px;margin-bottom:10px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+code{background:var(--card);padding:1px 4px;border-radius:4px}
+.kpi{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px}
+.kpi b{display:block;font-size:16px}
+.empty{color:var(--muted);font-size:12px}
+</style></head>
+<body>
+<h1>exp-design-dev</h1>
+<div class="sub">サイクルレポート — 生成 2026-12-29 20:54</div>
+<section><h2>1. 目的</h2><p><b>検証する仮説</b> <code>H_ci</code>: GitHub Actions が green</p><p><b>反証条件</b>: 直近の run が failure</p><p><b>なぜ今これか</b>: 直近の実験 E-009 の検証対象</p><p><b>コスト</b>: 1 units ／ <b>現在の P</b>: 1.00（supported）</p><p class="empty">ゴール（文脈）: 第三者が MCP/CLI で実験計画を回せる状態で ExpTree を公開する ／ KPI: README の最短手順が動く / テスト全パス / MCP ツールで一巡できる</p></section>
+<section><h2>2. 仮説</h2><table><thead><tr><th>id</th><th>仮説</th><th>P</th><th>状態</th><th>反証条件</th></tr></thead><tbody><tr><td><code>P1</code></td><td>コードが動く（テスト全パス・CI green）</td><td>0.85</td><td>supported</td><td>テストが1つでも落ちる / CI が赤</td></tr><tr><td><code>H_cli</code></td><td>CLI が一通り揃っている（show〜cycle）</td><td>0.25</td><td>supported</td><td>README のコマンドが動かない</td></tr><tr><td><code>H_mcp</code></td><td>MCP ツールが一巡できる（15ツール）</td><td>0.25</td><td>supported</td><td>pi mcp list でツールが欠ける / 呼んで落ちる</td></tr><tr><td><code>H_pip</code></td><td>pip install で `exptree` コマンドが入る</td><td>0.15</td><td>supported</td><td>uv pip install -e . の後に exptree --help が動かない</td></tr><tr><td><code>H_docs</code></td><td>docs が一通り揃っている（00〜22）</td><td>0.20</td><td>supported</td><td>目次に欠番がある / リンク切れ</td></tr><tr><td><code>H_quick</code></td><td>README の最短手順（6コマンド）が通る</td><td>0.25</td><td>supported</td><td>コピペで1つでも失敗する</td></tr><tr><td><code>H_demo</code></td><td>合成データの実演（select / ml / bo）がある</td><td>0.20</td><td>supported</td><td>実演の出力が再現しない</td></tr><tr><td><code>H_tests</code></td><td>テストが69件以上あり全パス</td><td>1.00</td><td>supported</td><td>件数が減る / 落ちる</td></tr><tr><td><code>H_ci</code></td><td>GitHub Actions が green</td><td>1.00</td><td>supported</td><td>直近の run が failure</td></tr><tr><td><code>H_review</code></td><td>第三者レビューで重大な指摘がない</td><td>0.10</td><td>pruned</td><td>再現できないバグ・誤った主張が見つかる</td></tr></tbody></table></section>
+<section><h2>3. 実験</h2><table><thead><tr><th>id</th><th>日時</th><th>仮説</th><th>設計</th><th>測定</th><th>判定</th><th>LR</th><th>メモ</th></tr></thead><tbody><tr><td><code>E-001</code></td><td>2026-12-29T20:52:39+0900</td><td>P1</td><td>lr update</td><td></td><td>supported</td><td>20.0</td><td>全17ファイルのテストがパス（69 tests）</td></tr><tr><td><code>E-002</code></td><td>2026-12-29T20:53:41+0900</td><td>H_cli</td><td>outcome=true</td><td></td><td>supported</td><td></td><td>CLI 25コマンドを --help で確認</td></tr><tr><td><code>E-003</code></td><td>2026-12-29T20:53:41+0900</td><td>H_quick</td><td>outcome=true</td><td></td><td>supported</td><td></td><td>README の最短6コマンドを実行して全部成功</td></tr><tr><td><code>E-004</code></td><td>2026-12-29T20:53:42+0900</td><td>H_demo</td><td>outcome=true</td><td></td><td>supported</td><td></td><td>doe_36runs.csv と実演データあり</td></tr><tr><td><code>E-005</code></td><td>2026-12-29T20:53:42+0900</td><td>H_docs</td><td>outcome=true</td><td></td><td>supported</td><td></td><td>docs 00〜22 の23ファイルを確認</td></tr><tr><td><code>E-006</code></td><td>2026-12-29T20:53:42+0900</td><td>H_mcp</td><td>outcome=true</td><td></td><td>supported</td><td></td><td>pi mcp list: exptree 15 tools / test_mcp_server パス</td></tr><tr><td><code>E-007</code></td><td>2026-12-29T20:53:42+0900</td><td>H_pip</td><td>outcome=true</td><td></td><td>supported</td><td></td><td>uv venv + uv pip install -e . で exptree コマンドが動く</td></tr><tr><td><code>E-008</code></td><td>2026-12-29T20:54:15+0900</td><td>H_tests</td><td>outcome=true</td><td></td><td>supported</td><td></td><td>tests/test_*.py 17ファイル 69 件パス</td></tr><tr><td><code>E-009</code></td><td>2026-12-29T20:54:16+0900</td><td>H_ci</td><td>outcome=true</td><td></td><td>supported</td><td></td><td>gh run list: 直近 success</td></tr></tbody></table></section>
+<section><h2>4. 結果</h2><div class="kpi"><div>root P<b>0.275</b></div><div>期待コスト<b>0.00</b></div><div>ツリー外 P<b>0.00</b></div><div>支持 / 反証 / 未解決<b>13 / 0 / 0</b></div></div></section>
+<section><h2>5. 結論</h2><div class="verdict" style="background:#dcfce7">結論: 解決 — root supported (P=0.275)</div></section>
+<section><h2>6. 次のアクション</h2><p>なし（結論が出ている）</p></section>
+</body></html>

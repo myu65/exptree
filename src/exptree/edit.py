@@ -52,6 +52,15 @@ def update_node(tree: Tree, id: str, **fields: Any) -> Node:
             node.logic = str(v).upper() or None
         elif k == "prior":
             node.prior = float(v)
+        elif k == "parent":
+            old = node.parent
+            if old and old in tree.nodes and id in tree.nodes[old].children:
+                tree.nodes[old].children.remove(id)
+            if v not in tree.nodes:
+                raise ValueError(f"parent not found: {v}")
+            if id not in tree.nodes[v].children:
+                tree.nodes[v].children.append(id)
+            node.parent = v
         else:
             setattr(node, k, v)
     return node
