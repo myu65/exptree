@@ -1,0 +1,6 @@
+name,R1,R2,smiles,phi_p_pct,phi_a_pct,ebl_dose_uC_cm2,dose_254_min
+1a,OMe,Me,O=C1N(OS(=O)(=O)c4ccc(C)cc4)C(=O)c2c(Sc5ccc(OC)cc5)ccc3cccc1c23,0.03,8.7,485.4,7
+1b,tBu,Me,O=C1N(OS(=O)(=O)c4ccc(C)cc4)C(=O)c2c(Sc5ccc(C(C)(C)C)cc5)ccc3cccc1c23,0.07,7.4,508.3,10
+1c,F,Me,O=C1N(OS(=O)(=O)c4ccc(C)cc4)C(=O)c2c(Sc5ccc(F)cc5)ccc3cccc1c23,0.08,6.2,571.9,11
+1d,OMe,CF3,O=C1N(OS(=O)(=O)c4ccc(C(F)(F)F)cc4)C(=O)c2c(Sc5ccc(OC)cc5)ccc3cccc1c23,0.03,17.6,54.4,2
+1e,OMe,OMe,O=C1N(OS(=O)(=O)c4ccc(OC)cc4)C(=O)c2c(Sc5ccc(OC)cc5)ccc3cccc1c23,0.05,10.1,439.9,5
