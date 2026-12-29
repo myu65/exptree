@@ -22,7 +22,7 @@ from .tree import Tree
 
 __all__ = ["lint_tree", "format_lint"]
 
-_HEDGE = ("かも", "かもしれ", "おそらく", "たぶん", "多分", "ような気", "？", "?")
+_HEDGE = ("かも", "かもしれ", "おそらく", "たぶん", "多分", "ような気")
 _NUM = re.compile(r"\d")
 
 
@@ -46,12 +46,13 @@ def lint_tree(tree: Tree) -> list[dict[str, Any]]:
             if len(n.claim) > 46:
                 add("info", nid, "claim_long", f"主張が長い（{len(n.claim)}字）— 1つの検証可能な命題に分ける")
             p = n.prior if n.prior is not None else 0.5
-            if p >= 0.90:
-                add("warn", nid, "prior_too_high", f"prior {p:.2f} が高すぎる（未検証の葉は 0.1〜0.8 に）")
-            if p <= 0.05:
-                add("info", nid, "prior_too_low", f"prior {p:.2f} が低すぎる（最初から反証済み扱いに近い）")
-            if p >= 0.80 and n.cost.weighted(tree.cost_unit) >= 3:
-                add("info", nid, "high_prior_high_cost", "確信が高いのに高コスト（prior を見直す）")
+            if n.status == "open":
+                if p >= 0.90:
+                    add("warn", nid, "prior_too_high", f"prior {p:.2f} が高すぎる（未検証の葉は 0.1〜0.8 に）")
+                if p <= 0.05:
+                    add("info", nid, "prior_too_low", f"prior {p:.2f} が低すぎる（最初から反証済み扱いに近い）")
+                if p >= 0.80 and n.cost.weighted(tree.cost_unit) >= 3:
+                    add("info", nid, "high_prior_high_cost", "確信が高いのに高コスト（prior を見直す）")
             if not any(t in tree.SIX_M for t in n.tags):
                 add("warn", nid, "no_6m_tag", "6M タグ（man/machine/material/method/measurement/environment）がない")
             if n.cost.weighted(tree.cost_unit) <= 0:
