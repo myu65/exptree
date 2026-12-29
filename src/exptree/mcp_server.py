@@ -115,6 +115,31 @@ def exptree_record(ledger_path: str, hyp: str, design: str = "", cond: str = "",
 
 
 @server.tool()
+def exptree_bo_suggest(csv_path: str, x: str, y: str, bounds: str | None = None,
+                       acq: str = "ei", minimize: bool = False, seed: int = 0) -> str:
+    """Bayesian optimization: suggest the next point (GP + EI/UCB/PI)."""
+    from . import bo as B
+    from . import cheminfo as C
+
+    rows = C.load_table(csv_path)
+    xs = [c.strip() for c in x.split(",") if c.strip()]
+    if bounds:
+        _, bnd = B.parse_bounds(bounds)
+    else:
+        bnd = []
+        for c in xs:
+            vals = [float(r[c]) for r in rows if r.get(c) not in (None, "")]
+            bnd.append((min(vals), max(vals)))
+    X = [[float(r[c]) for c in xs] for r in rows]
+    yy = [float(r[y]) for r in rows]
+    sign = -1.0 if minimize else 1.0
+    res = B.suggest(X, [sign * v for v in yy], bnd, seed=seed, acq=acq)
+    res["pred_mean"] *= sign
+    res["best_so_far"] *= sign
+    return json.dumps(res, ensure_ascii=False)
+
+
+@server.tool()
 def exptree_ledger(ledger_path: str) -> str:
     """Summarize the experiment ledger."""
     return L.summary(ledger_path)

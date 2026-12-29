@@ -25,6 +25,7 @@
 - ファイルの置き場所（S3 / Snowflakeステージ / BLOB）: [`docs/13_files_and_blobs.md`](docs/13_files_and_blobs.md)
 - 概念レベルの使い方（1サイクル）: [`docs/14_usage_concept.md`](docs/14_usage_concept.md)
 - まじのベイズ（正確な推論）: [`docs/15_bayesian_inference.md`](docs/15_bayesian_inference.md)
+- ベイズ最適化: [`docs/16_bayesian_optimization.md`](docs/16_bayesian_optimization.md)
 
 ## 現状（Phase 0）
 

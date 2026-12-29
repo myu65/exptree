@@ -196,6 +196,47 @@ def _cmd_ledger(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_bo(args: argparse.Namespace) -> int:
+    from . import bo as B
+    from . import cheminfo as C
+
+    if args.bo_cmd == "init":
+        names, bounds = B.parse_bounds(args.bounds)
+        rows = B.initial_design(bounds, args.n, seed=args.seed)
+        print("\t".join(names))
+        for r in rows:
+            print("\t".join(f"{v:g}" for v in r))
+        return 0
+
+    rows = C.load_table(args.csv)
+    xs = [c.strip() for c in args.x.split(",") if c.strip()]
+    if args.bounds:
+        names, bounds = B.parse_bounds(args.bounds)
+        if names != xs:
+            print("bounds order must match --x", file=sys.stderr)
+            return 2
+    else:
+        bounds = []
+        for c in xs:
+            vals = [float(r[c]) for r in rows if r.get(c) not in (None, "")]
+            bounds.append((min(vals), max(vals)))
+    X = [[float(r[c]) for c in xs] for r in rows]
+    y = [float(r[args.y]) for r in rows]
+    sign = -1.0 if args.minimize else 1.0
+    res = B.suggest(X, [sign * v for v in y], bounds, n_candidates=args.n_candidates, seed=args.seed,
+                    acq=args.acq, xi=args.xi, beta=args.beta, noise=args.noise,
+                    lengthscale=args.lengthscale)
+    res["pred_mean"] *= sign
+    res["best_so_far"] *= sign
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=1))
+    else:
+        print(f"next: " + ", ".join(f"{k}={v:.4g}" for k, v in zip(xs, res["x"])))
+        print(f"acq={res['acq']} value={res['acq_value']:.4g} pred_mean={res['pred_mean']:.4g} "
+              f"pred_sd={res['pred_sd']:.4g} (best so far={res['best_so_far']:.4g}, ls={res['lengthscale']})")
+    return 0
+
+
 def _cmd_infer(args: argparse.Namespace) -> int:
     from . import bn
 
@@ -414,6 +455,29 @@ def build_parser() -> argparse.ArgumentParser:
     p2.add_argument("uri")
     p2.add_argument("--root", default="data/blobs")
     p2.set_defaults(func=_cmd_blob)
+
+    s = sub.add_parser("bo", help="Bayesian optimization (GP + EI/UCB/PI)")
+    bsub = s.add_subparsers(dest="bo_cmd", required=True)
+    p2 = bsub.add_parser("suggest")
+    p2.add_argument("csv")
+    p2.add_argument("--x", required=True, help="comma separated factor columns")
+    p2.add_argument("--y", required=True, help="objective column (maximised)")
+    p2.add_argument("--bounds", default=None, help='"a=0,1;b=10,20" (order must match --x)')
+    p2.add_argument("--acq", default="ei", choices=["ei", "ucb", "pi"])
+    p2.add_argument("--xi", type=float, default=0.01)
+    p2.add_argument("--beta", type=float, default=2.0)
+    p2.add_argument("--noise", type=float, default=0.01)
+    p2.add_argument("--lengthscale", type=float, default=None)
+    p2.add_argument("--n-candidates", type=int, default=2000)
+    p2.add_argument("--seed", type=int, default=0)
+    p2.add_argument("--minimize", action="store_true", help="minimise --y instead of maximising")
+    p2.add_argument("--json", action="store_true")
+    p2.set_defaults(func=_cmd_bo)
+    p2 = bsub.add_parser("init")
+    p2.add_argument("--bounds", required=True, help='"a=0,1;b=10,20"')
+    p2.add_argument("--n", type=int, default=6)
+    p2.add_argument("--seed", type=int, default=0)
+    p2.set_defaults(func=_cmd_bo)
 
     s = sub.add_parser("infer", help="exact Bayesian inference with evidence (explains away)")
     s.add_argument("tree")
