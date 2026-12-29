@@ -34,6 +34,7 @@
 - サイクルレポート（目的→結論）: [`docs/22_cycle_report.md`](docs/22_cycle_report.md)
 - 仮説の置き方（lint）: [`docs/23_hypothesis_lint.md`](docs/23_hypothesis_lint.md)
 - 仮説更新の差分（snapshot/diff）: [`docs/24_diff_history.md`](docs/24_diff_history.md)
+- 手法の対応表（FTA/QFD/FMEA/魚骨）: [`docs/25_methods_mapping.md`](docs/25_methods_mapping.md)
 
 ## 現状（Phase 0）
 

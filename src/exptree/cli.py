@@ -199,6 +199,13 @@ def _cmd_ledger(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_terms(args: argparse.Namespace) -> int:
+    from . import terms as T
+
+    print(T.render_terms(args.style))
+    return 0
+
+
 def _cmd_diff(args: argparse.Namespace) -> int:
     from . import history as H
     from . import ledger as L
@@ -686,6 +693,10 @@ def build_parser() -> argparse.ArgumentParser:
     p2.add_argument("uri")
     p2.add_argument("--root", default="data/blobs")
     p2.set_defaults(func=_cmd_blob)
+
+    s = sub.add_parser("terms", help="vocabulary mapping for the same tree (hypothesis / fta / fmea / fishbone / qfd)")
+    s.add_argument("--style", default="hypothesis", choices=["hypothesis", "fta", "fmea", "fishbone", "qfd"])
+    s.set_defaults(func=_cmd_terms)
 
     s = sub.add_parser("diff", help="hypothesis update diff (last snapshot -> current tree, or --timeline)")
     s.add_argument("tree")
