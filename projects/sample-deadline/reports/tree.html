@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sample-deadline</title>
+<style>
+  :root { --fg:#1f2937; --muted:#6b7280; --line:#e5e7eb; --bg:#ffffff; --card:#f8fafc; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px; font-family: "Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;
+         color:var(--fg); background:var(--bg); }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:12px; }
+  .verdict { font-size:14px; font-weight:700; padding:10px 14px; border-radius:10px; margin-bottom:12px; border:1px solid var(--line); }
+  .kpis { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; min-width:130px; }
+  .kpi b { display:block; font-size:18px; }
+  .kpi span { color:var(--muted); font-size:12px; }
+  .controls { display:flex; gap:16px; align-items:center; font-size:13px; margin-bottom:8px; color:var(--muted); }
+  .panel { border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:18px; overflow:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--card); position:sticky; top:0; }
+  td.num { text-align:right; white-space:nowrap; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:8px; }
+  .sw { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:4px; vertical-align:-2px; border:1px solid #94a3b8; }
+  code { background:var(--card); padding:1px 5px; border-radius:4px; }
+  /* hide pruned when the toggle is on */
+  body.hide-pruned g.node.st-pruned { display:none; }
+  body.hide-pruned path.edge { stroke:#e2e8f0; }
+</style>
+</head>
+<body>
+  <h1>sample-deadline</h1>
+  <div class="sub">締切（1/8金）までに追加サンプルの納品を終わらせられる</div>
+  <div class="verdict" style="background:#eff6ff">未解決 — 次の一手: H_reneg（納期の再交渉で +3 営業日 以上もらえる）</div>
+  <div class="kpis">
+    <div class="kpi"><span>root P</span><b>0.692</b></div>
+    <div class="kpi"><span>期待コスト (units)</span><b>4.41</b></div>
+    <div class="kpi"><span>停止規則</span><b style="font-size:13px">継続（未解決）</b></div>
+    <div class="kpi"><span>次の実験</span><b style="font-size:13px">H_reneg</b></div>
+    <div class="kpi"><span>ツリー外の確率</span><b>0.03</b></div>
+  </div>
+  <div class="controls">
+    <label><input type="checkbox" id="hidePruned"> 剪定(pruned)を隠す</label>
+    <span>色が濃いほど P が高い / 青枠=NEXT</span>
+  </div>
+  <div class="panel">
+    <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1828" viewBox="0 0 1200 1828" style="max-width:100%;height:auto" font-family="Segoe UI, Hiragino Sans, Yu Gothic, sans-serif">
+<path class="edge to-S1" d="M230.0,594.0 C247.0,594.0 247.0,191.0 264.0,191.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-G0" d="M230.0,594.0 C247.0,594.0 247.0,997.0 264.0,997.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_spec" d="M464.0,191.0 C481.0,191.0 481.0,35.0 498.0,35.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_stock" d="M464.0,191.0 C481.0,191.0 481.0,139.0 498.0,139.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_reneg" d="M464.0,191.0 C481.0,191.0 481.0,243.0 498.0,243.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_S1" d="M464.0,191.0 C481.0,191.0 481.0,347.0 498.0,347.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-PRE" d="M464.0,997.0 C481.0,997.0 481.0,451.0 498.0,451.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-A_eval" d="M464.0,997.0 C481.0,997.0 481.0,555.0 498.0,555.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-CAUSE" d="M464.0,997.0 C481.0,997.0 481.0,997.0 498.0,997.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-DELIVER" d="M464.0,997.0 C481.0,997.0 481.0,1543.0 498.0,1543.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-M1" d="M698.0,997.0 C715.0,997.0 715.0,711.0 732.0,711.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-P1" d="M698.0,997.0 C715.0,997.0 715.0,971.0 732.0,971.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_fract" d="M698.0,997.0 C715.0,997.0 715.0,1179.0 732.0,1179.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_CAUSE" d="M698.0,997.0 C715.0,997.0 715.0,1283.0 732.0,1283.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_lot" d="M932.0,711.0 C949.0,711.0 949.0,659.0 966.0,659.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_age" d="M932.0,711.0 C949.0,711.0 949.0,763.0 966.0,763.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_cure" d="M932.0,971.0 C949.0,971.0 949.0,867.0 966.0,867.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_mix" d="M932.0,971.0 C949.0,971.0 949.0,971.0 966.0,971.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_man" d="M932.0,971.0 C949.0,971.0 949.0,1075.0 966.0,1075.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_post" d="M698.0,1543.0 C715.0,1543.0 715.0,1387.0 732.0,1387.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_coup" d="M698.0,1543.0 C715.0,1543.0 715.0,1491.0 732.0,1491.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_over" d="M698.0,1543.0 C715.0,1543.0 715.0,1595.0 732.0,1595.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_DELIVER" d="M698.0,1543.0 C715.0,1543.0 715.0,1699.0 732.0,1699.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<g class="node st-open" data-id="R"><title>R: そもそも論で要件を下げるか、現行要件を満たすかのどちらか
+P=0.69 (open)
+根拠: 規格・再製の必要性・納期という前提を疑う枝（1日単位の机上確認で安く反証できる）を、現行要件を満たす枝より先に見る。</title>
+<rect x="30.0" y="559.0" width="200" height="70" rx="10" fill="#c5e0fd" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="38.0" y="616.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="38.0" y="616.0" width="127.3" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="36.0" y="565.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="59.0" y="577.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="88.0" y="577.0" font-size="11" fill="#1f2937" font-weight="700">R</text>
+<text x="38.0" y="595.0" font-size="11" fill="#1f2937">そもそも論で要件を下げるか、現</text>
+<text x="38.0" y="609.0" font-size="11" fill="#1f2937">行要件を満たすかのどちらか</text>
+</g>
+<g class="node st-open" data-id="S1"><title>S1: そもそも論（規格・再製の必要性・納期）で状況をよくする
+P=0.57 (open)
+根拠: 目の前のギャップを埋める前に、要件自体が妥当かを疑う。どれか1つ通れば再製・原因究明が丸ごと不要になる。</title>
+<rect x="264.0" y="156.0" width="200" height="70" rx="10" fill="#cde4fe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="272.0" y="213.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="213.0" width="104.2" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="270.0" y="162.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="293.0" y="174.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="322.0" y="174.0" font-size="11" fill="#1f2937" font-weight="700">S1</text>
+<text x="272.0" y="192.0" font-size="11" fill="#1f2937">そもそも論（規格・再製の必要性</text>
+<text x="272.0" y="206.0" font-size="11" fill="#1f2937">・納期）で状況をよくする</text>
+</g>
+<g class="node st-open" data-id="H_spec"><title>H_spec: 規格 18.0 MPa は過剰指定（実使用要求はそれより低い）
+P=0.20 (open)
+根拠: 実使用は静荷重中心で、安全率 2 を乗せても要求は 12 MPa 級の可能性。規格が他社合わせで作られた疑いがある。</title>
+<rect x="498.0" y="0.0" width="200" height="70" rx="10" fill="#e2effe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="506.0" y="57.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="57.0" width="36.8" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="504.0" y="6.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="527.0" y="18.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.20</text>
+<text x="556.0" y="18.0" font-size="11" fill="#1f2937" font-weight="700">H_spec  #2</text>
+<text x="506.0" y="36.0" font-size="11" fill="#1f2937">規格 18.0 MPa は過剰</text>
+<text x="506.0" y="50.0" font-size="11" fill="#1f2937">指定（実使用要求はそれより低…</text>
+</g>
+<g class="node st-open" data-id="H_stock"><title>H_stock: 合格済み在庫・代替ロットがあり、再製が不要
+P=0.15 (open)
+根拠: 前回合格したロットの手持ちが社内にあれば、追加サンプル分はそれで足りる。在庫帳照合だけで反証できる。</title>
+<rect x="498.0" y="104.0" width="200" height="70" rx="10" fill="#e5f1fe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="506.0" y="161.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="161.0" width="27.6" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="504.0" y="110.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="527.0" y="122.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.15</text>
+<text x="556.0" y="122.0" font-size="11" fill="#1f2937" font-weight="700">H_stock  #3</text>
+<text x="506.0" y="140.0" font-size="11" fill="#1f2937">合格済み在庫・代替ロットがあり</text>
+<text x="506.0" y="154.0" font-size="11" fill="#1f2937">、再製が不要</text>
+</g>
+<g class="node st-open" data-id="H_reneg"><title>H_reneg: 納期の再交渉で +3 営業日 以上もらえる
+P=0.25 (open)
+根拠: 現締切は営業側の先行約束で、未達リスクを技術根拠つきで示せば延びた過去例がある。</title>
+<rect x="498.0" y="208.0" width="200" height="70" rx="10" fill="#dfeefe" stroke="#2563eb" stroke-width="3.2"/>
+<rect x="654.0" y="199.0" width="44" height="18" rx="9" fill="#2563eb"/>
+<text x="676.0" y="212.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">NEXT</text>
+<rect x="506.0" y="265.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="265.0" width="46.0" height="6" rx="3" fill="#2563eb"/>
+<rect x="504.0" y="214.0" width="46" height="16" rx="5" fill="#2563eb" opacity="0.92"/>
+<text x="527.0" y="226.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.25</text>
+<text x="556.0" y="226.0" font-size="11" fill="#1f2937" font-weight="700">H_reneg  #1</text>
+<text x="506.0" y="244.0" font-size="11" fill="#1f2937">納期の再交渉で +3 営業日 </text>
+<text x="506.0" y="258.0" font-size="11" fill="#1f2937">以上もらえる</text>
+</g>
+<g class="node st-open" data-id="OUT_S1"><title>OUT_S1: そもそも論の打ち手はどれも通らない
+P=0.15 (open)
+根拠: 受け皿。ここが支持されたら現行要件を満たす枝（G0 以下）に全力を注ぐ。</title>
+<rect x="498.0" y="312.0" width="200" height="70" rx="10" fill="#e5f1fe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="506.0" y="369.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="369.0" width="27.6" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="504.0" y="318.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="527.0" y="330.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="556.0" y="330.0" font-size="11" fill="#1f2937" font-weight="700">OUT_S1</text>
+<text x="506.0" y="348.0" font-size="11" fill="#1f2937">そもそも論の打ち手はどれも通ら</text>
+<text x="506.0" y="362.0" font-size="11" fill="#1f2937">ない</text>
+</g>
+<g class="node st-open" data-id="G0"><title>G0: ギャップの原因が特定でき、締切内に規格を満たすサンプルを納品できる
+P=0.29 (open)
+根拠: 測定系が正常（前提）× 原因特定（OR）× 締切内に実装できる道（OR）の3つが全部そろって初めて納品できる。</title>
+<rect x="264.0" y="962.0" width="200" height="70" rx="10" fill="#ddedfe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="272.0" y="1019.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="1019.0" width="53.1" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="270.0" y="968.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="293.0" y="980.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">AND</text>
+<text x="322.0" y="980.0" font-size="11" fill="#1f2937" font-weight="700">G0</text>
+<text x="272.0" y="998.0" font-size="11" fill="#1f2937">ギャップの原因が特定でき、締切</text>
+<text x="272.0" y="1012.0" font-size="11" fill="#1f2937">内に規格を満たすサンプルを納…</text>
+</g>
+<g class="node st-open" data-id="PRE"><title>PRE: 評価試験系は正常（ロードセル校正・治具・試料作製手順）
+P=0.85 (open)
+根拠: 測定が狂っていれば未達が見かけで、他の実験は全部無意味。最初に潰す。</title>
+<rect x="498.0" y="416.0" width="200" height="70" rx="10" fill="#bcdbfd" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="506.0" y="473.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="473.0" width="156.4" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="504.0" y="422.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="527.0" y="434.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.85</text>
+<text x="556.0" y="434.0" font-size="11" fill="#1f2937" font-weight="700">PRE  #5</text>
+<text x="506.0" y="452.0" font-size="11" fill="#1f2937">評価試験系は正常（ロードセル校</text>
+<text x="506.0" y="466.0" font-size="11" fill="#1f2937">正・治具・試料作製手順）</text>
+</g>
+<g class="node st-open" data-id="A_eval"><title>A_eval: 評価が 1バッチ/日 で回る（試験機枠と作製治具を確保済み）
+P=0.60 (open)
+根拠: 締切7営業日に対し、評価待ちでバッチが滞ると再調整の機会が消える。</title>
+<rect x="498.0" y="520.0" width="200" height="70" rx="10" fill="#cbe3fe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="506.0" y="577.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="577.0" width="110.4" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="504.0" y="526.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="527.0" y="538.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.60</text>
+<text x="556.0" y="538.0" font-size="11" fill="#1f2937" font-weight="700">A_eval  #4</text>
+<text x="506.0" y="556.0" font-size="11" fill="#1f2937">評価が 1バッチ/日 で回る（</text>
+<text x="506.0" y="570.0" font-size="11" fill="#1f2937">試験機枠と作製治具を確保済み）</text>
+</g>
+<g class="node st-open" data-id="CAUSE"><title>CAUSE: 強度ギャップ（-3.8 MPa）の原因を特定できる
+P=0.85 (open)
+根拠: 材料系とプロセス系の2グループに分けて候補を絞る。どれか1つでよいので OR。</title>
+<rect x="498.0" y="962.0" width="200" height="70" rx="10" fill="#bcdbfd" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="506.0" y="1019.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1019.0" width="156.1" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="504.0" y="968.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="527.0" y="980.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="556.0" y="980.0" font-size="11" fill="#1f2937" font-weight="700">CAUSE</text>
+<text x="506.0" y="998.0" font-size="11" fill="#1f2937">強度ギャップ（-3.8 MPa</text>
+<text x="506.0" y="1012.0" font-size="11" fill="#1f2937">）の原因を特定できる</text>
+</g>
+<g class="node st-open" data-id="M1"><title>M1: 材料起因である
+P=0.40 (open)
+根拠: 前回サンプルと今回で原料ロット・硬化剤の保管履歴が変わっている点が怪しい。</title>
+<rect x="732.0" y="676.0" width="200" height="70" rx="10" fill="#d7e9fe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="740.0" y="733.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="733.0" width="73.6" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="738.0" y="682.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="761.0" y="694.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="790.0" y="694.0" font-size="11" fill="#1f2937" font-weight="700">M1</text>
+<text x="740.0" y="712.0" font-size="11" fill="#1f2937">材料起因である</text>
+</g>
+<g class="node st-open" data-id="H_lot"><title>H_lot: 樹脂原料ロットの分子量低下（エポキシ当量のずれ）
+P=0.25 (open)
+根拠: 分子量が下がると架橋密度が落ちて強度が直撃で下がる。ロット替えが今回の変更点。</title>
+<rect x="966.0" y="624.0" width="200" height="70" rx="10" fill="#dfeefe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="974.0" y="681.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="974.0" y="681.0" width="46.0" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="972.0" y="630.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="995.0" y="642.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.25</text>
+<text x="1024.0" y="642.0" font-size="11" fill="#1f2937" font-weight="700">H_lot  #13</text>
+<text x="974.0" y="660.0" font-size="11" fill="#1f2937">樹脂原料ロットの分子量低下（エ</text>
+<text x="974.0" y="674.0" font-size="11" fill="#1f2937">ポキシ当量のずれ）</text>
+</g>
+<g class="node st-open" data-id="H_age"><title>H_age: 硬化剤の経時劣化（開封後 2ヶ月・常温保管）
+P=0.20 (open)
+根拠: アミン系硬化剤は吸湿・炭酸ガスで失活し、架橋が不完全になる。</title>
+<rect x="966.0" y="728.0" width="200" height="70" rx="10" fill="#e2effe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="974.0" y="785.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="974.0" y="785.0" width="36.8" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="972.0" y="734.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="995.0" y="746.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.20</text>
+<text x="1024.0" y="746.0" font-size="11" fill="#1f2937" font-weight="700">H_age  #14</text>
+<text x="974.0" y="764.0" font-size="11" fill="#1f2937">硬化剤の経時劣化（開封後 2ヶ</text>
+<text x="974.0" y="778.0" font-size="11" fill="#1f2937">月・常温保管）</text>
+</g>
+<g class="node st-open" data-id="P1"><title>P1: プロセス起因である
+P=0.49 (open)
+根拠: サンプル作製時のみ硬化炉の温度ログが取れておらず、条件を追跡できない点が怪しい。</title>
+<rect x="732.0" y="936.0" width="200" height="70" rx="10" fill="#d1e6fe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="740.0" y="993.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="993.0" width="90.2" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="738.0" y="942.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="761.0" y="954.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="790.0" y="954.0" font-size="11" fill="#1f2937" font-weight="700">P1</text>
+<text x="740.0" y="972.0" font-size="11" fill="#1f2937">プロセス起因である</text>
+</g>
+<g class="node st-open" data-id="H_cure"><title>H_cure: 硬化条件（温度/時間）が標準からずれ、架橋が不完全
+P=0.25 (open)
+根拠: 硬化不足は強度に最も効きやすい。炉の実温度が設定より 10°C 低い過去例がある。</title>
+<rect x="966.0" y="832.0" width="200" height="70" rx="10" fill="#dfeefe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="974.0" y="889.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="974.0" y="889.0" width="46.0" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="972.0" y="838.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="995.0" y="850.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.25</text>
+<text x="1024.0" y="850.0" font-size="11" fill="#1f2937" font-weight="700">H_cure  #11</text>
+<text x="974.0" y="868.0" font-size="11" fill="#1f2937">硬化条件（温度/時間）が標準か</text>
+<text x="974.0" y="882.0" font-size="11" fill="#1f2937">らずれ、架橋が不完全</text>
+</g>
+<g class="node st-open" data-id="H_mix"><title>H_mix: 分散不足（充填材の凝集体が残存）
+P=0.20 (open)
+根拠: 凝集体は応力集中源になり、引張/せん断強度を下げる。前回より分散時間を短縮していた。</title>
+<rect x="966.0" y="936.0" width="200" height="70" rx="10" fill="#e2effe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="974.0" y="993.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="974.0" y="993.0" width="36.8" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="972.0" y="942.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="995.0" y="954.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.20</text>
+<text x="1024.0" y="954.0" font-size="11" fill="#1f2937" font-weight="700">H_mix  #12</text>
+<text x="974.0" y="972.0" font-size="11" fill="#1f2937">分散不足（充填材の凝集体が残存</text>
+<text x="974.0" y="986.0" font-size="11" fill="#1f2937">）</text>
+</g>
+<g class="node st-open" data-id="H_man"><title>H_man: 配合・計量の作業ミス（主剤/硬化剤の比を取り間違えた）
+P=0.15 (open)
+根拠: バッチ記録に計量値の記載漏れがあり、照合で確認できる。最も安く潰せる候補。</title>
+<rect x="966.0" y="1040.0" width="200" height="70" rx="10" fill="#e5f1fe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="974.0" y="1097.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="974.0" y="1097.0" width="27.6" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="972.0" y="1046.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="995.0" y="1058.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.15</text>
+<text x="1024.0" y="1058.0" font-size="11" fill="#1f2937" font-weight="700">H_man  #10</text>
+<text x="974.0" y="1076.0" font-size="11" fill="#1f2937">配合・計量の作業ミス（主剤/硬</text>
+<text x="974.0" y="1090.0" font-size="11" fill="#1f2937">化剤の比を取り間違えた）</text>
+</g>
+<g class="node st-open" data-id="H_fract"><title>H_fract: 破面観察で破壊起点（凝集/界面剥離/ボイド）を特定できる
+P=0.45 (open)
+根拠: 破壊モードが分かれば打ち手が1本に絞れる。凝集破断なら材料系、界面剥離ならカップリング、ボイドなら分散が疑われる。</title>
+<rect x="732.0" y="1144.0" width="200" height="70" rx="10" fill="#d4e7fe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="740.0" y="1201.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="1201.0" width="82.8" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="738.0" y="1150.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="761.0" y="1162.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.45</text>
+<text x="790.0" y="1162.0" font-size="11" fill="#1f2937" font-weight="700">H_fract  #9</text>
+<text x="740.0" y="1180.0" font-size="11" fill="#1f2937">破面観察で破壊起点（凝集/界面</text>
+<text x="740.0" y="1194.0" font-size="11" fill="#1f2937">剥離/ボイド）を特定できる</text>
+</g>
+<g class="node st-open" data-id="OUT_CAUSE"><title>OUT_CAUSE: ツリーに無い原因（基材表面処理の変更・試験片形状の差など）
+P=0.10 (open)
+根拠: MECE の漏れを吸収する受け皿。ここが支持されたらツリーを拡張する。</title>
+<rect x="732.0" y="1248.0" width="200" height="70" rx="10" fill="#e8f3fe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="740.0" y="1305.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="1305.0" width="18.4" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="738.0" y="1254.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="761.0" y="1266.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="790.0" y="1266.0" font-size="11" fill="#1f2937" font-weight="700">OUT_CAUSE</text>
+<text x="740.0" y="1284.0" font-size="11" fill="#1f2937">ツリーに無い原因（基材表面処理</text>
+<text x="740.0" y="1298.0" font-size="11" fill="#1f2937">の変更・試験片形状の差など）</text>
+</g>
+<g class="node st-open" data-id="DELIVER"><title>DELIVER: 強度を回収して規格を通す打ち手が締切内にある
+P=0.67 (open)
+根拠: 後硬化・界面処理・暫定過剰添加のいずれか1本で +3.8 MPa を回収できればよい。破面観察（H_fract）の結果で打つ順を入れ替える。</title>
+<rect x="498.0" y="1508.0" width="200" height="70" rx="10" fill="#c7e1fd" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="506.0" y="1565.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1565.0" width="122.7" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="504.0" y="1514.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="527.0" y="1526.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="556.0" y="1526.0" font-size="11" fill="#1f2937" font-weight="700">DELIVER</text>
+<text x="506.0" y="1544.0" font-size="11" fill="#1f2937">強度を回収して規格を通す打ち手</text>
+<text x="506.0" y="1558.0" font-size="11" fill="#1f2937">が締切内にある</text>
+</g>
+<g class="node st-open" data-id="H_post"><title>H_post: 後硬化（80°C×2h 追加）で架橋を完了させ規格を通せる
+P=0.30 (open)
+根拠: 硬化不足が原因系なら後硬化で最も安く強度が回復する。既存設備ででき、製造枠を増やさない。</title>
+<rect x="732.0" y="1352.0" width="200" height="70" rx="10" fill="#dcecfe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="740.0" y="1409.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="1409.0" width="55.2" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="738.0" y="1358.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="761.0" y="1370.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.30</text>
+<text x="790.0" y="1370.0" font-size="11" fill="#1f2937" font-weight="700">H_post  #6</text>
+<text x="740.0" y="1388.0" font-size="11" fill="#1f2937">後硬化（80°C×2h 追加）</text>
+<text x="740.0" y="1402.0" font-size="11" fill="#1f2937">で架橋を完了させ規格を通せる</text>
+</g>
+<g class="node st-open" data-id="H_coup"><title>H_coup: 充填材のシランカップリング処理で界面強度を上げられる
+P=0.20 (open)
+根拠: 破面が界面剥離型なら界面強度が律速。シラン処理で +2〜4 MPa 級の報告がある。</title>
+<rect x="732.0" y="1456.0" width="200" height="70" rx="10" fill="#e2effe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="740.0" y="1513.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="1513.0" width="36.8" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="738.0" y="1462.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="761.0" y="1474.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.20</text>
+<text x="790.0" y="1474.0" font-size="11" fill="#1f2937" font-weight="700">H_coup  #8</text>
+<text x="740.0" y="1492.0" font-size="11" fill="#1f2937">充填材のシランカップリング処理</text>
+<text x="740.0" y="1506.0" font-size="11" fill="#1f2937">で界面強度を上げられる</text>
+</g>
+<g class="node st-open" data-id="H_over"><title>H_over: 暫定対処（硬化剤を規格上限 +10% 過剰添加）で規格を通せる
+P=0.30 (open)
+根拠: 原因が確定しない場合の保険。架橋剤をやや過剰にすれば硬化不足系の強度は底上げできる。</title>
+<rect x="732.0" y="1560.0" width="200" height="70" rx="10" fill="#dcecfe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="740.0" y="1617.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="1617.0" width="55.2" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="738.0" y="1566.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="761.0" y="1578.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.30</text>
+<text x="790.0" y="1578.0" font-size="11" fill="#1f2937" font-weight="700">H_over  #7</text>
+<text x="740.0" y="1596.0" font-size="11" fill="#1f2937">暫定対処（硬化剤を規格上限 +</text>
+<text x="740.0" y="1610.0" font-size="11" fill="#1f2937">10% 過剰添加）で規格を通…</text>
+</g>
+<g class="node st-open" data-id="OUT_DELIVER"><title>OUT_DELIVER: どのみち締切に間に合わない（スケジュールの再交渉が必要）
+P=0.15 (open)
+根拠: 納品が物理的に不可能になるケースの受け皿。支持されたら技術以外の対応（納期変更交渉）に切り替える。</title>
+<rect x="732.0" y="1664.0" width="200" height="70" rx="10" fill="#e5f1fe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="740.0" y="1721.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="1721.0" width="27.6" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="738.0" y="1670.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="761.0" y="1682.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="790.0" y="1682.0" font-size="11" fill="#1f2937" font-weight="700">OUT_DELIVER</text>
+<text x="740.0" y="1700.0" font-size="11" fill="#1f2937">どのみち締切に間に合わない（ス</text>
+<text x="740.0" y="1714.0" font-size="11" fill="#1f2937">ケジュールの再交渉が必要）</text>
+</g>
+</svg>
+    <div class="legend">
+      <span><i class="sw" style="background:#ffffff"></i>open</span>
+      <span><i class="sw" style="background:#dcfce7;border-color:#16a34a"></i>supported ✓</span>
+      <span><i class="sw" style="background:#fee2e2;border-color:#dc2626"></i>refuted ✗</span>
+      <span><i class="sw" style="background:#fef3c7;border-color:#d97706"></i>inconclusive ?</span>
+      <span><i class="sw" style="background:#f1f5f9;border-color:#cbd5e1"></i>pruned –</span>
+      <span>葉の #n は最小順の順位</span>
+    </div>
+  </div>
+  <div class="panel">
+    <table>
+      <thead><tr><th>#</th><th>ノード</th><th>P</th><th>コスト</th><th>スコア</th><th>主張</th></tr></thead>
+      <tbody><tr><td class='num'>1</td><td><code>H_reneg</code></td><td class='num'>0.25</td><td class='num'>1.0</td><td class='num'>4.00</td><td>納期の再交渉で +3 営業日 以上もらえる</td></tr>
+<tr><td class='num'>2</td><td><code>H_spec</code></td><td class='num'>0.20</td><td class='num'>1.0</td><td class='num'>5.00</td><td>規格 18.0 MPa は過剰指定（実使用要求はそれより低い）</td></tr>
+<tr><td class='num'>3</td><td><code>H_stock</code></td><td class='num'>0.15</td><td class='num'>1.0</td><td class='num'>6.67</td><td>合格済み在庫・代替ロットがあり、再製が不要</td></tr>
+<tr><td class='num'>4</td><td><code>A_eval</code></td><td class='num'>0.60</td><td class='num'>1.0</td><td class='num'>2.50</td><td>評価が 1バッチ/日 で回る（試験機枠と作製治具を確保済み）</td></tr>
+<tr><td class='num'>5</td><td><code>PRE</code></td><td class='num'>0.85</td><td class='num'>1.0</td><td class='num'>6.67</td><td>評価試験系は正常（ロードセル校正・治具・試料作製手順）</td></tr>
+<tr><td class='num'>6</td><td><code>H_post</code></td><td class='num'>0.30</td><td class='num'>1.0</td><td class='num'>3.33</td><td>後硬化（80°C×2h 追加）で架橋を完了させ規格を通せる</td></tr>
+<tr><td class='num'>7</td><td><code>H_over</code></td><td class='num'>0.30</td><td class='num'>2.0</td><td class='num'>6.67</td><td>暫定対処（硬化剤を規格上限 +10% 過剰添加）で規格を通せる</td></tr>
+<tr><td class='num'>8</td><td><code>H_coup</code></td><td class='num'>0.20</td><td class='num'>2.0</td><td class='num'>10.00</td><td>充填材のシランカップリング処理で界面強度を上げられる</td></tr>
+<tr><td class='num'>9</td><td><code>H_fract</code></td><td class='num'>0.45</td><td class='num'>1.0</td><td class='num'>2.22</td><td>破面観察で破壊起点（凝集/界面剥離/ボイド）を特定できる</td></tr>
+<tr><td class='num'>10</td><td><code>H_man</code></td><td class='num'>0.15</td><td class='num'>1.0</td><td class='num'>6.67</td><td>配合・計量の作業ミス（主剤/硬化剤の比を取り間違えた）</td></tr>
+<tr><td class='num'>11</td><td><code>H_cure</code></td><td class='num'>0.25</td><td class='num'>2.0</td><td class='num'>8.00</td><td>硬化条件（温度/時間）が標準からずれ、架橋が不完全</td></tr>
+<tr><td class='num'>12</td><td><code>H_mix</code></td><td class='num'>0.20</td><td class='num'>2.0</td><td class='num'>10.00</td><td>分散不足（充填材の凝集体が残存）</td></tr>
+<tr><td class='num'>13</td><td><code>H_lot</code></td><td class='num'>0.25</td><td class='num'>2.0</td><td class='num'>8.00</td><td>樹脂原料ロットの分子量低下（エポキシ当量のずれ）</td></tr>
+<tr><td class='num'>14</td><td><code>H_age</code></td><td class='num'>0.20</td><td class='num'>2.0</td><td class='num'>10.00</td><td>硬化剤の経時劣化（開封後 2ヶ月・常温保管）</td></tr></tbody>
+    </table>
+  </div>
+  <script>
+    const cb = document.getElementById('hidePruned');
+    cb.addEventListener('change', () => document.body.classList.toggle('hide-pruned', cb.checked));
+  </script>
+</body>
+</html>

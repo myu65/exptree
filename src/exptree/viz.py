@@ -100,7 +100,7 @@ def tree_to_svg(tree: Tree, *, title: str | None = None, show_rank: bool = True,
             tx, ty = chx, chy + BOX_H / 2
             mid = (cx + tx) / 2
             parts.append(
-                f'<path class="edge to-{html.escape(ch)}" d="M{cx:.1f},{cy:.1f} C{mid:.1f},{cy:.1f} '
+                f'<path class="edge to-{html.escape(ch)}" data-child="{html.escape(ch)}" d="M{cx:.1f},{cy:.1f} C{mid:.1f},{cy:.1f} '
                 f'{mid:.1f},{ty:.1f} {tx:.1f},{ty:.1f}" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>'
             )
 
@@ -119,7 +119,8 @@ def tree_to_svg(tree: Tree, *, title: str | None = None, show_rank: bool = True,
         tip = (f"{nid}: {node.claim}\nP={p:.2f} ({node.status})"
                + (f"\n文献: {', '.join(node.literature)}" if node.literature else "")
                + (f"\n根拠: {node.rationale}" if node.rationale else ""))
-        parts.append(f'<g class="node st-{html.escape(node.status)}" data-id="{html.escape(nid)}">'
+        parts.append(f'<g class="node st-{html.escape(node.status)}" data-id="{html.escape(nid)}" '
+                     f'data-parent="{html.escape(node.parent or "")}" data-depth="{pos[nid][2]}">'
                      f'<title>{html.escape(tip)}</title>')
         parts.append(
             f'<rect x="{x:.1f}" y="{y:.1f}" width="{BOX_W}" height="{BOX_H}" rx="10" '
@@ -213,7 +214,9 @@ def render_html(tree: Tree, *, title: str | None = None, out: str | Path | None 
   .kpi {{ background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; min-width:130px; }}
   .kpi b {{ display:block; font-size:18px; }}
   .kpi span {{ color:var(--muted); font-size:12px; }}
-  .controls {{ display:flex; gap:16px; align-items:center; font-size:13px; margin-bottom:8px; color:var(--muted); }}
+  .controls {{ display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; font-size:13px; margin-bottom:8px; color:var(--muted); }}
+  .controls label {{ white-space:nowrap; }}
+  .controls button {{ white-space:nowrap; padding:3px 9px; font-size:12px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc; cursor:pointer; }}
   .panel {{ border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:18px; overflow:auto; }}
   table {{ border-collapse:collapse; width:100%; font-size:13px; }}
   th, td {{ border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }}
@@ -224,6 +227,7 @@ def render_html(tree: Tree, *, title: str | None = None, out: str | Path | None 
   code {{ background:var(--card); padding:1px 5px; border-radius:4px; }}
   /* hide pruned when the toggle is on */
   body.hide-pruned g.node.st-pruned {{ display:none; }}
+  g.c-hidden, path.c-hidden {{ display:none; }}
   body.hide-pruned path.edge {{ stroke:#e2e8f0; }}
 </style>
 </head>
@@ -240,7 +244,10 @@ def render_html(tree: Tree, *, title: str | None = None, out: str | Path | None 
   </div>
   <div class="controls">
     <label><input type="checkbox" id="hidePruned"> 剪定(pruned)を隠す</label>
-    <span>色が濃いほど P が高い / 青枠=NEXT</span>
+    <button id="zoomOut" title="縮小">−</button><button id="zoomIn" title="拡大">＋</button>
+    <button id="zoomFit">幅に合わせる</button>
+    <button id="collapseAll">折りたたむ（深さ1）</button><button id="expandAll">すべて展開</button>
+    <span>ノードをクリックで折りたたみ／展開 ・ 色が濃いほど P が高い ・ 青枠=NEXT</span>
   </div>
   <div class="panel">
     {svg}
@@ -260,8 +267,109 @@ def render_html(tree: Tree, *, title: str | None = None, out: str | Path | None 
     </table>
   </div>
   <script>
+
     const cb = document.getElementById('hidePruned');
     cb.addEventListener('change', () => document.body.classList.toggle('hide-pruned', cb.checked));
+    const BOX_W = 200, BOX_H = 70, LINE = 84, COL = 232, PAD = 20;
+    const svg = document.querySelector('svg');
+    const nodes = Array.from(svg.querySelectorAll('g.node'));
+    const edges = Array.from(svg.querySelectorAll('path.edge'));
+    const kids = {{}}, depth = {{}}, parentOf = {{}}, ox = {{}}, oy = {{}};
+    nodes.forEach(g => {{
+      const id = g.dataset.id; depth[id] = +(g.dataset.depth || 0);
+      const p = g.dataset.parent; if (p) {{ (kids[p] = kids[p] || []).push(id); parentOf[id] = p; }}
+      const r = g.querySelector('rect');
+      ox[id] = +r.getAttribute('x'); oy[id] = +r.getAttribute('y');
+    }});
+    const rootId = nodes.find(g => !g.dataset.parent).dataset.id;
+    const collapsed = new Set();
+    let scale = 1.0, baseW = +svg.getAttribute('width'), baseH = +svg.getAttribute('height');
+    function desc(id) {{ let out = []; (kids[id] || []).forEach(c => {{ out.push(c); out = out.concat(desc(c)); }}); return out; }}
+    function layout() {{
+      const vis = new Set(nodes.filter(g => !g.classList.contains('c-hidden')).map(g => g.dataset.id));
+      const pos = {{}}; let slot = 0;
+      function place(id) {{
+        const vkids = (kids[id] || []).filter(c => vis.has(c));
+        let y;
+        if (!vkids.length) {{ y = slot * LINE; slot++; }}
+        else {{ const ys = vkids.map(place); y = (ys[0] + ys[ys.length - 1]) / 2; }}
+        pos[id] = {{ x: 30 + depth[id] * COL, y: y }};
+        return y;
+      }}
+      place(rootId);
+      return pos;
+    }}
+    function setScale(s) {{
+      scale = Math.max(0.15, Math.min(2.0, s));
+      svg.style.maxWidth = 'none';
+      svg.style.width = (baseW * scale) + 'px';
+      svg.style.height = 'auto';
+    }}
+    function refit(pos) {{
+      const ids = Object.keys(pos);
+      if (!ids.length) return;
+      let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+      ids.forEach(id => {{ minX = Math.min(minX, pos[id].x); minY = Math.min(minY, pos[id].y); maxX = Math.max(maxX, pos[id].x + BOX_W); maxY = Math.max(maxY, pos[id].y + BOX_H); }});
+      baseW = maxX - minX + 2 * PAD; baseH = maxY - minY + 2 * PAD;
+      svg.setAttribute('viewBox', (minX - PAD) + ' ' + (minY - PAD) + ' ' + baseW + ' ' + baseH);
+      svg.setAttribute('width', baseW); svg.setAttribute('height', baseH);
+      svg.style.maxWidth = 'none'; svg.style.width = (baseW * scale) + 'px'; svg.style.height = 'auto';
+    }}
+    function apply() {{
+      const hidden = new Set();
+      collapsed.forEach(id => desc(id).forEach(d => hidden.add(d)));
+      nodes.forEach(g => {{
+        const id = g.dataset.id;
+        g.classList.toggle('c-hidden', hidden.has(id));
+        let t = g.querySelector('text.cbadge');
+        if (!t) {{
+          t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t.setAttribute('class', 'cbadge'); t.setAttribute('font-size', '11');
+          t.setAttribute('font-weight', '700'); t.setAttribute('fill', '#1d4ed8');
+          t.setAttribute('text-anchor', 'end');
+          g.appendChild(t);
+        }}
+        t.setAttribute('x', (ox[id] + BOX_W - 8)); t.setAttribute('y', (oy[id] + 62));
+        t.textContent = collapsed.has(id) ? ('+' + desc(id).length) : '';
+      }});
+      const pos = layout();
+      nodes.forEach(g => {{
+        const id = g.dataset.id;
+        if (!pos[id]) return;
+        g.setAttribute('transform', 'translate(' + (pos[id].x - ox[id]) + ',' + (pos[id].y - oy[id]) + ')');
+      }});
+      edges.forEach(e => {{
+        const ch = e.dataset.child, pa = parentOf[ch];
+        if (!pos[ch] || !pos[pa]) {{ e.classList.add('c-hidden'); return; }}
+        e.classList.remove('c-hidden');
+        const px = pos[pa].x + BOX_W, py = pos[pa].y + BOX_H / 2;
+        const tx = pos[ch].x, ty = pos[ch].y + BOX_H / 2, mid = (px + tx) / 2;
+        e.setAttribute('d', 'M' + px + ',' + py + ' C' + mid + ',' + py + ' ' + mid + ',' + ty + ' ' + tx + ',' + ty);
+      }});
+      refit(pos);
+    }}
+    nodes.forEach(g => {{
+      g.style.cursor = (kids[g.dataset.id] || []).length ? 'pointer' : 'default';
+      g.addEventListener('click', ev => {{
+        ev.stopPropagation();
+        const id = g.dataset.id;
+        if (!(kids[id] || []).length) return;
+        if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id);
+        apply();
+      }});
+    }});
+    document.getElementById('collapseAll').onclick = () => {{
+      collapsed.clear();
+      nodes.forEach(g => {{ const id = g.dataset.id; if ((kids[id] || []).length && depth[id] >= 1) collapsed.add(id); }});
+      apply();
+    }};
+    document.getElementById('expandAll').onclick = () => {{ collapsed.clear(); apply(); }};
+    document.getElementById('zoomIn').onclick = () => setScale(scale * 1.2);
+    document.getElementById('zoomOut').onclick = () => setScale(scale / 1.2);
+    document.getElementById('zoomFit').onclick = () => {{ const w = svg.parentElement.clientWidth - 24; setScale(w / baseW); }};
+    if (nodes.length > 20) {{ document.getElementById('collapseAll').click(); }}
+    apply();
+    document.getElementById('zoomFit').click();
   </script>
 </body>
 </html>

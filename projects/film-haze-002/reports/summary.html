@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>film-haze-002 day27 最終</title><style>
+:root{--bg:#f7f7f8;--card:#fff;--fg:#17181c;--mut:#5c6270;--bd:#dfe2e8;--grid:#e6e8ee;
+--blue:#2563eb;--green:#16a34a;--red:#dc2626;--amber:#d97706;}
+@media (prefers-color-scheme: dark){
+:root{--bg:#0e1014;--card:#171a20;--fg:#e9ecf1;--mut:#98a1b3;--bd:#2a2f3a;--grid:#222733;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Segoe UI","Yu Gothic UI",Meiryo,sans-serif;line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:17px;margin:34px 0 10px;padding-left:10px;border-left:4px solid var(--blue)}
+.sub{color:var(--mut);font-size:13px;margin:0 0 18px}
+.kpis{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;min-width:130px}
+.kpi b{display:block;font-size:20px}
+.kpi span{font-size:12px;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
+.card h3{margin:0 0 6px;font-size:14px;color:var(--mut);font-weight:600}
+.card p{margin:0;font-size:14px}
+.chart{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--bd);border-radius:12px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{fill:var(--mut);font-size:11px}
+.lab{fill:var(--fg);font-size:11px}
+.val{fill:var(--fg);font-size:12px;font-weight:600}
+.note{fill:var(--mut);font-size:11px}
+.tgt{fill:var(--red);font-size:11px}
+.target{stroke:var(--red);stroke-width:1.4;stroke-dasharray:6 4}
+.bar{fill:var(--blue)}
+.bar.ok{fill:var(--green)}
+.bar.bad{fill:var(--red)}
+.bar.warn{fill:var(--amber)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+th,td{border-bottom:1px solid var(--bd);padding:7px 10px;text-align:left}
+th{color:var(--mut);font-weight:600;font-size:12px;background:color-mix(in srgb,var(--fg) 4%,transparent)}
+tr:last-child td{border-bottom:none}
+.ok{color:var(--green);font-weight:700}.no{color:var(--red);font-weight:700}.hold{color:var(--amber);font-weight:700}
+.small{font-size:12px;color:var(--mut)}
+.treecard{padding:16px 18px}
+.treecard ul{list-style:none;margin:0 0 0 10px;padding:0 0 0 16px;border-left:1px solid var(--bd)}
+.treecard li{position:relative;padding:4px 0}
+.treecard li:before{content:"";position:absolute;left:-16px;top:18px;width:14px;border-top:1px solid var(--bd)}
+.tnode{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:13px;padding:4px 10px;border-radius:8px;border:1px solid var(--bd);background:color-mix(in srgb,var(--fg) 3%,transparent)}
+.tnode.root{font-size:14px;border-color:var(--blue)}
+.tnode.ok{border-color:var(--green)}.tnode.no{border-color:var(--red);opacity:.72}
+.tnode.hold{border-color:var(--amber)}.tnode.dim{opacity:.55}
+.tag{font-size:10px;padding:1px 6px;border-radius:6px;border:1px solid var(--bd);color:var(--mut)}
+.tclaim{color:var(--mut);font-size:12px}
+</style></head>
+<body><div class="wrap">
+<h1>film-haze-002 — 保管白濁の機構・原因・対策（day 27・最終）</h1>
+<p class="sub">透明ポリエステルフィルム 100µm ／ 製造直後 1.2% → 25℃・60%RH 7日で 8.6% ／ 目標 ≤2.0% ／ 残り 3日</p>
+
+<div class="kpis">
+  <div class="kpi"><span>root P</span><b>0.940</b></div>
+  <div class="kpi"><span>判定</span><b>stop</b></div>
+  <div class="kpi"><span>達成条件</span><b>4 件</b></div>
+  <div class="kpi"><span>棄却した仮説</span><b>20</b></div>
+</div>
+
+<div class="cards">
+  <div class="card"><h3>直接機構（確定）</h3><p>新母材に元々ある <b>18nm の不均一ドメイン</b>が、吸湿で <b>135nm・面積率 19.8%</b> に粗大化して散乱。変調 DSC で新母材だけ 58.3℃ に ΔCp 0.034 J/g/K の弱い Tg。加水分解・結晶化・EBS 析出は棄却。</p></div>
+  <div class="card"><h3>根本原因（確定）</h3><p>新系列の重合プロセスで <b>配列分布がブロック的</b>（ランダム性 B 0.58 vs 旧 1.00、P 平均連鎖長 5.57 vs 3.20）。B 0.55〜0.64 の開発 3 ロットはいずれも保管ヘイズ未評価。</p></div>
+  <div class="card"><h3>対策</h3><p>恒久: <b>旧系列品（B≈1.0）へ戻す</b>（1.80%、ただし最小 2,000kg・LT 21 日）／暫定: <b>5℃＋乾燥密閉</b>（1.60%）。280℃押出は Mn −12%・YI 4.7 で不採用。</p></div>
+</div>
+
+<h2>図1　7日後ヘイズ：対策の比較（E-10 / E-05 / E-12）</h2>
+<svg viewBox="0 0 860 300" class="chart"><line x1="64" y1="238.0" x2="844" y2="238.0" class="grid"/><text x="56" y="242.0" class="axis" text-anchor="end">0</text><line x1="64" y1="184.0" x2="844" y2="184.0" class="grid"/><text x="56" y="188.0" class="axis" text-anchor="end">2.5</text><line x1="64" y1="130.0" x2="844" y2="130.0" class="grid"/><text x="56" y="134.0" class="axis" text-anchor="end">5</text><line x1="64" y1="76.0" x2="844" y2="76.0" class="grid"/><text x="56" y="80.0" class="axis" text-anchor="end">7.5</text><line x1="64" y1="22.0" x2="844" y2="22.0" class="grid"/><text x="56" y="26.0" class="axis" text-anchor="end">10</text><text x="18" y="14" class="axis"></text><rect x="92.6" y="52.2" width="72.8" height="185.8" rx="3" class="bar"/><text x="129.0" y="46.2" class="val" text-anchor="middle">8.6%</text><text x="129.0" y="256.0" class="lab" text-anchor="middle">標準対照</text><text x="129.0" y="271.0" class="lab" text-anchor="middle">新母材</text><rect x="222.6" y="122.0" width="72.8" height="116.0" rx="3" class="bar warn"/><text x="259.0" y="116.0" class="val" text-anchor="middle">5.37%</text><text x="259.0" y="256.0" class="lab" text-anchor="middle">T1</text><text x="259.0" y="271.0" class="lab" text-anchor="middle">280℃·滞留2倍</text><rect x="352.6" y="188.3" width="72.8" height="49.7" rx="3" class="bar"/><text x="389.0" y="182.3" class="val" text-anchor="middle">2.3%</text><text x="389.0" y="256.0" class="lab" text-anchor="middle">T2</text><text x="389.0" y="271.0" class="lab" text-anchor="middle">5℃</text><rect x="482.6" y="203.4" width="72.8" height="34.6" rx="3" class="bar ok"/><text x="519.0" y="197.4" class="val" text-anchor="middle">1.6%</text><text x="519.0" y="256.0" class="lab" text-anchor="middle">T3</text><text x="519.0" y="271.0" class="lab" text-anchor="middle">5℃＋乾燥</text><rect x="612.6" y="199.1" width="72.8" height="38.9" rx="3" class="bar ok"/><text x="649.0" y="193.1" class="val" text-anchor="middle">1.8%</text><text x="649.0" y="256.0" class="lab" text-anchor="middle">E-05 Arm1</text><text x="649.0" y="271.0" class="lab" text-anchor="middle">旧母材</text><rect x="742.6" y="199.1" width="72.8" height="38.9" rx="3" class="bar ok"/><text x="779.0" y="193.1" class="val" text-anchor="middle">1.8%</text><text x="779.0" y="256.0" class="lab" text-anchor="middle">E-12</text><text x="779.0" y="271.0" class="lab" text-anchor="middle">旧母材パイロット</text><line x1="64" y1="194.8" x2="844" y2="194.8" class="target"/><line x1="736" y1="13" x2="756" y2="13" class="target"/><text x="760" y="17" class="tgt" text-anchor="start">目標 2%</text><text x="64" y="294" class="note">7日後ヘイズ（25℃/60%RH、n=3平均）。T3 1.60% が期限内で唯一 2.0% 以下を達成した新母材対策</text></svg>
+
+<h2>図2　ヘイズ経時変化（E-10）</h2>
+<svg viewBox="0 0 860 320" class="chart"><line x1="64" y1="264.0" x2="836" y2="264.0" class="grid"/><text x="56" y="268.0" class="axis" text-anchor="end">0</text><line x1="64" y1="204.5" x2="836" y2="204.5" class="grid"/><text x="56" y="208.5" class="axis" text-anchor="end">2.5</text><line x1="64" y1="145.0" x2="836" y2="145.0" class="grid"/><text x="56" y="149.0" class="axis" text-anchor="end">5</text><line x1="64" y1="85.5" x2="836" y2="85.5" class="grid"/><text x="56" y="89.5" class="axis" text-anchor="end">7.5</text><line x1="64" y1="26.0" x2="836" y2="26.0" class="grid"/><text x="56" y="30.0" class="axis" text-anchor="end">10</text><text x="64.0" y="284" class="axis" text-anchor="middle">0</text><text x="154.4" y="284" class="axis" text-anchor="middle">1</text><text x="335.2" y="284" class="axis" text-anchor="middle">3</text><text x="516.0" y="284" class="axis" text-anchor="middle">5</text><text x="696.8" y="284" class="axis" text-anchor="middle">7</text><text x="450.0" y="312" class="axis" text-anchor="middle">保管日数 (日)</text><text x="18" y="18" class="axis">ヘイズ (%)</text><line x1="64" y1="216.4" x2="836" y2="216.4" class="target"/><line x1="68" y1="206.4" x2="88" y2="206.4" class="target"/><text x="92" y="210.4" class="tgt" text-anchor="start">目標 2%</text><path d="M64.0,235.4 L154.4,221.2 L335.2,164.0 L516.0,104.5 L696.8,59.3" fill="none" stroke="#64748b" stroke-width="2.4"/><circle cx="64.0" cy="235.4" r="3.5" fill="#64748b"/><circle cx="154.4" cy="221.2" r="3.5" fill="#64748b"/><circle cx="335.2" cy="164.0" r="3.5" fill="#64748b"/><circle cx="516.0" cy="104.5" r="3.5" fill="#64748b"/><circle cx="696.8" cy="59.3" r="3.5" fill="#64748b"/><text x="704.8" y="63.3" class="lab" fill="#64748b">標準 8.60%</text><path d="M64.0,232.1 L154.4,224.7 L335.2,197.4 L516.0,164.0 L696.8,136.2" fill="none" stroke="#dc2626" stroke-width="2.4"/><circle cx="64.0" cy="232.1" r="3.5" fill="#dc2626"/><circle cx="154.4" cy="224.7" r="3.5" fill="#dc2626"/><circle cx="335.2" cy="197.4" r="3.5" fill="#dc2626"/><circle cx="516.0" cy="164.0" r="3.5" fill="#dc2626"/><circle cx="696.8" cy="136.2" r="3.5" fill="#dc2626"/><text x="704.8" y="140.2" class="lab" fill="#dc2626">T1 280℃ 5.37%</text><path d="M64.0,235.2 L154.4,231.9 L335.2,225.4 L516.0,217.8 L696.8,209.3" fill="none" stroke="#d97706" stroke-width="2.4"/><circle cx="64.0" cy="235.2" r="3.5" fill="#d97706"/><circle cx="154.4" cy="231.9" r="3.5" fill="#d97706"/><circle cx="335.2" cy="225.4" r="3.5" fill="#d97706"/><circle cx="516.0" cy="217.8" r="3.5" fill="#d97706"/><circle cx="696.8" cy="209.3" r="3.5" fill="#d97706"/><text x="704.8" y="213.3" class="lab" fill="#d97706">T2 5℃ 2.30%</text><path d="M64.0,235.4 L154.4,234.2 L335.2,231.6 L516.0,228.8 L696.8,225.9" fill="none" stroke="#16a34a" stroke-width="2.4"/><circle cx="64.0" cy="235.4" r="3.5" fill="#16a34a"/><circle cx="154.4" cy="234.2" r="3.5" fill="#16a34a"/><circle cx="335.2" cy="231.6" r="3.5" fill="#16a34a"/><circle cx="516.0" cy="228.8" r="3.5" fill="#16a34a"/><circle cx="696.8" cy="225.9" r="3.5" fill="#16a34a"/><text x="704.8" y="229.9" class="lab" fill="#16a34a">T3 5℃+乾燥 1.60%</text></svg>
+<p class="small">T3（5℃＋乾燥）は 7 日で 1.60%。T2（5℃のみ）は 2.30% で目標未達。標準は 3 日で 4.20% まで進む。</p>
+
+<h2>図3　配列分布（E-09a）</h2>
+<div class="three"><svg viewBox="0 0 420 270" class="chart"><line x1="64" y1="208.0" x2="404" y2="208.0" class="grid"/><text x="56" y="212.0" class="axis" text-anchor="end">0</text><line x1="64" y1="161.5" x2="404" y2="161.5" class="grid"/><text x="56" y="165.5" class="axis" text-anchor="end">0.3</text><line x1="64" y1="115.0" x2="404" y2="115.0" class="grid"/><text x="56" y="119.0" class="axis" text-anchor="end">0.6</text><line x1="64" y1="68.5" x2="404" y2="68.5" class="grid"/><text x="56" y="72.5" class="axis" text-anchor="end">0.9</text><line x1="64" y1="22.0" x2="404" y2="22.0" class="grid"/><text x="56" y="26.0" class="axis" text-anchor="end">1.2</text><text x="18" y="14" class="axis">ランダム性指標 B</text><rect x="101.4" y="53.0" width="95.2" height="155.0" rx="3" class="bar ok"/><text x="149.0" y="47.0" class="val" text-anchor="middle">1</text><text x="149.0" y="226.0" class="lab" text-anchor="middle">旧L03</text><text x="149.0" y="241.0" class="lab" text-anchor="middle">B</text><rect x="271.4" y="118.1" width="95.2" height="89.9" rx="3" class="bar bad"/><text x="319.0" y="112.1" class="val" text-anchor="middle">0.58</text><text x="319.0" y="226.0" class="lab" text-anchor="middle">新L06</text><text x="319.0" y="241.0" class="lab" text-anchor="middle">B</text></svg><svg viewBox="0 0 420 270" class="chart"><line x1="64" y1="208.0" x2="404" y2="208.0" class="grid"/><text x="56" y="212.0" class="axis" text-anchor="end">0</text><line x1="64" y1="161.5" x2="404" y2="161.5" class="grid"/><text x="56" y="165.5" class="axis" text-anchor="end">1.5</text><line x1="64" y1="115.0" x2="404" y2="115.0" class="grid"/><text x="56" y="119.0" class="axis" text-anchor="end">3</text><line x1="64" y1="68.5" x2="404" y2="68.5" class="grid"/><text x="56" y="72.5" class="axis" text-anchor="end">4.5</text><line x1="64" y1="22.0" x2="404" y2="22.0" class="grid"/><text x="56" y="26.0" class="axis" text-anchor="end">6</text><text x="18" y="14" class="axis">P 平均連鎖長</text><rect x="101.4" y="108.8" width="95.2" height="99.2" rx="3" class="bar ok"/><text x="149.0" y="102.8" class="val" text-anchor="middle">3.2</text><text x="149.0" y="226.0" class="lab" text-anchor="middle">旧L03</text><text x="149.0" y="241.0" class="lab" text-anchor="middle">連鎖長</text><rect x="271.4" y="35.3" width="95.2" height="172.7" rx="3" class="bar bad"/><text x="319.0" y="29.3" class="val" text-anchor="middle">5.57</text><text x="319.0" y="226.0" class="lab" text-anchor="middle">新L06</text><text x="319.0" y="241.0" class="lab" text-anchor="middle">連鎖長</text></svg><svg viewBox="0 0 420 270" class="chart"><line x1="64" y1="208.0" x2="404" y2="208.0" class="grid"/><text x="56" y="212.0" class="axis" text-anchor="end">0</text><line x1="64" y1="161.5" x2="404" y2="161.5" class="grid"/><text x="56" y="165.5" class="axis" text-anchor="end">10</text><line x1="64" y1="115.0" x2="404" y2="115.0" class="grid"/><text x="56" y="119.0" class="axis" text-anchor="end">20</text><line x1="64" y1="68.5" x2="404" y2="68.5" class="grid"/><text x="56" y="72.5" class="axis" text-anchor="end">30</text><line x1="64" y1="22.0" x2="404" y2="22.0" class="grid"/><text x="56" y="26.0" class="axis" text-anchor="end">40</text><text x="18" y="14" class="axis">XXX triad (%)</text><rect x="101.4" y="162.9" width="95.2" height="45.1" rx="3" class="bar ok"/><text x="149.0" y="156.9" class="val" text-anchor="middle">9.7%</text><text x="149.0" y="226.0" class="lab" text-anchor="middle">旧L03</text><text x="149.0" y="241.0" class="lab" text-anchor="middle">XXX</text><rect x="271.4" y="41.1" width="95.2" height="166.9" rx="3" class="bar bad"/><text x="319.0" y="35.1" class="val" text-anchor="middle">35.9%</text><text x="319.0" y="226.0" class="lab" text-anchor="middle">新L06</text><text x="319.0" y="241.0" class="lab" text-anchor="middle">XXX</text></svg></div>
+<p class="small">定量 13C NMR。新母材は XX dyad 18.5%（旧 9.7%）、PXP triad 16.1%（旧 47.2%）で、X が連続したブロック構造を持つ。</p>
+
+<h2>図4　ドメイン径（TEM）</h2>
+<svg viewBox="0 0 860 280" class="chart"><line x1="64" y1="218.0" x2="844" y2="218.0" class="grid"/><text x="56" y="222.0" class="axis" text-anchor="end">0</text><line x1="64" y1="169.0" x2="844" y2="169.0" class="grid"/><text x="56" y="173.0" class="axis" text-anchor="end">40</text><line x1="64" y1="120.0" x2="844" y2="120.0" class="grid"/><text x="56" y="124.0" class="axis" text-anchor="end">80</text><line x1="64" y1="71.0" x2="844" y2="71.0" class="grid"/><text x="56" y="75.0" class="axis" text-anchor="end">120</text><line x1="64" y1="22.0" x2="844" y2="22.0" class="grid"/><text x="56" y="26.0" class="axis" text-anchor="end">160</text><text x="18" y="14" class="axis">ドメイン中央値径</text><rect x="98.3" y="52.6" width="87.4" height="165.4" rx="3" class="bar"/><text x="142.0" y="46.6" class="val" text-anchor="middle">135nm</text><text x="142.0" y="236.0" class="lab" text-anchor="middle">標準</text><text x="142.0" y="251.0" class="lab" text-anchor="middle">135nm</text><rect x="254.3" y="102.8" width="87.4" height="115.2" rx="3" class="bar warn"/><text x="298.0" y="96.8" class="val" text-anchor="middle">94nm</text><text x="298.0" y="236.0" class="lab" text-anchor="middle">T1</text><text x="298.0" y="251.0" class="lab" text-anchor="middle">94nm</text><rect x="410.3" y="165.3" width="87.4" height="52.7" rx="3" class="bar"/><text x="454.0" y="159.3" class="val" text-anchor="middle">43nm</text><text x="454.0" y="236.0" class="lab" text-anchor="middle">T2</text><text x="454.0" y="251.0" class="lab" text-anchor="middle">43nm</text><rect x="566.3" y="183.7" width="87.4" height="34.3" rx="3" class="bar ok"/><text x="610.0" y="177.7" class="val" text-anchor="middle">28nm</text><text x="610.0" y="236.0" class="lab" text-anchor="middle">T3</text><text x="610.0" y="251.0" class="lab" text-anchor="middle">28nm</text><rect x="722.3" y="188.6" width="87.4" height="29.4" rx="3" class="bar ok"/><text x="766.0" y="182.6" class="val" text-anchor="middle">24nm</text><text x="766.0" y="236.0" class="lab" text-anchor="middle">旧Arm1</text><text x="766.0" y="251.0" class="lab" text-anchor="middle">24nm</text><text x="64" y="274" class="note">面積率: 標準19.8% → T1 9.2% → T2 1.8% → T3 0.52% → 旧Arm1 0.42%</text></svg>
+
+<h2>仮説の判定（LR は研究者の割り当て、p はツール計算）</h2>
+<table>
+<tr><th>ノード</th><th>主張</th><th>判定</th><th>LR</th><th>p</th></tr>
+<tr><td>H_phase_sep</td><td>18nm ドメインが吸湿で粗大化し散乱</td><td class="ok">支持</td><td>3</td><td>0.98</td></tr>
+<tr><td>H_seq</td><td>新母材の配列分布がブロック的</td><td class="ok">支持</td><td>40</td><td>0.98</td></tr>
+<tr><td>H_lot_swap</td><td>旧母材ロットで 7日後 ≤2.0% に戻る</td><td class="ok">支持</td><td>2</td><td>0.98</td></tr>
+<tr><td>H_fix_lot</td><td>旧ロットに戻せば 7日後 ≤2.0%</td><td class="ok">支持</td><td>2</td><td>0.98</td></tr>
+<tr><td>H_fix_cold_dry</td><td>5℃＋乾燥密閉で 7日後 ≤2.0%</td><td class="ok">支持</td><td>60</td><td>0.95</td></tr>
+<tr><td>H_fix_cold</td><td>5℃のみで 7日後 ≤2.0%</td><td class="hold">保留</td><td>5</td><td>0.63</td></tr>
+<tr><td>A_lot_supply</td><td>旧系列品の量産供給を期限内に確保</td><td class="no">棄却</td><td>0.1</td><td>0.06</td></tr>
+<tr><td>H_fix_anneal</td><td>280℃押出で配列をランダム化</td><td class="no">棄却</td><td>0.05</td><td>0.01</td></tr>
+</table>
+
+<h2>仮説ツリー（要点）</h2>
+<div class="card treecard">
+<div class="tnode root"><b>R</b> 0.94 <span class="tag">AND</span> <span class="tclaim">白濁の機構を特定し、7日後ヘイズ≤2.0%の対策を確立</span></div>
+<ul>
+ <li><div class="tnode ok"><b>PRE</b> 0.99 ✓ <span class="tclaim">測定系は正常</span></div></li>
+ <li><div class="tnode ok"><b>CAUSE</b> 0.99 ✓ <span class="tag">OR</span> <span class="tclaim">直接機構を特定</span></div>
+   <ul><li><div class="tnode ok"><b>H_phase_sep</b> 0.98 ✓ <span class="tclaim">18nm ドメインが吸湿で粗大化 → 散乱</span></div></li></ul></li>
+ <li><div class="tnode ok"><b>ROOT</b> 0.96 ✓ <span class="tag">OR</span> <span class="tclaim">根本原因を特定</span></div>
+   <ul>
+     <li><div class="tnode ok"><b>H_lot_resin</b> 0.96 ✓ <span class="tag">AND</span> <span class="tclaim">H_lot_swap 0.98 ✓ × H_seq 0.98 ✓</span></div></li>
+     <li><div class="tnode no"><b>H_lot_addB</b> 0.02 ✗</div></li>
+     <li><div class="tnode no"><b>H_lot_bag</b> 0.00 ✗</div></li>
+   </ul></li>
+ <li><div class="tnode ok"><b>FIX</b> 0.99 ✓ <span class="tag">OR</span> <span class="tclaim">30日以内に効く対策</span></div>
+   <ul>
+     <li><div class="tnode ok"><b>F_PACK</b> 0.98 → <b>H_fix_cold_dry</b> 0.95 ✓ <span class="tclaim">5℃＋乾燥 1.60%</span></div></li>
+     <li><div class="tnode no"><b>F_ADD</b> 0.18 → <b>A_lotpath</b> 0.06 <span class="tag">AND</span> <span class="tclaim">H_fix_lot 0.98 ✓ × A_lot_supply 0.06 ✗（LT 21 日）</span></div></li>
+     <li><div class="tnode no"><b>F_PROC</b> 0.16 → <b>H_fix_anneal</b> 0.01 ✗</div></li>
+   </ul></li>
+</ul>
+</div>
+<p class="small">完全なツリーは reports/tree.html。root P 0.940、advise は stop（root supported）。</p>
+
+<h2>推奨アクション（残り 3 日）</h2>
+<table>
+<tr><th>#</th><th>アクション</th><th>根拠</th></tr>
+<tr><td>1</td><td>旧系列品を正式発注（2,000kg、LT 21 日、6 か月は継続可）</td><td>B≈1.0 で 7日後 1.80%。量産機は 18kg 必要で手元 0.6kg では不足</td></tr>
+<tr><td>2</td><td>受入規格にランダム性指標 B（≥0.9）を特別管理項目として追加</td><td>B 0.55〜0.64 の新系列 3 ロットがいずれも白濁。測定法確立 2〜3 週</td></tr>
+<tr><td>3</td><td>新系列の重合条件変更を依頼（後段コモノマー投入の見直し）</td><td>条件変更品は最短 4 週</td></tr>
+<tr><td>4</td><td>在庫の新系列品は 5℃＋乾燥密閉で保管（暫定）</td><td>7日 1.60%。室温復帰後の安定性は未検証</td></tr>
+<tr><td>5</td><td>不採用: 280℃押出 / 乾燥のみ / 5℃のみ</td><td>5.37%（Mn −12%、YI 4.7）/ 4.10% / 2.30%</td></tr>
+</table>
+
+<h2>未取得データ（引き継ぎ）</h2>
+<table>
+<tr><th>項目</th><th>状況</th></tr>
+<tr><td>旧母材での量産機連続製造</td><td>未実施（立ち上げに 18kg 必要、手元 0.6kg）</td></tr>
+<tr><td>新系列の重合条件変更品の評価</td><td>最短 4 週</td></tr>
+<tr><td>5℃乾燥保管後の室温復帰安定性</td><td>未実施</td></tr>
+<tr><td>30 日以上の長期保管安定性</td><td>未実施</td></tr>
+<tr><td>B とヘイズの連続的な相関</td><td>3 ロットのみ（B 0.55/0.61/0.64）</td></tr>
+<tr><td>ドメイン内部の化学組成</td><td>未定量（TEM 染色コントラストのみ）</td></tr>
+</table>
+</div></body></html>

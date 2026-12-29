@@ -1,0 +1,671 @@
+project: film-haze-002
+goal:
+  id: R
+  claim: "30日以内に白濁の直接機構を特定し、7日後ヘイズ≤2.0%を満たす対策を確立できる"
+  kpi: "7日後ヘイズ ≤ 2.0%（現状 8.6%、製造直後 1.2%、25℃/60%RH 保管、膜厚 100µm）"
+cost_unit:
+  days: 1
+  runs: 1
+  money_jpy: 200000
+leak: 0.0
+threshold_hi: 0.95
+threshold_lo: 0.05
+nodes:
+  - id: R
+    claim: "白濁の直接機構を特定し7日後ヘイズ≤2.0%の対策を30日以内に確立できる"
+    kind: question
+    logic: AND
+    rationale: "前提（測定系が正常）× 機構特定（OR）× 根本原因（OR: ロット切替）× 効く対策（OR）の4つが全部そろって初めて達成。7日保管のリードタイムがあるので、安い確認と長い保管試験は並行で走らせる。"
+    status: supported
+  - id: PRE
+    claim: ヘイズ測定系は正常（校正・測定条件・前処理が統一）
+    kind: assumption
+    prior: 0.9941520467836257
+    cost:
+      money_jpy: 0.0
+      days: 1.0
+      runs: 0.0
+    falsification: "標準板の指示差が ±0.3% 以内かつ同一試料3回測定の RSD が 5% 未満でなければ反証"
+    rationale: "ヘイズ計の校正ずれ・測定面の取り違え・表面付着物で 1.2→8.6% を説明できてしまう。最初に潰す。"
+    status: supported
+    tags:
+      - measurement
+    parent: R
+  - id: CAUSE
+    claim: 白濁の直接的な物理・化学的機構を特定できる
+    kind: question
+    logic: OR
+    rationale: 材料（添加剤・樹脂）／プロセス／環境・測定の3グループ。保管で時間とともに増える＝拡散・析出・反応・吸湿のいずれか。
+    status: supported
+    parent: R
+  - id: M_MAT
+    claim: 配合（添加剤A/B・樹脂）由来の機構である
+    kind: question
+    logic: OR
+    rationale: "製造直後 1.2% と透明なので成形不良より、保管中の析出・反応が本命。添加剤系と樹脂系に分ける。"
+    status: supported
+    parent: CAUSE
+  - id: M_ADD
+    claim: 添加剤（AまたはB）の析出・ブルーム・反応が機構である
+    kind: question
+    logic: OR
+    rationale: 添加剤は 25℃ で溶解度が下がる・表面へ拡散する・互いに反応する、のどれでも微粒子/表面粗さを作れる。
+    status: pruned
+    parent: M_MAT
+  - id: H_addB
+    claim: 添加剤Bが保管中に過飽和で析出・微結晶化し内部散乱する
+    kind: claim
+    prior: 0.02621722846441948
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 3.0
+    falsification: "添加剤Bを半量(0.5x)にしたフィルムの7日後ヘイズが 6.0% 以上なら反証"
+    rationale: 25℃ でポリエステルへの溶解度が下がり過飽和分が析出。粒径 0.1〜1µm なら波長と同程度でヘイズに直撃。7日で進行する拡散律速と整合。
+    status: refuted
+    tags:
+      - material
+    parent: M_ADD
+  - id: H_addA
+    claim: 添加剤Aが表面へブルームし表面粗さ・析出物で散乱する
+    kind: claim
+    prior: 0.01234567901234568
+    cost:
+      money_jpy: 0.0
+      days: 8.0
+      runs: 2.0
+    falsification: "表面洗浄（エタノール/ヘキサン）後の7日後ヘイズが 6.0% 以上なら反証"
+    rationale: 低分子添加剤は表面へ拡散・析出して表面ヘイズを上げる。洗浄で落ちれば表面起因と確定、落ちなければバルク起因。
+    status: refuted
+    tags:
+      - material
+    parent: M_ADD
+  - id: H_add_rxn
+    claim: 添加剤AとBが反応し不溶な複合体微粒子を生成する
+    kind: claim
+    prior: 0.006772009029345372
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 2.0
+    falsification: "A単独・B単独配合フィルムの7日後ヘイズがどちらも 4.0% 未満なら反証"
+    rationale: 酸/塩基性や金属石鹸系の組み合わせでは塩形成・複合体が析出しうる。A単独・B単独で白濁しなければ複合体起因。
+    status: refuted
+    tags:
+      - material
+    parent: M_ADD
+  - id: OUT_ADD
+    claim: 添加剤の想定外の分解物・劣化（酸化生成物など）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。支持されたら添加剤の劣化経路を別仮説として追加する。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: M_ADD
+  - id: M_RESIN
+    claim: 樹脂自身の構造変化（オリゴマー・加水分解・結晶化）が機構
+    kind: question
+    logic: OR
+    rationale: "60%RH という条件が加水分解・可塑化を示唆。PET系フィルムは環状オリゴマーのブルームでも白濁する。"
+    status: pruned
+    parent: M_MAT
+  - id: H_oligomer
+    claim: ポリエステル環状オリゴマーが表面へ析出し白濁する
+    kind: claim
+    prior: 0.04059040590405903
+    cost:
+      money_jpy: 0.0
+      days: 8.0
+      runs: 2.0
+    falsification: 表面洗浄液のHPLCで環状三量体が検出限界未満、かつ洗浄でのヘイズ低下が 2pt 未満なら反証
+    rationale: PET系フィルムの古典的白濁要因。環状三量体が拡散して表面で結晶化する。表面洗浄液のHPLCで定量できる。
+    status: refuted
+    tags:
+      - material
+    parent: M_RESIN
+  - id: H_hydrolysis
+    claim: 吸湿が散乱を増やす（加水分解・可塑化・膨潤のいずれか）
+    kind: claim
+    prior: 0.04205607476635514
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 2.0
+    falsification: "乾燥保管（25℃/0%RH、乾燥剤入り）でも7日後ヘイズが 6.0% 以上なら反証"
+    rationale: "E-04 乾燥密閉で 8.60→3.97%（-54%）。ただし25℃・7日で加水分解が進むとは考えにくく、可塑化や膨潤による析出促進の可能性も残る。機構の同定は別途。"
+    status: refuted
+    tags:
+      - environment
+    parent: M_RESIN
+  - id: H_cryst
+    claim: 樹脂の冷結晶化・二次結晶化が保管中に進行し散乱する
+    kind: claim
+    prior: 0.006772009029345372
+    cost:
+      money_jpy: 0.0
+      days: 7.0
+      runs: 2.0
+    falsification: 7日後試料のDSC結晶化度が製造直後比 +1pt 未満なら反証
+    rationale: 無定形フィルムでも残留配向や可塑化で保管中に微結晶化しうる。DSC/WAXDで結晶化度を確認。
+    status: refuted
+    tags:
+      - material
+    parent: M_RESIN
+  - id: OUT_RESIN
+    claim: 樹脂の想定外の劣化（触媒残渣・異物混入など）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。支持されたら樹脂ロット・触媒系の仮説を追加する。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: M_RESIN
+  - id: OUT_MAT
+    claim: 配合由来だが上記に当てはまらない機構
+    kind: question
+    prior: 0.08
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: M_MAT
+  - id: H_phase_sep
+    claim: 新母材に元々ある18nmの不均一ドメインが吸湿で粗大化し散乱する
+    kind: claim
+    prior: 0.9836065573770492
+    cost:
+      money_jpy: 0.0
+      days: 3.0
+      runs: 1.0
+    falsification: "7日後試料のTEMでドメイン面積率が5%未満、または乾燥で面積率が変わらなければ反証"
+    rationale: "E-07: TEM 18→135nm(湿)/82nm(乾)、面積率 0.05→19.8%/4.8%。E-09: 旧母材は12→24nm・0.42%で粗大化せず、変調DSCで新母材に58.3℃の弱いTg。"
+    status: supported
+    tags:
+      - material
+    parent: M_MAT
+  - id: M_PROC
+    claim: 成形プロセス（分散・冷却）に起因する
+    kind: question
+    logic: OR
+    rationale: 初期ヘイズが低いので本命ではないが、凝集体・残存微結晶は保管で成長しうる。安く確認できる。
+    status: pruned
+    parent: CAUSE
+  - id: H_dispersion
+    claim: 添加剤の分散不良凝集体が保管中に界面剥離・空洞化する
+    kind: claim
+    prior: 0.01734104046242775
+    cost:
+      money_jpy: 0.0
+      days: 2.0
+      runs: 1.0
+    falsification: 製造直後フィルムの断面SEM/光学顕微鏡で 3µm 超の凝集体が 0 個なら反証
+    rationale: 3µm 超の凝集体は数が少なければ初期ヘイズ寄与は小さいが、保管で界面剥離・空洞化すると散乱が増える。断面SEMで直接確認。
+    status: refuted
+    tags:
+      - method
+    parent: M_PROC
+  - id: H_quench
+    claim: 冷却不足で残った微結晶・密度むらが保管中に成長する
+    kind: claim
+    prior: 0.013452914798206277
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 2.0
+    falsification: チルロールを -10℃ 下げたフィルムで7日後ヘイズの改善が 1.0pt 未満なら反証
+    rationale: 冷却速度が遅いと初期の微結晶が残り、保管中の二次結晶化の起点になる。冷却条件2水準の比較で判定。
+    status: refuted
+    tags:
+      - machine
+    parent: M_PROC
+  - id: OUT_PROC
+    claim: 成形プロセスの他の要因（スクリュー摩耗・異物・巻取り応力）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: M_PROC
+  - id: H_lot_maint
+    claim: 押出機定期保全（清掃剤・油・摩耗粉）が散乱源・起点を残す
+    kind: claim
+    prior: 0.013452914798206277
+    cost:
+      money_jpy: 0.0
+      days: 2.0
+      runs: 1.0
+    falsification: 7日後試料の断面TEM/EDXで金属・油由来の異物が検出されず、保全記録に清掃剤・潤滑油の変更がなければ反証
+    rationale: L03→L04 の変更のひとつ。保全後にだけ白濁が始まっており、異物が散乱核・空洞起点になる可能性。既存試料のEDXと保全記録で安く確認できる。
+    status: refuted
+    tags:
+      - machine
+    parent: M_PROC
+  - id: M_ENV
+    claim: 保管環境・測定・外部汚染に起因する
+    kind: question
+    logic: OR
+    rationale: 見かけの白濁（測定・結露・汚染）を除外しないと、以降の全実験の解釈が狂う。安い順に潰す。
+    status: pruned
+    parent: CAUSE
+  - id: H_meas
+    claim: 測定系のドリフト・表面吸湿による見かけのヘイズ増加
+    kind: claim
+    prior: 0.00552486187845304
+    cost:
+      money_jpy: 0.0
+      days: 2.0
+      runs: 2.0
+    falsification: 同一の製造直後試料の7日後再測定差が 0.5pt 未満かつ乾燥前後差が 0.5pt 未満なら反証
+    rationale: 同じ製造直後試料を7日後に再測定すれば、試料変化なしの測定差が分かる。乾燥前後でも確認。
+    status: refuted
+    tags:
+      - measurement
+    parent: M_ENV
+  - id: H_cond
+    claim: 保管中の温度低下で表面結露が生じ水滴痕・白濁する
+    kind: claim
+    prior: 0.001736111111111111
+    cost:
+      money_jpy: 0.0
+      days: 1.0
+      runs: 0.0
+    falsification: 庫内温度ロガーの最低温度が露点より 3℃ 以上高い（結露なし）なら反証
+    rationale: "25℃/60%RH の露点は約 16.7℃。夜間の庫内温度低下や扉開閉で表面が露点を下回れば結露する。ロガーで机上確認できる。"
+    status: refuted
+    tags:
+      - environment
+    parent: M_ENV
+  - id: H_contam
+    claim: 外部汚染（ダスト・可塑剤・包装材の移行）が表面を曇らせる
+    kind: claim
+    prior: 0.008264462809917359
+    cost:
+      money_jpy: 0.0
+      days: 8.0
+      runs: 2.0
+    falsification: "クリーン包装（ガラス板挟み・未開封）の7日後ヘイズが 6.0% 以上なら反証"
+    rationale: "乾燥密閉アーム（アルミ袋）で 3.97% と下がったが、袋素材と湿度が同時に変わった。袋ロット仮説は H_lot_bag に分離した。"
+    status: refuted
+    tags:
+      - environment
+    parent: M_ENV
+  - id: OUT_ENV
+    claim: 環境・測定の他の要因（光酸化・静電気吸着など）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 8.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: M_ENV
+  - id: OUT_CAUSE
+    claim: ツリーに無い原因（原料ロット差・設備由来の異物など）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。ここが支持されたらツリーを拡張する。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: CAUSE
+  - id: FIX
+    claim: "7日後ヘイズ≤2.0%を満たす対策が30日以内に確立できる"
+    kind: question
+    logic: OR
+    rationale: 処方／成形条件／包装の3方向。原因が特定できたら該当枝を先に、未特定でも安い順に試す。
+    status: supported
+    parent: R
+  - id: F_ADD
+    claim: "処方の変更で7日後ヘイズ≤2.0%を達成できる"
+    kind: question
+    logic: OR
+    rationale: 添加剤の析出・ブルームが機構なら、量を減らすか溶解性の高いグレードに替えるのが最短。
+    status: pruned
+    parent: FIX
+  - id: H_fix_addB
+    claim: "添加剤Bの減量か高溶解性グレード化で7日後ヘイズ≤2.0%"
+    kind: claim
+    prior: 0.020979020979020983
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 3.0
+    falsification: "添加剤B 0.5x（または代替グレード）の7日後ヘイズが 2.5% 超なら反証"
+    rationale: H_addB が真なら 0.5x で析出量が減り散乱が下がる。H_addB の検証実験と兼用できる。
+    status: refuted
+    tags:
+      - material
+    parent: F_ADD
+  - id: H_fix_addA
+    claim: "添加剤Aの減量か高相容性グレード化で7日後ヘイズ≤2.0%"
+    kind: claim
+    prior: 0.007444168734491314
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 3.0
+    falsification: "添加剤A 0.5x の7日後ヘイズが 2.5% 超なら反証"
+    rationale: H_addA が真なら A の表面濃度が下がりブルームが抑えられる。
+    status: refuted
+    tags:
+      - material
+    parent: F_ADD
+  - id: OUT_F_ADD
+    claim: 処方の他の打ち手（相溶化剤・核剤変更など）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: F_ADD
+  - id: A_lotpath
+    claim: "旧系列品の母材を使い続けることで7日後ヘイズ≤2.0%を達成できる"
+    kind: question
+    logic: AND
+    rationale: 技術的には H_fix_lot で達成済み。量産に使うには供給確保が別途必要（旧母材残 4.2kg）。
+    status: pruned
+    parent: F_ADD
+  - id: H_fix_lot
+    claim: "母材または添加剤Bを旧ロットに戻すことで7日後ヘイズ≤2.0%"
+    kind: claim
+    prior: 0.9773123909249564
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 2.0
+    falsification: "旧ロット原料のフィルムの7日後ヘイズが 2.5% 超なら反証"
+    rationale: E-05（旧/新ロット差し替え試作）と兼用。ロット起因なら切替だけで規格を満たせる。受入規格の見直しにもつながる。
+    status: supported
+    tags:
+      - material
+    parent: A_lotpath
+  - id: A_lot_supply
+    claim: 旧系列品の量産供給が確保できる（手元は4.2kgのみ）
+    kind: assumption
+    prior: 0.06250000000000001
+    cost:
+      money_jpy: 0.0
+      days: 1.0
+      runs: 0.0
+    falsification: メーカー回答で旧系列品の追加供給が不可、または12日以内に確保できなければ反証
+    rationale: "E-11: 旧系列は稼働中・追加製造可（最小2,000kg、正式発注後21日、6か月は継続可）。発注未了で期限内の確保は不可。"
+    status: pruned
+    tags:
+      - man
+    parent: A_lotpath
+  - id: F_PROC
+    claim: "成形条件の変更で7日後ヘイズ≤2.0%を達成できる"
+    kind: question
+    logic: OR
+    rationale: 分散・冷却が機構なら条件変更で直る。設備で完結するので量産移行が楽。
+    status: pruned
+    parent: FIX
+  - id: H_fix_quench
+    claim: "冷却強化（チルロール -10℃）で7日後ヘイズ≤2.0%を達成"
+    kind: claim
+    prior: 0.01234567901234568
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 2.0
+    falsification: "チルロール -10℃ 条件の7日後ヘイズが 2.5% 超なら反証"
+    rationale: H_quench/H_cryst が真なら冷却強化で初期微結晶を減らせる。H_quench の検証と兼用。
+    status: refuted
+    tags:
+      - machine
+    parent: F_PROC
+  - id: H_fix_mix
+    claim: "混練強化（回転数増・滞留時間増）で7日後ヘイズ≤2.0%"
+    kind: claim
+    prior: 0.04225352112676056
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 2.0
+    falsification: "混練強化条件の7日後ヘイズが 2.5% 超なら反証"
+    rationale: H_dispersion が真なら混練強化で凝集体を減らせる。
+    status: refuted
+    tags:
+      - method
+    parent: F_PROC
+  - id: OUT_F_PROC
+    claim: 成形条件の他の打ち手（延伸・アニールなど）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: F_PROC
+  - id: H_fix_anneal
+    claim: "高温押出（280℃・滞留時間増）で配列をランダム化し7日後ヘイズ≤2.0%"
+    kind: claim
+    prior: 0.01234567901234568
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 2.0
+    falsification: "280℃条件の7日後ヘイズが 2.5% 超なら反証"
+    rationale: 配列がブロック的ならエステル交換を進めてランダム化すれば相分離を抑えられる。Mn低下・着色のリスクあり。
+    status: refuted
+    tags:
+      - method
+    parent: F_PROC
+  - id: F_PACK
+    claim: "包装・保管の変更で7日後ヘイズ≤2.0%を達成できる"
+    kind: question
+    logic: OR
+    rationale: 吸湿・結露・汚染が機構なら乾燥密閉包装で止まる。フィルムを作り直さずに済むので一番安い。
+    status: supported
+    parent: FIX
+  - id: H_fix_dry
+    claim: "乾燥剤入りアルミ包装で7日後ヘイズ≤2.0%を達成"
+    kind: claim
+    prior: 0.03225806451612903
+    cost:
+      money_jpy: 0.0
+      days: 8.0
+      runs: 2.0
+    falsification: "乾燥密閉包装の7日後ヘイズが 2.5% 超なら反証"
+    rationale: H_hydrolysis / H_cond / H_contam が真なら水分・汚染を遮断すれば再現しない。H_hydrolysis の乾燥保管と兼用。
+    status: refuted
+    tags:
+      - environment
+    parent: F_PACK
+  - id: OUT_F_PACK
+    claim: 包装・保管の他の打ち手（低温保管・遮光など）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 8.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: F_PACK
+  - id: H_fix_cold
+    claim: "低温保管（5℃）でドメイン粗大化を止め7日後ヘイズ≤2.0%"
+    kind: claim
+    prior: 0.625
+    cost:
+      money_jpy: 0.0
+      days: 8.0
+      runs: 2.0
+    falsification: "5℃保管の7日後ヘイズが 2.5% 超なら反証"
+    rationale: 水分拡散とドメイン粗大化は温度依存。量産・物流に低温チェーンが必要で実用性は低い（暫定措置向け）。
+    status: pruned
+    tags:
+      - environment
+    parent: F_PACK
+  - id: H_fix_cold_dry
+    claim: "5℃＋乾燥密閉保管で7日後ヘイズ≤2.0%を達成"
+    kind: claim
+    prior: 0.9523809523809523
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 2.0
+    falsification: "5℃・乾燥密閉（≤10%RH）の7日後ヘイズが 2.5% 超なら反証"
+    rationale: "E-10 T3: 1.60±0.10%（面積率0.52%、水分280ppm）。T2の5℃のみは2.30%。ただし室温復帰後の安定性は未検証。"
+    status: supported
+    tags:
+      - environment
+    parent: F_PACK
+  - id: OUT_FIX
+    claim: どの対策も30日以内に効かない（規格・用途の再検討）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 10.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。支持されたら要件側の再交渉に切り替える。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: FIX
+  - id: ROOT
+    claim: 根本原因（L04以降だけ白濁する理由）を特定できる
+    kind: question
+    logic: OR
+    rationale: "E-00: L01〜L03 は7日後 1.6〜2.0%、L04〜L06 は 7.9〜8.6%。配合・押出温度・引取速度・冷却温度に変更記録なし。L03→L04 の変更は 母材ロット・添加剤Bロット・押出機保全・包装袋ロットの4つ。"
+    status: supported
+    parent: R
+  - id: H_lot_resin
+    claim: 新母材ロットの分子鎖レベルの差（配列分布・局所構造）が白濁を増幅
+    kind: question
+    logic: AND
+    prior: 0.3
+    falsification: "旧母材ロットで試作したフィルムの7日後ヘイズが 6.0% 以上なら反証"
+    rationale: "E-05: 旧母材に替えると 8.60→1.80%。E-08: 旧新で IV・COOH・オリゴマー・Tg・コモノマー量は規格内で同等、L04以降は重合設備の製造系列が切替。"
+    status: supported
+    tags:
+      - material
+    parent: ROOT
+  - id: H_lot_swap
+    claim: "旧母材ロットに替えると7日後ヘイズが2.0%以下に戻る"
+    kind: claim
+    prior: 0.9809264305177111
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 2.0
+    falsification: "旧母材ロットで試作したフィルムの7日後ヘイズが 2.5% 超なら反証"
+    rationale: "E-05 Arm1（旧母材＋新B＋新袋）1.80±0.10% vs 対照 8.60%。Arm2（旧B）8.27%、Arm4（旧袋）8.40% → 母材ロットのみが効く。"
+    status: supported
+    tags:
+      - material
+    parent: H_lot_resin
+  - id: H_seq
+    claim: 新母材は配列分布がブロック的で、水分で相分離ドメインを作りやすい
+    kind: claim
+    prior: 0.975609756097561
+    cost:
+      money_jpy: 0.0
+      days: 3.0
+      runs: 1.0
+    falsification: "旧・新母材の13C NMRから求めた平均連鎖長の差が 10% 未満なら反証"
+    rationale: "E-09a: 定量13C NMRで ランダム性指標B 旧1.00 / 新0.58、P平均連鎖長 3.20→5.57、XXX 9.7→35.9%。E-09b: 新母材のみ58.3℃にΔCp 0.034J/g/K（7日後54.6℃へ低下）。"
+    status: supported
+    tags:
+      - material
+    parent: H_lot_resin
+  - id: H_lot_addB
+    claim: 新添加剤Bロット（EBS）の粒子径・結晶形・純度の差が析出を増幅
+    kind: claim
+    prior: 0.01639344262295082
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 2.0
+    falsification: "旧添加剤Bロットで試作したフィルムの7日後ヘイズが 6.0% 以上なら反証"
+    rationale: EBS はスリップ剤で融点141〜146℃、25℃で溶解度が低い。ロット差で粒子径や純度（ステアリン酸残渣）が違えばブルーム速度が変わる。B 0.5x で効かなかったので優先度は下げた。
+    status: refuted
+    tags:
+      - material
+    parent: ROOT
+  - id: H_lot_bag
+    claim: 新包装袋ロット（PE袋）の滑剤・添加物移行が白濁を増幅
+    kind: claim
+    prior: 0.0049751243781094535
+    cost:
+      money_jpy: 0.0
+      days: 8.0
+      runs: 2.0
+    falsification: "旧包装袋で保管したフィルムの7日後ヘイズが 6.0% 以上なら反証"
+    rationale: E-04 の乾燥密閉アームはアルミ袋＋シリカゲルで、湿度と袋素材の両方が変わった。袋ロット由来の移行なら旧袋で再現しない。
+    status: refuted
+    tags:
+      - environment
+    parent: ROOT
+  - id: OUT_ROOT
+    claim: 上記以外のロット要因（受入検査では見えない差）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 9.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。支持されたら受入分析の仮説を追加する。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: ROOT

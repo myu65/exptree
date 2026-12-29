@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>film-haze-002</title>
+<style>
+  :root { --fg:#1f2937; --muted:#6b7280; --line:#e5e7eb; --bg:#ffffff; --card:#f8fafc; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px; font-family: "Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;
+         color:var(--fg); background:var(--bg); }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:12px; }
+  .verdict { font-size:14px; font-weight:700; padding:10px 14px; border-radius:10px; margin-bottom:12px; border:1px solid var(--line); }
+  .kpis { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; min-width:130px; }
+  .kpi b { display:block; font-size:18px; }
+  .kpi span { color:var(--muted); font-size:12px; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; font-size:13px; margin-bottom:8px; color:var(--muted); }
+  .controls label { white-space:nowrap; }
+  .controls button { white-space:nowrap; padding:3px 9px; font-size:12px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc; cursor:pointer; }
+  .panel { border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:18px; overflow:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--card); position:sticky; top:0; }
+  td.num { text-align:right; white-space:nowrap; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:8px; }
+  .sw { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:4px; vertical-align:-2px; border:1px solid #94a3b8; }
+  code { background:var(--card); padding:1px 5px; border-radius:4px; }
+  /* hide pruned when the toggle is on */
+  body.hide-pruned g.node.st-pruned { display:none; }
+  g.c-hidden, path.c-hidden { display:none; }
+  body.hide-pruned path.edge { stroke:#e2e8f0; }
+</style>
+</head>
+<body>
+  <h1>film-haze-002</h1>
+  <div class="sub">30日以内に白濁の直接機構を特定し、7日後ヘイズ≤2.0%を満たす対策を確立できる</div>
+  <div class="verdict" style="background:#dcfce7">結論: root supported (P=0.940)</div>
+  <div class="kpis">
+    <div class="kpi"><span>root P</span><b>0.940</b></div>
+    <div class="kpi"><span>期待コスト (units)</span><b>0.00</b></div>
+    <div class="kpi"><span>停止規則</span><b style="font-size:13px">root supported (P=0.940)</b></div>
+    <div class="kpi"><span>次の実験</span><b style="font-size:13px">—</b></div>
+    <div class="kpi"><span>ツリー外の確率</span><b>0.00</b></div>
+  </div>
+  <div class="controls">
+    <label><input type="checkbox" id="hidePruned"> 剪定(pruned)を隠す</label>
+    <button id="zoomOut" title="縮小">−</button><button id="zoomIn" title="拡大">＋</button>
+    <button id="zoomFit">幅に合わせる</button>
+    <button id="collapseAll">折りたたむ（深さ1）</button><button id="expandAll">すべて展開</button>
+    <span>ノードをクリックで折りたたみ／展開 ・ 色が濃いほど P が高い ・ 青枠=NEXT</span>
+  </div>
+  <div class="panel">
+    <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="4116" viewBox="0 0 1200 4116" style="max-width:100%;height:auto" font-family="Segoe UI, Hiragino Sans, Yu Gothic, sans-serif">
+<path class="edge to-PRE" data-child="PRE" d="M230.0,1920.0 C247.0,1920.0 247.0,35.0 264.0,35.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-CAUSE" data-child="CAUSE" d="M230.0,1920.0 C247.0,1920.0 247.0,1348.0 264.0,1348.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-FIX" data-child="FIX" d="M230.0,1920.0 C247.0,1920.0 247.0,2882.0 264.0,2882.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-ROOT" data-child="ROOT" d="M230.0,1920.0 C247.0,1920.0 247.0,3805.0 264.0,3805.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-M_MAT" data-child="M_MAT" d="M464.0,1348.0 C481.0,1348.0 481.0,685.0 498.0,685.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-M_PROC" data-child="M_PROC" d="M464.0,1348.0 C481.0,1348.0 481.0,1335.0 498.0,1335.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-M_ENV" data-child="M_ENV" d="M464.0,1348.0 C481.0,1348.0 481.0,1751.0 498.0,1751.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_CAUSE" data-child="OUT_CAUSE" d="M464.0,1348.0 C481.0,1348.0 481.0,2011.0 498.0,2011.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-M_ADD" data-child="M_ADD" d="M698.0,685.0 C715.0,685.0 715.0,295.0 732.0,295.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-M_RESIN" data-child="M_RESIN" d="M698.0,685.0 C715.0,685.0 715.0,711.0 732.0,711.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_MAT" data-child="OUT_MAT" d="M698.0,685.0 C715.0,685.0 715.0,971.0 732.0,971.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_phase_sep" data-child="H_phase_sep" d="M698.0,685.0 C715.0,685.0 715.0,1075.0 732.0,1075.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_addB" data-child="H_addB" d="M932.0,295.0 C949.0,295.0 949.0,139.0 966.0,139.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_addA" data-child="H_addA" d="M932.0,295.0 C949.0,295.0 949.0,243.0 966.0,243.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_add_rxn" data-child="H_add_rxn" d="M932.0,295.0 C949.0,295.0 949.0,347.0 966.0,347.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_ADD" data-child="OUT_ADD" d="M932.0,295.0 C949.0,295.0 949.0,451.0 966.0,451.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_oligomer" data-child="H_oligomer" d="M932.0,711.0 C949.0,711.0 949.0,555.0 966.0,555.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_hydrolysis" data-child="H_hydrolysis" d="M932.0,711.0 C949.0,711.0 949.0,659.0 966.0,659.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_cryst" data-child="H_cryst" d="M932.0,711.0 C949.0,711.0 949.0,763.0 966.0,763.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_RESIN" data-child="OUT_RESIN" d="M932.0,711.0 C949.0,711.0 949.0,867.0 966.0,867.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_dispersion" data-child="H_dispersion" d="M698.0,1335.0 C715.0,1335.0 715.0,1179.0 732.0,1179.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_quench" data-child="H_quench" d="M698.0,1335.0 C715.0,1335.0 715.0,1283.0 732.0,1283.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_PROC" data-child="OUT_PROC" d="M698.0,1335.0 C715.0,1335.0 715.0,1387.0 732.0,1387.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_lot_maint" data-child="H_lot_maint" d="M698.0,1335.0 C715.0,1335.0 715.0,1491.0 732.0,1491.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_meas" data-child="H_meas" d="M698.0,1751.0 C715.0,1751.0 715.0,1595.0 732.0,1595.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_cond" data-child="H_cond" d="M698.0,1751.0 C715.0,1751.0 715.0,1699.0 732.0,1699.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_contam" data-child="H_contam" d="M698.0,1751.0 C715.0,1751.0 715.0,1803.0 732.0,1803.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_ENV" data-child="OUT_ENV" d="M698.0,1751.0 C715.0,1751.0 715.0,1907.0 732.0,1907.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-F_ADD" data-child="F_ADD" d="M464.0,2882.0 C481.0,2882.0 481.0,2297.0 498.0,2297.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-F_PROC" data-child="F_PROC" d="M464.0,2882.0 C481.0,2882.0 481.0,2791.0 498.0,2791.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-F_PACK" data-child="F_PACK" d="M464.0,2882.0 C481.0,2882.0 481.0,3207.0 498.0,3207.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_FIX" data-child="OUT_FIX" d="M464.0,2882.0 C481.0,2882.0 481.0,3467.0 498.0,3467.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_fix_addB" data-child="H_fix_addB" d="M698.0,2297.0 C715.0,2297.0 715.0,2115.0 732.0,2115.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_fix_addA" data-child="H_fix_addA" d="M698.0,2297.0 C715.0,2297.0 715.0,2219.0 732.0,2219.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_F_ADD" data-child="OUT_F_ADD" d="M698.0,2297.0 C715.0,2297.0 715.0,2323.0 732.0,2323.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-A_lotpath" data-child="A_lotpath" d="M698.0,2297.0 C715.0,2297.0 715.0,2479.0 732.0,2479.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_fix_lot" data-child="H_fix_lot" d="M932.0,2479.0 C949.0,2479.0 949.0,2427.0 966.0,2427.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-A_lot_supply" data-child="A_lot_supply" d="M932.0,2479.0 C949.0,2479.0 949.0,2531.0 966.0,2531.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_fix_quench" data-child="H_fix_quench" d="M698.0,2791.0 C715.0,2791.0 715.0,2635.0 732.0,2635.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_fix_mix" data-child="H_fix_mix" d="M698.0,2791.0 C715.0,2791.0 715.0,2739.0 732.0,2739.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_F_PROC" data-child="OUT_F_PROC" d="M698.0,2791.0 C715.0,2791.0 715.0,2843.0 732.0,2843.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_fix_anneal" data-child="H_fix_anneal" d="M698.0,2791.0 C715.0,2791.0 715.0,2947.0 732.0,2947.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_fix_dry" data-child="H_fix_dry" d="M698.0,3207.0 C715.0,3207.0 715.0,3051.0 732.0,3051.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_F_PACK" data-child="OUT_F_PACK" d="M698.0,3207.0 C715.0,3207.0 715.0,3155.0 732.0,3155.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_fix_cold" data-child="H_fix_cold" d="M698.0,3207.0 C715.0,3207.0 715.0,3259.0 732.0,3259.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_fix_cold_dry" data-child="H_fix_cold_dry" d="M698.0,3207.0 C715.0,3207.0 715.0,3363.0 732.0,3363.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_lot_resin" data-child="H_lot_resin" d="M464.0,3805.0 C481.0,3805.0 481.0,3623.0 498.0,3623.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_lot_addB" data-child="H_lot_addB" d="M464.0,3805.0 C481.0,3805.0 481.0,3779.0 498.0,3779.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_lot_bag" data-child="H_lot_bag" d="M464.0,3805.0 C481.0,3805.0 481.0,3883.0 498.0,3883.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_ROOT" data-child="OUT_ROOT" d="M464.0,3805.0 C481.0,3805.0 481.0,3987.0 498.0,3987.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_lot_swap" data-child="H_lot_swap" d="M698.0,3623.0 C715.0,3623.0 715.0,3571.0 732.0,3571.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_seq" data-child="H_seq" d="M698.0,3623.0 C715.0,3623.0 715.0,3675.0 732.0,3675.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<g class="node st-supported" data-id="R" data-parent="" data-depth="0"><title>R: 白濁の直接機構を特定し7日後ヘイズ≤2.0%の対策を30日以内に確立できる
+P=0.94 (supported)
+根拠: 前提（測定系が正常）× 機構特定（OR）× 根本原因（OR: ロット切替）× 効く対策（OR）の4つが全部そろって初めて達成。7日保管のリードタイムがあるので、安い確認と長い保管試験は並行で走らせる。</title>
+<rect x="30.0" y="1885.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="38.0" y="1942.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="38.0" y="1942.0" width="173.0" height="6" rx="3" fill="#16a34a"/>
+<rect x="36.0" y="1891.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="59.0" y="1903.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">AND</text>
+<text x="88.0" y="1903.0" font-size="11" fill="#14532d" font-weight="700">✓ R</text>
+<text x="38.0" y="1921.0" font-size="11" fill="#14532d">白濁の直接機構を特定し7日後ヘ</text>
+<text x="38.0" y="1935.0" font-size="11" fill="#14532d">イズ≤2.0%の対策を30日…</text>
+</g>
+<g class="node st-supported" data-id="PRE" data-parent="R" data-depth="1"><title>PRE: ヘイズ測定系は正常（校正・測定条件・前処理が統一）
+P=0.99 (supported)
+根拠: ヘイズ計の校正ずれ・測定面の取り違え・表面付着物で 1.2→8.6% を説明できてしまう。最初に潰す。</title>
+<rect x="264.0" y="0.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="57.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="57.0" width="182.9" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="6.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="293.0" y="18.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.99</text>
+<text x="322.0" y="18.0" font-size="11" fill="#14532d" font-weight="700">✓ PRE</text>
+<text x="272.0" y="36.0" font-size="11" fill="#14532d">ヘイズ測定系は正常（校正・測定</text>
+<text x="272.0" y="50.0" font-size="11" fill="#14532d">条件・前処理が統一）</text>
+</g>
+<g class="node st-supported" data-id="CAUSE" data-parent="R" data-depth="1"><title>CAUSE: 白濁の直接的な物理・化学的機構を特定できる
+P=0.99 (supported)
+根拠: 材料（添加剤・樹脂）／プロセス／環境・測定の3グループ。保管で時間とともに増える＝拡散・析出・反応・吸湿のいずれか。</title>
+<rect x="264.0" y="1313.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="1370.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="1370.0" width="182.7" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="1319.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="293.0" y="1331.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="322.0" y="1331.0" font-size="11" fill="#14532d" font-weight="700">✓ CAUSE</text>
+<text x="272.0" y="1349.0" font-size="11" fill="#14532d">白濁の直接的な物理・化学的機構</text>
+<text x="272.0" y="1363.0" font-size="11" fill="#14532d">を特定できる</text>
+</g>
+<g class="node st-supported" data-id="M_MAT" data-parent="CAUSE" data-depth="2"><title>M_MAT: 配合（添加剤A/B・樹脂）由来の機構である
+P=0.99 (supported)
+根拠: 製造直後 1.2% と透明なので成形不良より、保管中の析出・反応が本命。添加剤系と樹脂系に分ける。</title>
+<rect x="498.0" y="650.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="506.0" y="707.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="707.0" width="182.0" height="6" rx="3" fill="#16a34a"/>
+<rect x="504.0" y="656.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="527.0" y="668.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="556.0" y="668.0" font-size="11" fill="#14532d" font-weight="700">✓ M_MAT</text>
+<text x="506.0" y="686.0" font-size="11" fill="#14532d">配合（添加剤A/B・樹脂）由来</text>
+<text x="506.0" y="700.0" font-size="11" fill="#14532d">の機構である</text>
+</g>
+<g class="node st-pruned" data-id="M_ADD" data-parent="M_MAT" data-depth="3"><title>M_ADD: 添加剤（AまたはB）の析出・ブルーム・反応が機構である
+P=0.14 (pruned)
+根拠: 添加剤は 25℃ で溶解度が下がる・表面へ拡散する・互いに反応する、のどれでも微粒子/表面粗さを作れる。</title>
+<rect x="732.0" y="260.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="740.0" y="317.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="317.0" width="25.8" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="738.0" y="266.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="761.0" y="278.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="790.0" y="278.0" font-size="11" fill="#94a3b8" font-weight="700">– M_ADD</text>
+<text x="740.0" y="296.0" font-size="11" fill="#94a3b8">添加剤（AまたはB）の析出・ブ</text>
+<text x="740.0" y="310.0" font-size="11" fill="#94a3b8">ルーム・反応が機構である</text>
+</g>
+<g class="node st-refuted" data-id="H_addB" data-parent="M_ADD" data-depth="4"><title>H_addB: 添加剤Bが保管中に過飽和で析出・微結晶化し内部散乱する
+P=0.03 (refuted)
+根拠: 25℃ でポリエステルへの溶解度が下がり過飽和分が析出。粒径 0.1〜1µm なら波長と同程度でヘイズに直撃。7日で進行する拡散律速と整合。</title>
+<rect x="966.0" y="104.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="974.0" y="161.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="974.0" y="161.0" width="4.8" height="6" rx="3" fill="#dc2626"/>
+<rect x="972.0" y="110.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="995.0" y="122.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.03</text>
+<text x="1024.0" y="122.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_addB</text>
+<text x="974.0" y="140.0" font-size="11" fill="#7f1d1d">添加剤Bが保管中に過飽和で析出</text>
+<text x="974.0" y="154.0" font-size="11" fill="#7f1d1d">・微結晶化し内部散乱する</text>
+</g>
+<g class="node st-refuted" data-id="H_addA" data-parent="M_ADD" data-depth="4"><title>H_addA: 添加剤Aが表面へブルームし表面粗さ・析出物で散乱する
+P=0.01 (refuted)
+根拠: 低分子添加剤は表面へ拡散・析出して表面ヘイズを上げる。洗浄で落ちれば表面起因と確定、落ちなければバルク起因。</title>
+<rect x="966.0" y="208.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="974.0" y="265.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="974.0" y="265.0" width="2.3" height="6" rx="3" fill="#dc2626"/>
+<rect x="972.0" y="214.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="995.0" y="226.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.01</text>
+<text x="1024.0" y="226.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_addA</text>
+<text x="974.0" y="244.0" font-size="11" fill="#7f1d1d">添加剤Aが表面へブルームし表面</text>
+<text x="974.0" y="258.0" font-size="11" fill="#7f1d1d">粗さ・析出物で散乱する</text>
+</g>
+<g class="node st-refuted" data-id="H_add_rxn" data-parent="M_ADD" data-depth="4"><title>H_add_rxn: 添加剤AとBが反応し不溶な複合体微粒子を生成する
+P=0.01 (refuted)
+根拠: 酸/塩基性や金属石鹸系の組み合わせでは塩形成・複合体が析出しうる。A単独・B単独で白濁しなければ複合体起因。</title>
+<rect x="966.0" y="312.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="974.0" y="369.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="974.0" y="369.0" width="1.2" height="6" rx="3" fill="#dc2626"/>
+<rect x="972.0" y="318.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="995.0" y="330.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.01</text>
+<text x="1024.0" y="330.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_add_rxn</text>
+<text x="974.0" y="348.0" font-size="11" fill="#7f1d1d">添加剤AとBが反応し不溶な複合</text>
+<text x="974.0" y="362.0" font-size="11" fill="#7f1d1d">体微粒子を生成する</text>
+</g>
+<g class="node st-pruned" data-id="OUT_ADD" data-parent="M_ADD" data-depth="4"><title>OUT_ADD: 添加剤の想定外の分解物・劣化（酸化生成物など）
+P=0.10 (pruned)
+根拠: 受け皿。支持されたら添加剤の劣化経路を別仮説として追加する。</title>
+<rect x="966.0" y="416.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="974.0" y="473.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="974.0" y="473.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="972.0" y="422.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="995.0" y="434.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="1024.0" y="434.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_ADD</text>
+<text x="974.0" y="452.0" font-size="11" fill="#94a3b8">添加剤の想定外の分解物・劣化（</text>
+<text x="974.0" y="466.0" font-size="11" fill="#94a3b8">酸化生成物など）</text>
+</g>
+<g class="node st-pruned" data-id="M_RESIN" data-parent="M_MAT" data-depth="3"><title>M_RESIN: 樹脂自身の構造変化（オリゴマー・加水分解・結晶化）が機構
+P=0.18 (pruned)
+根拠: 60%RH という条件が加水分解・可塑化を示唆。PET系フィルムは環状オリゴマーのブルームでも白濁する。</title>
+<rect x="732.0" y="676.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="740.0" y="733.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="733.0" width="32.8" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="738.0" y="682.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="761.0" y="694.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="790.0" y="694.0" font-size="11" fill="#94a3b8" font-weight="700">– M_RESIN</text>
+<text x="740.0" y="712.0" font-size="11" fill="#94a3b8">樹脂自身の構造変化（オリゴマー</text>
+<text x="740.0" y="726.0" font-size="11" fill="#94a3b8">・加水分解・結晶化）が機構</text>
+</g>
+<g class="node st-refuted" data-id="H_oligomer" data-parent="M_RESIN" data-depth="4"><title>H_oligomer: ポリエステル環状オリゴマーが表面へ析出し白濁する
+P=0.04 (refuted)
+根拠: PET系フィルムの古典的白濁要因。環状三量体が拡散して表面で結晶化する。表面洗浄液のHPLCで定量できる。</title>
+<rect x="966.0" y="520.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="974.0" y="577.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="974.0" y="577.0" width="7.5" height="6" rx="3" fill="#dc2626"/>
+<rect x="972.0" y="526.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="995.0" y="538.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.04</text>
+<text x="1024.0" y="538.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_oligomer</text>
+<text x="974.0" y="556.0" font-size="11" fill="#7f1d1d">ポリエステル環状オリゴマーが表</text>
+<text x="974.0" y="570.0" font-size="11" fill="#7f1d1d">面へ析出し白濁する</text>
+</g>
+<g class="node st-refuted" data-id="H_hydrolysis" data-parent="M_RESIN" data-depth="4"><title>H_hydrolysis: 吸湿が散乱を増やす（加水分解・可塑化・膨潤のいずれか）
+P=0.04 (refuted)
+根拠: E-04 乾燥密閉で 8.60→3.97%（-54%）。ただし25℃・7日で加水分解が進むとは考えにくく、可塑化や膨潤による析出促進の可能性も残る。機構の同定は別途。</title>
+<rect x="966.0" y="624.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="974.0" y="681.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="974.0" y="681.0" width="7.7" height="6" rx="3" fill="#dc2626"/>
+<rect x="972.0" y="630.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="995.0" y="642.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.04</text>
+<text x="1024.0" y="642.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_hydrolysis</text>
+<text x="974.0" y="660.0" font-size="11" fill="#7f1d1d">吸湿が散乱を増やす（加水分解・</text>
+<text x="974.0" y="674.0" font-size="11" fill="#7f1d1d">可塑化・膨潤のいずれか）</text>
+</g>
+<g class="node st-refuted" data-id="H_cryst" data-parent="M_RESIN" data-depth="4"><title>H_cryst: 樹脂の冷結晶化・二次結晶化が保管中に進行し散乱する
+P=0.01 (refuted)
+根拠: 無定形フィルムでも残留配向や可塑化で保管中に微結晶化しうる。DSC/WAXDで結晶化度を確認。</title>
+<rect x="966.0" y="728.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="974.0" y="785.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="974.0" y="785.0" width="1.2" height="6" rx="3" fill="#dc2626"/>
+<rect x="972.0" y="734.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="995.0" y="746.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.01</text>
+<text x="1024.0" y="746.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_cryst</text>
+<text x="974.0" y="764.0" font-size="11" fill="#7f1d1d">樹脂の冷結晶化・二次結晶化が保</text>
+<text x="974.0" y="778.0" font-size="11" fill="#7f1d1d">管中に進行し散乱する</text>
+</g>
+<g class="node st-pruned" data-id="OUT_RESIN" data-parent="M_RESIN" data-depth="4"><title>OUT_RESIN: 樹脂の想定外の劣化（触媒残渣・異物混入など）
+P=0.10 (pruned)
+根拠: 受け皿。支持されたら樹脂ロット・触媒系の仮説を追加する。</title>
+<rect x="966.0" y="832.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="974.0" y="889.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="974.0" y="889.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="972.0" y="838.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="995.0" y="850.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="1024.0" y="850.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_RESIN</text>
+<text x="974.0" y="868.0" font-size="11" fill="#94a3b8">樹脂の想定外の劣化（触媒残渣・</text>
+<text x="974.0" y="882.0" font-size="11" fill="#94a3b8">異物混入など）</text>
+</g>
+<g class="node st-pruned" data-id="OUT_MAT" data-parent="M_MAT" data-depth="3"><title>OUT_MAT: 配合由来だが上記に当てはまらない機構
+P=0.08 (pruned)
+根拠: 受け皿。</title>
+<rect x="732.0" y="936.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="740.0" y="993.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="993.0" width="14.7" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="738.0" y="942.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="761.0" y="954.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="790.0" y="954.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_MAT</text>
+<text x="740.0" y="972.0" font-size="11" fill="#94a3b8">配合由来だが上記に当てはまらな</text>
+<text x="740.0" y="986.0" font-size="11" fill="#94a3b8">い機構</text>
+</g>
+<g class="node st-supported" data-id="H_phase_sep" data-parent="M_MAT" data-depth="3"><title>H_phase_sep: 新母材に元々ある18nmの不均一ドメインが吸湿で粗大化し散乱する
+P=0.98 (supported)
+根拠: E-07: TEM 18→135nm(湿)/82nm(乾)、面積率 0.05→19.8%/4.8%。E-09: 旧母材は12→24nm・0.42%で粗大化せず、変調DSCで新母材に58.3℃の弱いTg。</title>
+<rect x="732.0" y="1040.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="740.0" y="1097.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="1097.0" width="181.0" height="6" rx="3" fill="#16a34a"/>
+<rect x="738.0" y="1046.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="761.0" y="1058.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.98</text>
+<text x="790.0" y="1058.0" font-size="11" fill="#14532d" font-weight="700">✓ H_phase_sep</text>
+<text x="740.0" y="1076.0" font-size="11" fill="#14532d">新母材に元々ある18nmの不均</text>
+<text x="740.0" y="1090.0" font-size="11" fill="#14532d">一ドメインが吸湿で粗大化し散…</text>
+</g>
+<g class="node st-pruned" data-id="M_PROC" data-parent="CAUSE" data-depth="2"><title>M_PROC: 成形プロセス（分散・冷却）に起因する
+P=0.14 (pruned)
+根拠: 初期ヘイズが低いので本命ではないが、凝集体・残存微結晶は保管で成長しうる。安く確認できる。</title>
+<rect x="498.0" y="1300.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="1357.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1357.0" width="25.6" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="1306.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="527.0" y="1318.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="556.0" y="1318.0" font-size="11" fill="#94a3b8" font-weight="700">– M_PROC</text>
+<text x="506.0" y="1336.0" font-size="11" fill="#94a3b8">成形プロセス（分散・冷却）に起</text>
+<text x="506.0" y="1350.0" font-size="11" fill="#94a3b8">因する</text>
+</g>
+<g class="node st-refuted" data-id="H_dispersion" data-parent="M_PROC" data-depth="3"><title>H_dispersion: 添加剤の分散不良凝集体が保管中に界面剥離・空洞化する
+P=0.02 (refuted)
+根拠: 3µm 超の凝集体は数が少なければ初期ヘイズ寄与は小さいが、保管で界面剥離・空洞化すると散乱が増える。断面SEMで直接確認。</title>
+<rect x="732.0" y="1144.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="740.0" y="1201.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="1201.0" width="3.2" height="6" rx="3" fill="#dc2626"/>
+<rect x="738.0" y="1150.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="761.0" y="1162.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.02</text>
+<text x="790.0" y="1162.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_dispersion</text>
+<text x="740.0" y="1180.0" font-size="11" fill="#7f1d1d">添加剤の分散不良凝集体が保管中</text>
+<text x="740.0" y="1194.0" font-size="11" fill="#7f1d1d">に界面剥離・空洞化する</text>
+</g>
+<g class="node st-refuted" data-id="H_quench" data-parent="M_PROC" data-depth="3"><title>H_quench: 冷却不足で残った微結晶・密度むらが保管中に成長する
+P=0.01 (refuted)
+根拠: 冷却速度が遅いと初期の微結晶が残り、保管中の二次結晶化の起点になる。冷却条件2水準の比較で判定。</title>
+<rect x="732.0" y="1248.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="740.0" y="1305.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="1305.0" width="2.5" height="6" rx="3" fill="#dc2626"/>
+<rect x="738.0" y="1254.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="761.0" y="1266.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.01</text>
+<text x="790.0" y="1266.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_quench</text>
+<text x="740.0" y="1284.0" font-size="11" fill="#7f1d1d">冷却不足で残った微結晶・密度む</text>
+<text x="740.0" y="1298.0" font-size="11" fill="#7f1d1d">らが保管中に成長する</text>
+</g>
+<g class="node st-pruned" data-id="OUT_PROC" data-parent="M_PROC" data-depth="3"><title>OUT_PROC: 成形プロセスの他の要因（スクリュー摩耗・異物・巻取り応力）
+P=0.10 (pruned)
+根拠: 受け皿。</title>
+<rect x="732.0" y="1352.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="740.0" y="1409.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="1409.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="738.0" y="1358.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="761.0" y="1370.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="790.0" y="1370.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_PROC</text>
+<text x="740.0" y="1388.0" font-size="11" fill="#94a3b8">成形プロセスの他の要因（スクリ</text>
+<text x="740.0" y="1402.0" font-size="11" fill="#94a3b8">ュー摩耗・異物・巻取り応力）</text>
+</g>
+<g class="node st-refuted" data-id="H_lot_maint" data-parent="M_PROC" data-depth="3"><title>H_lot_maint: 押出機定期保全（清掃剤・油・摩耗粉）が散乱源・起点を残す
+P=0.01 (refuted)
+根拠: L03→L04 の変更のひとつ。保全後にだけ白濁が始まっており、異物が散乱核・空洞起点になる可能性。既存試料のEDXと保全記録で安く確認できる。</title>
+<rect x="732.0" y="1456.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="740.0" y="1513.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="1513.0" width="2.5" height="6" rx="3" fill="#dc2626"/>
+<rect x="738.0" y="1462.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="761.0" y="1474.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.01</text>
+<text x="790.0" y="1474.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_lot_maint</text>
+<text x="740.0" y="1492.0" font-size="11" fill="#7f1d1d">押出機定期保全（清掃剤・油・摩</text>
+<text x="740.0" y="1506.0" font-size="11" fill="#7f1d1d">耗粉）が散乱源・起点を残す</text>
+</g>
+<g class="node st-pruned" data-id="M_ENV" data-parent="CAUSE" data-depth="2"><title>M_ENV: 保管環境・測定・外部汚染に起因する
+P=0.11 (pruned)
+根拠: 見かけの白濁（測定・結露・汚染）を除外しないと、以降の全実験の解釈が狂う。安い順に潰す。</title>
+<rect x="498.0" y="1716.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="1773.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1773.0" width="21.0" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="1722.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="527.0" y="1734.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="556.0" y="1734.0" font-size="11" fill="#94a3b8" font-weight="700">– M_ENV</text>
+<text x="506.0" y="1752.0" font-size="11" fill="#94a3b8">保管環境・測定・外部汚染に起因</text>
+<text x="506.0" y="1766.0" font-size="11" fill="#94a3b8">する</text>
+</g>
+<g class="node st-refuted" data-id="H_meas" data-parent="M_ENV" data-depth="3"><title>H_meas: 測定系のドリフト・表面吸湿による見かけのヘイズ増加
+P=0.01 (refuted)
+根拠: 同じ製造直後試料を7日後に再測定すれば、試料変化なしの測定差が分かる。乾燥前後でも確認。</title>
+<rect x="732.0" y="1560.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="740.0" y="1617.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="1617.0" width="1.0" height="6" rx="3" fill="#dc2626"/>
+<rect x="738.0" y="1566.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="761.0" y="1578.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.01</text>
+<text x="790.0" y="1578.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_meas</text>
+<text x="740.0" y="1596.0" font-size="11" fill="#7f1d1d">測定系のドリフト・表面吸湿によ</text>
+<text x="740.0" y="1610.0" font-size="11" fill="#7f1d1d">る見かけのヘイズ増加</text>
+</g>
+<g class="node st-refuted" data-id="H_cond" data-parent="M_ENV" data-depth="3"><title>H_cond: 保管中の温度低下で表面結露が生じ水滴痕・白濁する
+P=0.00 (refuted)
+根拠: 25℃/60%RH の露点は約 16.7℃。夜間の庫内温度低下や扉開閉で表面が露点を下回れば結露する。ロガーで机上確認できる。</title>
+<rect x="732.0" y="1664.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="740.0" y="1721.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="1721.0" width="0.3" height="6" rx="3" fill="#dc2626"/>
+<rect x="738.0" y="1670.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="761.0" y="1682.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.00</text>
+<text x="790.0" y="1682.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_cond</text>
+<text x="740.0" y="1700.0" font-size="11" fill="#7f1d1d">保管中の温度低下で表面結露が生</text>
+<text x="740.0" y="1714.0" font-size="11" fill="#7f1d1d">じ水滴痕・白濁する</text>
+</g>
+<g class="node st-refuted" data-id="H_contam" data-parent="M_ENV" data-depth="3"><title>H_contam: 外部汚染（ダスト・可塑剤・包装材の移行）が表面を曇らせる
+P=0.01 (refuted)
+根拠: 乾燥密閉アーム（アルミ袋）で 3.97% と下がったが、袋素材と湿度が同時に変わった。袋ロット仮説は H_lot_bag に分離した。</title>
+<rect x="732.0" y="1768.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="740.0" y="1825.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="1825.0" width="1.5" height="6" rx="3" fill="#dc2626"/>
+<rect x="738.0" y="1774.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="761.0" y="1786.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.01</text>
+<text x="790.0" y="1786.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_contam</text>
+<text x="740.0" y="1804.0" font-size="11" fill="#7f1d1d">外部汚染（ダスト・可塑剤・包装</text>
+<text x="740.0" y="1818.0" font-size="11" fill="#7f1d1d">材の移行）が表面を曇らせる</text>
+</g>
+<g class="node st-pruned" data-id="OUT_ENV" data-parent="M_ENV" data-depth="3"><title>OUT_ENV: 環境・測定の他の要因（光酸化・静電気吸着など）
+P=0.10 (pruned)
+根拠: 受け皿。</title>
+<rect x="732.0" y="1872.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="740.0" y="1929.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="1929.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="738.0" y="1878.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="761.0" y="1890.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="790.0" y="1890.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_ENV</text>
+<text x="740.0" y="1908.0" font-size="11" fill="#94a3b8">環境・測定の他の要因（光酸化・</text>
+<text x="740.0" y="1922.0" font-size="11" fill="#94a3b8">静電気吸着など）</text>
+</g>
+<g class="node st-pruned" data-id="OUT_CAUSE" data-parent="CAUSE" data-depth="2"><title>OUT_CAUSE: ツリーに無い原因（原料ロット差・設備由来の異物など）
+P=0.10 (pruned)
+根拠: 受け皿。ここが支持されたらツリーを拡張する。</title>
+<rect x="498.0" y="1976.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="2033.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="2033.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="1982.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="527.0" y="1994.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="556.0" y="1994.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_CAUSE</text>
+<text x="506.0" y="2012.0" font-size="11" fill="#94a3b8">ツリーに無い原因（原料ロット差</text>
+<text x="506.0" y="2026.0" font-size="11" fill="#94a3b8">・設備由来の異物など）</text>
+</g>
+<g class="node st-supported" data-id="FIX" data-parent="R" data-depth="1"><title>FIX: 7日後ヘイズ≤2.0%を満たす対策が30日以内に確立できる
+P=0.99 (supported)
+根拠: 処方／成形条件／包装の3方向。原因が特定できたら該当枝を先に、未特定でも安い順に試す。</title>
+<rect x="264.0" y="2847.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="2904.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="2904.0" width="182.2" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="2853.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="293.0" y="2865.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="322.0" y="2865.0" font-size="11" fill="#14532d" font-weight="700">✓ FIX</text>
+<text x="272.0" y="2883.0" font-size="11" fill="#14532d">7日後ヘイズ≤2.0%を満たす</text>
+<text x="272.0" y="2897.0" font-size="11" fill="#14532d">対策が30日以内に確立できる</text>
+</g>
+<g class="node st-pruned" data-id="F_ADD" data-parent="FIX" data-depth="2"><title>F_ADD: 処方の変更で7日後ヘイズ≤2.0%を達成できる
+P=0.18 (pruned)
+根拠: 添加剤の析出・ブルームが機構なら、量を減らすか溶解性の高いグレードに替えるのが最短。</title>
+<rect x="498.0" y="2262.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="2319.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="2319.0" width="32.9" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="2268.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="527.0" y="2280.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="556.0" y="2280.0" font-size="11" fill="#94a3b8" font-weight="700">– F_ADD</text>
+<text x="506.0" y="2298.0" font-size="11" fill="#94a3b8">処方の変更で7日後ヘイズ≤2.</text>
+<text x="506.0" y="2312.0" font-size="11" fill="#94a3b8">0%を達成できる</text>
+</g>
+<g class="node st-refuted" data-id="H_fix_addB" data-parent="F_ADD" data-depth="3"><title>H_fix_addB: 添加剤Bの減量か高溶解性グレード化で7日後ヘイズ≤2.0%
+P=0.02 (refuted)
+根拠: H_addB が真なら 0.5x で析出量が減り散乱が下がる。H_addB の検証実験と兼用できる。</title>
+<rect x="732.0" y="2080.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="740.0" y="2137.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="2137.0" width="3.9" height="6" rx="3" fill="#dc2626"/>
+<rect x="738.0" y="2086.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="761.0" y="2098.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.02</text>
+<text x="790.0" y="2098.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_fix_addB</text>
+<text x="740.0" y="2116.0" font-size="11" fill="#7f1d1d">添加剤Bの減量か高溶解性グレー</text>
+<text x="740.0" y="2130.0" font-size="11" fill="#7f1d1d">ド化で7日後ヘイズ≤2.0%</text>
+</g>
+<g class="node st-refuted" data-id="H_fix_addA" data-parent="F_ADD" data-depth="3"><title>H_fix_addA: 添加剤Aの減量か高相容性グレード化で7日後ヘイズ≤2.0%
+P=0.01 (refuted)
+根拠: H_addA が真なら A の表面濃度が下がりブルームが抑えられる。</title>
+<rect x="732.0" y="2184.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="740.0" y="2241.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="2241.0" width="1.4" height="6" rx="3" fill="#dc2626"/>
+<rect x="738.0" y="2190.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="761.0" y="2202.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.01</text>
+<text x="790.0" y="2202.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_fix_addA</text>
+<text x="740.0" y="2220.0" font-size="11" fill="#7f1d1d">添加剤Aの減量か高相容性グレー</text>
+<text x="740.0" y="2234.0" font-size="11" fill="#7f1d1d">ド化で7日後ヘイズ≤2.0%</text>
+</g>
+<g class="node st-pruned" data-id="OUT_F_ADD" data-parent="F_ADD" data-depth="3"><title>OUT_F_ADD: 処方の他の打ち手（相溶化剤・核剤変更など）
+P=0.10 (pruned)
+根拠: 受け皿。</title>
+<rect x="732.0" y="2288.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="740.0" y="2345.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="2345.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="738.0" y="2294.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="761.0" y="2306.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="790.0" y="2306.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_F_ADD</text>
+<text x="740.0" y="2324.0" font-size="11" fill="#94a3b8">処方の他の打ち手（相溶化剤・核</text>
+<text x="740.0" y="2338.0" font-size="11" fill="#94a3b8">剤変更など）</text>
+</g>
+<g class="node st-pruned" data-id="A_lotpath" data-parent="F_ADD" data-depth="3"><title>A_lotpath: 旧系列品の母材を使い続けることで7日後ヘイズ≤2.0%を達成できる
+P=0.06 (pruned)
+根拠: 技術的には H_fix_lot で達成済み。量産に使うには供給確保が別途必要（旧母材残 4.2kg）。</title>
+<rect x="732.0" y="2444.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="740.0" y="2501.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="2501.0" width="11.2" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="738.0" y="2450.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="761.0" y="2462.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">AND</text>
+<text x="790.0" y="2462.0" font-size="11" fill="#94a3b8" font-weight="700">– A_lotpath</text>
+<text x="740.0" y="2480.0" font-size="11" fill="#94a3b8">旧系列品の母材を使い続けること</text>
+<text x="740.0" y="2494.0" font-size="11" fill="#94a3b8">で7日後ヘイズ≤2.0%を達…</text>
+</g>
+<g class="node st-supported" data-id="H_fix_lot" data-parent="A_lotpath" data-depth="4"><title>H_fix_lot: 母材または添加剤Bを旧ロットに戻すことで7日後ヘイズ≤2.0%
+P=0.98 (supported)
+根拠: E-05（旧/新ロット差し替え試作）と兼用。ロット起因なら切替だけで規格を満たせる。受入規格の見直しにもつながる。</title>
+<rect x="966.0" y="2392.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="974.0" y="2449.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="974.0" y="2449.0" width="179.8" height="6" rx="3" fill="#16a34a"/>
+<rect x="972.0" y="2398.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="995.0" y="2410.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.98</text>
+<text x="1024.0" y="2410.0" font-size="11" fill="#14532d" font-weight="700">✓ H_fix_lot</text>
+<text x="974.0" y="2428.0" font-size="11" fill="#14532d">母材または添加剤Bを旧ロットに</text>
+<text x="974.0" y="2442.0" font-size="11" fill="#14532d">戻すことで7日後ヘイズ≤2.…</text>
+</g>
+<g class="node st-pruned" data-id="A_lot_supply" data-parent="A_lotpath" data-depth="4"><title>A_lot_supply: 旧系列品の量産供給が確保できる（手元は4.2kgのみ）
+P=0.06 (pruned)
+根拠: E-11: 旧系列は稼働中・追加製造可（最小2,000kg、正式発注後21日、6か月は継続可）。発注未了で期限内の確保は不可。</title>
+<rect x="966.0" y="2496.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="974.0" y="2553.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="974.0" y="2553.0" width="11.5" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="972.0" y="2502.0" width="46" height="16" rx="5" fill="#cbd5e1" opacity="0.92"/>
+<text x="995.0" y="2514.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.06</text>
+<text x="1024.0" y="2514.0" font-size="11" fill="#94a3b8" font-weight="700">– A_lot_supply</text>
+<text x="974.0" y="2532.0" font-size="11" fill="#94a3b8">旧系列品の量産供給が確保できる</text>
+<text x="974.0" y="2546.0" font-size="11" fill="#94a3b8">（手元は4.2kgのみ）</text>
+</g>
+<g class="node st-pruned" data-id="F_PROC" data-parent="FIX" data-depth="2"><title>F_PROC: 成形条件の変更で7日後ヘイズ≤2.0%を達成できる
+P=0.16 (pruned)
+根拠: 分散・冷却が機構なら条件変更で直る。設備で完結するので量産移行が楽。</title>
+<rect x="498.0" y="2756.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="2813.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="2813.0" width="29.3" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="2762.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="527.0" y="2774.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="556.0" y="2774.0" font-size="11" fill="#94a3b8" font-weight="700">– F_PROC</text>
+<text x="506.0" y="2792.0" font-size="11" fill="#94a3b8">成形条件の変更で7日後ヘイズ≤</text>
+<text x="506.0" y="2806.0" font-size="11" fill="#94a3b8">2.0%を達成できる</text>
+</g>
+<g class="node st-refuted" data-id="H_fix_quench" data-parent="F_PROC" data-depth="3"><title>H_fix_quench: 冷却強化（チルロール -10℃）で7日後ヘイズ≤2.0%を達成
+P=0.01 (refuted)
+根拠: H_quench/H_cryst が真なら冷却強化で初期微結晶を減らせる。H_quench の検証と兼用。</title>
+<rect x="732.0" y="2600.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="740.0" y="2657.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="2657.0" width="2.3" height="6" rx="3" fill="#dc2626"/>
+<rect x="738.0" y="2606.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="761.0" y="2618.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.01</text>
+<text x="790.0" y="2618.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_fix_quench</text>
+<text x="740.0" y="2636.0" font-size="11" fill="#7f1d1d">冷却強化（チルロール -10℃</text>
+<text x="740.0" y="2650.0" font-size="11" fill="#7f1d1d">）で7日後ヘイズ≤2.0%を…</text>
+</g>
+<g class="node st-refuted" data-id="H_fix_mix" data-parent="F_PROC" data-depth="3"><title>H_fix_mix: 混練強化（回転数増・滞留時間増）で7日後ヘイズ≤2.0%
+P=0.04 (refuted)
+根拠: H_dispersion が真なら混練強化で凝集体を減らせる。</title>
+<rect x="732.0" y="2704.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="740.0" y="2761.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="2761.0" width="7.8" height="6" rx="3" fill="#dc2626"/>
+<rect x="738.0" y="2710.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="761.0" y="2722.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.04</text>
+<text x="790.0" y="2722.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_fix_mix</text>
+<text x="740.0" y="2740.0" font-size="11" fill="#7f1d1d">混練強化（回転数増・滞留時間増</text>
+<text x="740.0" y="2754.0" font-size="11" fill="#7f1d1d">）で7日後ヘイズ≤2.0%</text>
+</g>
+<g class="node st-pruned" data-id="OUT_F_PROC" data-parent="F_PROC" data-depth="3"><title>OUT_F_PROC: 成形条件の他の打ち手（延伸・アニールなど）
+P=0.10 (pruned)
+根拠: 受け皿。</title>
+<rect x="732.0" y="2808.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="740.0" y="2865.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="2865.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="738.0" y="2814.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="761.0" y="2826.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="790.0" y="2826.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_F_PROC</text>
+<text x="740.0" y="2844.0" font-size="11" fill="#94a3b8">成形条件の他の打ち手（延伸・ア</text>
+<text x="740.0" y="2858.0" font-size="11" fill="#94a3b8">ニールなど）</text>
+</g>
+<g class="node st-refuted" data-id="H_fix_anneal" data-parent="F_PROC" data-depth="3"><title>H_fix_anneal: 高温押出（280℃・滞留時間増）で配列をランダム化し7日後ヘイズ≤2.0%
+P=0.01 (refuted)
+根拠: 配列がブロック的ならエステル交換を進めてランダム化すれば相分離を抑えられる。Mn低下・着色のリスクあり。</title>
+<rect x="732.0" y="2912.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="740.0" y="2969.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="2969.0" width="2.3" height="6" rx="3" fill="#dc2626"/>
+<rect x="738.0" y="2918.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="761.0" y="2930.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.01</text>
+<text x="790.0" y="2930.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_fix_anneal</text>
+<text x="740.0" y="2948.0" font-size="11" fill="#7f1d1d">高温押出（280℃・滞留時間増</text>
+<text x="740.0" y="2962.0" font-size="11" fill="#7f1d1d">）で配列をランダム化し7日後…</text>
+</g>
+<g class="node st-supported" data-id="F_PACK" data-parent="FIX" data-depth="2"><title>F_PACK: 包装・保管の変更で7日後ヘイズ≤2.0%を達成できる
+P=0.98 (supported)
+根拠: 吸湿・結露・汚染が機構なら乾燥密閉包装で止まる。フィルムを作り直さずに済むので一番安い。</title>
+<rect x="498.0" y="3172.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="506.0" y="3229.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="3229.0" width="181.1" height="6" rx="3" fill="#16a34a"/>
+<rect x="504.0" y="3178.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="527.0" y="3190.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="556.0" y="3190.0" font-size="11" fill="#14532d" font-weight="700">✓ F_PACK</text>
+<text x="506.0" y="3208.0" font-size="11" fill="#14532d">包装・保管の変更で7日後ヘイズ</text>
+<text x="506.0" y="3222.0" font-size="11" fill="#14532d">≤2.0%を達成できる</text>
+</g>
+<g class="node st-refuted" data-id="H_fix_dry" data-parent="F_PACK" data-depth="3"><title>H_fix_dry: 乾燥剤入りアルミ包装で7日後ヘイズ≤2.0%を達成
+P=0.03 (refuted)
+根拠: H_hydrolysis / H_cond / H_contam が真なら水分・汚染を遮断すれば再現しない。H_hydrolysis の乾燥保管と兼用。</title>
+<rect x="732.0" y="3016.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="740.0" y="3073.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="3073.0" width="5.9" height="6" rx="3" fill="#dc2626"/>
+<rect x="738.0" y="3022.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="761.0" y="3034.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.03</text>
+<text x="790.0" y="3034.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_fix_dry</text>
+<text x="740.0" y="3052.0" font-size="11" fill="#7f1d1d">乾燥剤入りアルミ包装で7日後ヘ</text>
+<text x="740.0" y="3066.0" font-size="11" fill="#7f1d1d">イズ≤2.0%を達成</text>
+</g>
+<g class="node st-pruned" data-id="OUT_F_PACK" data-parent="F_PACK" data-depth="3"><title>OUT_F_PACK: 包装・保管の他の打ち手（低温保管・遮光など）
+P=0.10 (pruned)
+根拠: 受け皿。</title>
+<rect x="732.0" y="3120.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="740.0" y="3177.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="3177.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="738.0" y="3126.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="761.0" y="3138.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="790.0" y="3138.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_F_PACK</text>
+<text x="740.0" y="3156.0" font-size="11" fill="#94a3b8">包装・保管の他の打ち手（低温保</text>
+<text x="740.0" y="3170.0" font-size="11" fill="#94a3b8">管・遮光など）</text>
+</g>
+<g class="node st-pruned" data-id="H_fix_cold" data-parent="F_PACK" data-depth="3"><title>H_fix_cold: 低温保管（5℃）でドメイン粗大化を止め7日後ヘイズ≤2.0%
+P=0.62 (pruned)
+根拠: 水分拡散とドメイン粗大化は温度依存。量産・物流に低温チェーンが必要で実用性は低い（暫定措置向け）。</title>
+<rect x="732.0" y="3224.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="740.0" y="3281.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="3281.0" width="115.0" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="738.0" y="3230.0" width="46" height="16" rx="5" fill="#cbd5e1" opacity="0.92"/>
+<text x="761.0" y="3242.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.62</text>
+<text x="790.0" y="3242.0" font-size="11" fill="#94a3b8" font-weight="700">– H_fix_cold</text>
+<text x="740.0" y="3260.0" font-size="11" fill="#94a3b8">低温保管（5℃）でドメイン粗大</text>
+<text x="740.0" y="3274.0" font-size="11" fill="#94a3b8">化を止め7日後ヘイズ≤2.0%</text>
+</g>
+<g class="node st-supported" data-id="H_fix_cold_dry" data-parent="F_PACK" data-depth="3"><title>H_fix_cold_dry: 5℃＋乾燥密閉保管で7日後ヘイズ≤2.0%を達成
+P=0.95 (supported)
+根拠: E-10 T3: 1.60±0.10%（面積率0.52%、水分280ppm）。T2の5℃のみは2.30%。ただし室温復帰後の安定性は未検証。</title>
+<rect x="732.0" y="3328.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="740.0" y="3385.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="3385.0" width="175.2" height="6" rx="3" fill="#16a34a"/>
+<rect x="738.0" y="3334.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="761.0" y="3346.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.95</text>
+<text x="790.0" y="3346.0" font-size="11" fill="#14532d" font-weight="700">✓ H_fix_cold_dry</text>
+<text x="740.0" y="3364.0" font-size="11" fill="#14532d">5℃＋乾燥密閉保管で7日後ヘイ</text>
+<text x="740.0" y="3378.0" font-size="11" fill="#14532d">ズ≤2.0%を達成</text>
+</g>
+<g class="node st-pruned" data-id="OUT_FIX" data-parent="FIX" data-depth="2"><title>OUT_FIX: どの対策も30日以内に効かない（規格・用途の再検討）
+P=0.10 (pruned)
+根拠: 受け皿。支持されたら要件側の再交渉に切り替える。</title>
+<rect x="498.0" y="3432.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="3489.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="3489.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="3438.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="527.0" y="3450.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="556.0" y="3450.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_FIX</text>
+<text x="506.0" y="3468.0" font-size="11" fill="#94a3b8">どの対策も30日以内に効かない</text>
+<text x="506.0" y="3482.0" font-size="11" fill="#94a3b8">（規格・用途の再検討）</text>
+</g>
+<g class="node st-supported" data-id="ROOT" data-parent="R" data-depth="1"><title>ROOT: 根本原因（L04以降だけ白濁する理由）を特定できる
+P=0.96 (supported)
+根拠: E-00: L01〜L03 は7日後 1.6〜2.0%、L04〜L06 は 7.9〜8.6%。配合・押出温度・引取速度・冷却温度に変更記録なし。L03→L04 の変更は 母材ロット・添加剤Bロット・押出機保全・包装袋ロットの4つ。</title>
+<rect x="264.0" y="3770.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="3827.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="3827.0" width="177.0" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="3776.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="293.0" y="3788.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="322.0" y="3788.0" font-size="11" fill="#14532d" font-weight="700">✓ ROOT</text>
+<text x="272.0" y="3806.0" font-size="11" fill="#14532d">根本原因（L04以降だけ白濁す</text>
+<text x="272.0" y="3820.0" font-size="11" fill="#14532d">る理由）を特定できる</text>
+</g>
+<g class="node st-supported" data-id="H_lot_resin" data-parent="ROOT" data-depth="2"><title>H_lot_resin: 新母材ロットの分子鎖レベルの差（配列分布・局所構造）が白濁を増幅
+P=0.96 (supported)
+根拠: E-05: 旧母材に替えると 8.60→1.80%。E-08: 旧新で IV・COOH・オリゴマー・Tg・コモノマー量は規格内で同等、L04以降は重合設備の製造系列が切替。</title>
+<rect x="498.0" y="3588.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="506.0" y="3645.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="3645.0" width="176.1" height="6" rx="3" fill="#16a34a"/>
+<rect x="504.0" y="3594.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="527.0" y="3606.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">AND</text>
+<text x="556.0" y="3606.0" font-size="11" fill="#14532d" font-weight="700">✓ H_lot_resin</text>
+<text x="506.0" y="3624.0" font-size="11" fill="#14532d">新母材ロットの分子鎖レベルの差</text>
+<text x="506.0" y="3638.0" font-size="11" fill="#14532d">（配列分布・局所構造）が白濁…</text>
+</g>
+<g class="node st-supported" data-id="H_lot_swap" data-parent="H_lot_resin" data-depth="3"><title>H_lot_swap: 旧母材ロットに替えると7日後ヘイズが2.0%以下に戻る
+P=0.98 (supported)
+根拠: E-05 Arm1（旧母材＋新B＋新袋）1.80±0.10% vs 対照 8.60%。Arm2（旧B）8.27%、Arm4（旧袋）8.40% → 母材ロットのみが効く。</title>
+<rect x="732.0" y="3536.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="740.0" y="3593.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="3593.0" width="180.5" height="6" rx="3" fill="#16a34a"/>
+<rect x="738.0" y="3542.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="761.0" y="3554.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.98</text>
+<text x="790.0" y="3554.0" font-size="11" fill="#14532d" font-weight="700">✓ H_lot_swap</text>
+<text x="740.0" y="3572.0" font-size="11" fill="#14532d">旧母材ロットに替えると7日後ヘ</text>
+<text x="740.0" y="3586.0" font-size="11" fill="#14532d">イズが2.0%以下に戻る</text>
+</g>
+<g class="node st-supported" data-id="H_seq" data-parent="H_lot_resin" data-depth="3"><title>H_seq: 新母材は配列分布がブロック的で、水分で相分離ドメインを作りやすい
+P=0.98 (supported)
+根拠: E-09a: 定量13C NMRで ランダム性指標B 旧1.00 / 新0.58、P平均連鎖長 3.20→5.57、XXX 9.7→35.9%。E-09b: 新母材のみ58.3℃にΔCp 0.034J/g/K（7日後54.6℃へ低下）。</title>
+<rect x="732.0" y="3640.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="740.0" y="3697.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="3697.0" width="179.5" height="6" rx="3" fill="#16a34a"/>
+<rect x="738.0" y="3646.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="761.0" y="3658.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.98</text>
+<text x="790.0" y="3658.0" font-size="11" fill="#14532d" font-weight="700">✓ H_seq</text>
+<text x="740.0" y="3676.0" font-size="11" fill="#14532d">新母材は配列分布がブロック的で</text>
+<text x="740.0" y="3690.0" font-size="11" fill="#14532d">、水分で相分離ドメインを作り…</text>
+</g>
+<g class="node st-refuted" data-id="H_lot_addB" data-parent="ROOT" data-depth="2"><title>H_lot_addB: 新添加剤Bロット（EBS）の粒子径・結晶形・純度の差が析出を増幅
+P=0.02 (refuted)
+根拠: EBS はスリップ剤で融点141〜146℃、25℃で溶解度が低い。ロット差で粒子径や純度（ステアリン酸残渣）が違えばブルーム速度が変わる。B 0.5x で効かなかったので優先度は下げた。</title>
+<rect x="498.0" y="3744.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="506.0" y="3801.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="3801.0" width="3.0" height="6" rx="3" fill="#dc2626"/>
+<rect x="504.0" y="3750.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="527.0" y="3762.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.02</text>
+<text x="556.0" y="3762.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_lot_addB</text>
+<text x="506.0" y="3780.0" font-size="11" fill="#7f1d1d">新添加剤Bロット（EBS）の粒</text>
+<text x="506.0" y="3794.0" font-size="11" fill="#7f1d1d">子径・結晶形・純度の差が析出…</text>
+</g>
+<g class="node st-refuted" data-id="H_lot_bag" data-parent="ROOT" data-depth="2"><title>H_lot_bag: 新包装袋ロット（PE袋）の滑剤・添加物移行が白濁を増幅
+P=0.00 (refuted)
+根拠: E-04 の乾燥密閉アームはアルミ袋＋シリカゲルで、湿度と袋素材の両方が変わった。袋ロット由来の移行なら旧袋で再現しない。</title>
+<rect x="498.0" y="3848.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="506.0" y="3905.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="3905.0" width="0.9" height="6" rx="3" fill="#dc2626"/>
+<rect x="504.0" y="3854.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="527.0" y="3866.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.00</text>
+<text x="556.0" y="3866.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_lot_bag</text>
+<text x="506.0" y="3884.0" font-size="11" fill="#7f1d1d">新包装袋ロット（PE袋）の滑剤</text>
+<text x="506.0" y="3898.0" font-size="11" fill="#7f1d1d">・添加物移行が白濁を増幅</text>
+</g>
+<g class="node st-pruned" data-id="OUT_ROOT" data-parent="ROOT" data-depth="2"><title>OUT_ROOT: 上記以外のロット要因（受入検査では見えない差）
+P=0.10 (pruned)
+根拠: 受け皿。支持されたら受入分析の仮説を追加する。</title>
+<rect x="498.0" y="3952.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="4009.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="4009.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="3958.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="527.0" y="3970.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="556.0" y="3970.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_ROOT</text>
+<text x="506.0" y="3988.0" font-size="11" fill="#94a3b8">上記以外のロット要因（受入検査</text>
+<text x="506.0" y="4002.0" font-size="11" fill="#94a3b8">では見えない差）</text>
+</g>
+</svg>
+    <div class="legend">
+      <span><i class="sw" style="background:#ffffff"></i>open</span>
+      <span><i class="sw" style="background:#dcfce7;border-color:#16a34a"></i>supported ✓</span>
+      <span><i class="sw" style="background:#fee2e2;border-color:#dc2626"></i>refuted ✗</span>
+      <span><i class="sw" style="background:#fef3c7;border-color:#d97706"></i>inconclusive ?</span>
+      <span><i class="sw" style="background:#f1f5f9;border-color:#cbd5e1"></i>pruned –</span>
+      <span>葉の #n は最小順の順位</span>
+    </div>
+  </div>
+  <div class="panel">
+    <table>
+      <thead><tr><th>#</th><th>ノード</th><th>P</th><th>コスト</th><th>スコア</th><th>主張</th></tr></thead>
+      <tbody><tr><td colspan='6'>（実験候補なし）</td></tr></tbody>
+    </table>
+  </div>
+  <script>
+
+    const cb = document.getElementById('hidePruned');
+    cb.addEventListener('change', () => document.body.classList.toggle('hide-pruned', cb.checked));
+    const BOX_W = 200, BOX_H = 70, LINE = 84, COL = 232, PAD = 20;
+    const svg = document.querySelector('svg');
+    const nodes = Array.from(svg.querySelectorAll('g.node'));
+    const edges = Array.from(svg.querySelectorAll('path.edge'));
+    const kids = {}, depth = {}, parentOf = {}, ox = {}, oy = {};
+    nodes.forEach(g => {
+      const id = g.dataset.id; depth[id] = +(g.dataset.depth || 0);
+      const p = g.dataset.parent; if (p) { (kids[p] = kids[p] || []).push(id); parentOf[id] = p; }
+      const r = g.querySelector('rect');
+      ox[id] = +r.getAttribute('x'); oy[id] = +r.getAttribute('y');
+    });
+    const rootId = nodes.find(g => !g.dataset.parent).dataset.id;
+    const collapsed = new Set();
+    let scale = 1.0, baseW = +svg.getAttribute('width'), baseH = +svg.getAttribute('height');
+    function desc(id) { let out = []; (kids[id] || []).forEach(c => { out.push(c); out = out.concat(desc(c)); }); return out; }
+    function layout() {
+      const vis = new Set(nodes.filter(g => !g.classList.contains('c-hidden')).map(g => g.dataset.id));
+      const pos = {}; let slot = 0;
+      function place(id) {
+        const vkids = (kids[id] || []).filter(c => vis.has(c));
+        let y;
+        if (!vkids.length) { y = slot * LINE; slot++; }
+        else { const ys = vkids.map(place); y = (ys[0] + ys[ys.length - 1]) / 2; }
+        pos[id] = { x: 30 + depth[id] * COL, y: y };
+        return y;
+      }
+      place(rootId);
+      return pos;
+    }
+    function setScale(s) {
+      scale = Math.max(0.15, Math.min(2.0, s));
+      svg.style.maxWidth = 'none';
+      svg.style.width = (baseW * scale) + 'px';
+      svg.style.height = 'auto';
+    }
+    function refit(pos) {
+      const ids = Object.keys(pos);
+      if (!ids.length) return;
+      let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+      ids.forEach(id => { minX = Math.min(minX, pos[id].x); minY = Math.min(minY, pos[id].y); maxX = Math.max(maxX, pos[id].x + BOX_W); maxY = Math.max(maxY, pos[id].y + BOX_H); });
+      baseW = maxX - minX + 2 * PAD; baseH = maxY - minY + 2 * PAD;
+      svg.setAttribute('viewBox', (minX - PAD) + ' ' + (minY - PAD) + ' ' + baseW + ' ' + baseH);
+      svg.setAttribute('width', baseW); svg.setAttribute('height', baseH);
+      svg.style.maxWidth = 'none'; svg.style.width = (baseW * scale) + 'px'; svg.style.height = 'auto';
+    }
+    function apply() {
+      const hidden = new Set();
+      collapsed.forEach(id => desc(id).forEach(d => hidden.add(d)));
+      nodes.forEach(g => {
+        const id = g.dataset.id;
+        g.classList.toggle('c-hidden', hidden.has(id));
+        let t = g.querySelector('text.cbadge');
+        if (!t) {
+          t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t.setAttribute('class', 'cbadge'); t.setAttribute('font-size', '11');
+          t.setAttribute('font-weight', '700'); t.setAttribute('fill', '#1d4ed8');
+          t.setAttribute('text-anchor', 'end');
+          g.appendChild(t);
+        }
+        t.setAttribute('x', (ox[id] + BOX_W - 8)); t.setAttribute('y', (oy[id] + 62));
+        t.textContent = collapsed.has(id) ? ('+' + desc(id).length) : '';
+      });
+      const pos = layout();
+      nodes.forEach(g => {
+        const id = g.dataset.id;
+        if (!pos[id]) return;
+        g.setAttribute('transform', 'translate(' + (pos[id].x - ox[id]) + ',' + (pos[id].y - oy[id]) + ')');
+      });
+      edges.forEach(e => {
+        const ch = e.dataset.child, pa = parentOf[ch];
+        if (!pos[ch] || !pos[pa]) { e.classList.add('c-hidden'); return; }
+        e.classList.remove('c-hidden');
+        const px = pos[pa].x + BOX_W, py = pos[pa].y + BOX_H / 2;
+        const tx = pos[ch].x, ty = pos[ch].y + BOX_H / 2, mid = (px + tx) / 2;
+        e.setAttribute('d', 'M' + px + ',' + py + ' C' + mid + ',' + py + ' ' + mid + ',' + ty + ' ' + tx + ',' + ty);
+      });
+      refit(pos);
+    }
+    nodes.forEach(g => {
+      g.style.cursor = (kids[g.dataset.id] || []).length ? 'pointer' : 'default';
+      g.addEventListener('click', ev => {
+        ev.stopPropagation();
+        const id = g.dataset.id;
+        if (!(kids[id] || []).length) return;
+        if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id);
+        apply();
+      });
+    });
+    document.getElementById('collapseAll').onclick = () => {
+      collapsed.clear();
+      nodes.forEach(g => { const id = g.dataset.id; if ((kids[id] || []).length && depth[id] >= 1) collapsed.add(id); });
+      apply();
+    };
+    document.getElementById('expandAll').onclick = () => { collapsed.clear(); apply(); };
+    document.getElementById('zoomIn').onclick = () => setScale(scale * 1.2);
+    document.getElementById('zoomOut').onclick = () => setScale(scale / 1.2);
+    document.getElementById('zoomFit').onclick = () => { const w = svg.parentElement.clientWidth - 24; setScale(w / baseW); };
+    if (nodes.length > 20) { document.getElementById('collapseAll').click(); }
+    apply();
+    document.getElementById('zoomFit').click();
+  </script>
+</body>
+</html>

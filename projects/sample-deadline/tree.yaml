@@ -1,0 +1,209 @@
+project: sample-deadline
+title: "締切前に性能未達のサンプルを規格内に戻す（接着剤サンプル追加納品）"
+goal:
+  id: R
+  claim: "締切（1/8金）までに追加サンプルの納品を終わらせられる"
+  kpi: "せん断接着強度 ≥ 18.0 MPa（現行バッチ実測 14.2 MPa、ギャップ -3.8 MPa）"
+cost_unit:
+  days: 1
+leak: 0.0
+threshold_hi: 0.95
+threshold_lo: 0.05
+nodes:
+  - id: R
+    kind: question
+    logic: OR
+    claim: "そもそも論で要件を下げるか、現行要件を満たすかのどちらか"
+    rationale: "規格・再製の必要性・納期という前提を疑う枝（1日単位の机上確認で安く反証できる）を、現行要件を満たす枝より先に見る。"
+  - id: S1
+    parent: R
+    kind: question
+    logic: OR
+    claim: "そもそも論（規格・再製の必要性・納期）で状況をよくする"
+    rationale: "目の前のギャップを埋める前に、要件自体が妥当かを疑う。どれか1つ通れば再製・原因究明が丸ごと不要になる。"
+  - id: H_spec
+    parent: S1
+    kind: claim
+    claim: "規格 18.0 MPa は過剰指定（実使用要求はそれより低い）"
+    rationale: "実使用は静荷重中心で、安全率 2 を乗せても要求は 12 MPa 級の可能性。規格が他社合わせで作られた疑いがある。"
+    falsification: "実使用荷重から算出した要求強度が 18.0 MPa 以上なら反証"
+    prior: 0.20
+    cost: {days: 1}
+    tags: [method]
+  - id: H_stock
+    parent: S1
+    kind: claim
+    claim: "合格済み在庫・代替ロットがあり、再製が不要"
+    rationale: "前回合格したロットの手持ちが社内にあれば、追加サンプル分はそれで足りる。在庫帳照合だけで反証できる。"
+    falsification: "在庫照合で合格品・代替ロットの手持ちが 0 本なら反証"
+    prior: 0.15
+    cost: {days: 1}
+    tags: [material]
+  - id: H_reneg
+    parent: S1
+    kind: claim
+    claim: "納期の再交渉で +3 営業日 以上もらえる"
+    rationale: "現締切は営業側の先行約束で、未達リスクを技術根拠つきで示せば延びた過去例がある。"
+    falsification: "延長の回答が 0 日（却下）なら反証"
+    prior: 0.25
+    cost: {days: 1}
+    tags: [man]
+  - id: OUT_S1
+    parent: S1
+    kind: question
+    outside: true
+    claim: "そもそも論の打ち手はどれも通らない"
+    rationale: "受け皿。ここが支持されたら現行要件を満たす枝（G0 以下）に全力を注ぐ。"
+    falsification: "該当なし（メタ仮説）"
+    prior: 0.15
+    cost: {days: 2}
+    tags: [outside]
+  - id: G0
+    parent: R
+    kind: question
+    logic: AND
+    claim: "ギャップの原因が特定でき、締切内に規格を満たすサンプルを納品できる"
+    rationale: "測定系が正常（前提）× 原因特定（OR）× 締切内に実装できる道（OR）の3つが全部そろって初めて納品できる。"
+  - id: PRE
+    parent: G0
+    kind: assumption
+    claim: "評価試験系は正常（ロードセル校正・治具・試料作製手順）"
+    rationale: "測定が狂っていれば未達が見かけで、他の実験は全部無意味。最初に潰す。"
+    falsification: "標準片（22.0 MPa 歯合わせ標準）の指示値が 21.0 MPa 未満、または同片5回測定の RSD が 5% 超"
+    prior: 0.85
+    cost: {days: 1}
+    tags: [measurement]
+  - id: A_eval
+    parent: G0
+    kind: assumption
+    claim: "評価が 1バッチ/日 で回る（試験機枠と作製治具を確保済み）"
+    rationale: "締切7営業日に対し、評価待ちでバッチが滞ると再調整の機会が消える。"
+    falsification: "試験機の予約枠が締切までに 3 バッチ分 取れなければ反証"
+    prior: 0.60
+    cost: {days: 1}
+    tags: [machine]
+  - id: CAUSE
+    parent: G0
+    kind: question
+    logic: OR
+    claim: "強度ギャップ（-3.8 MPa）の原因を特定できる"
+    rationale: "材料系とプロセス系の2グループに分けて候補を絞る。どれか1つでよいので OR。"
+  - id: M1
+    parent: CAUSE
+    kind: question
+    logic: OR
+    claim: "材料起因である"
+    rationale: "前回サンプルと今回で原料ロット・硬化剤の保管履歴が変わっている点が怪しい。"
+  - id: H_lot
+    parent: M1
+    kind: claim
+    claim: "樹脂原料ロットの分子量低下（エポキシ当量のずれ）"
+    rationale: "分子量が下がると架橋密度が落ちて強度が直撃で下がる。ロット替えが今回の変更点。"
+    falsification: "ロット2水準の比較バッチで強度差が 1.0 MPa 未満"
+    prior: 0.25
+    cost: {days: 2}
+    tags: [material]
+  - id: H_age
+    parent: M1
+    kind: claim
+    claim: "硬化剤の経時劣化（開封後 2ヶ月・常温保管）"
+    rationale: "アミン系硬化剤は吸湿・炭酸ガスで失活し、架橋が不完全になる。"
+    falsification: "未開封新品の硬化剤バッチで強度上昇が +1.5 MPa 未満"
+    prior: 0.20
+    cost: {days: 2}
+    tags: [environment]
+  - id: P1
+    parent: CAUSE
+    kind: question
+    logic: OR
+    claim: "プロセス起因である"
+    rationale: "サンプル作製時のみ硬化炉の温度ログが取れておらず、条件を追跡できない点が怪しい。"
+  - id: H_cure
+    parent: P1
+    kind: claim
+    claim: "硬化条件（温度/時間）が標準からずれ、架橋が不完全"
+    rationale: "硬化不足は強度に最も効きやすい。炉の実温度が設定より 10°C 低い過去例がある。"
+    falsification: "硬化温度 2水準（標準±10°C）で強度差が 1.0 MPa 未満"
+    prior: 0.25
+    cost: {days: 2}
+    tags: [machine]
+  - id: H_mix
+    parent: P1
+    kind: claim
+    claim: "分散不足（充填材の凝集体が残存）"
+    rationale: "凝集体は応力集中源になり、引張/せん断強度を下げる。前回より分散時間を短縮していた。"
+    falsification: "混合時間を 2倍にしたバッチで強度上昇が +1.0 MPa 未満"
+    prior: 0.20
+    cost: {days: 2}
+    tags: [method]
+  - id: H_man
+    parent: P1
+    kind: claim
+    claim: "配合・計量の作業ミス（主剤/硬化剤の比を取り間違えた）"
+    rationale: "バッチ記録に計量値の記載漏れがあり、照合で確認できる。最も安く潰せる候補。"
+    falsification: "バッチ記録の照合で計量比が標準どおり、かつ記録通りに再現したバッチでも 15.0 MPa 未満"
+    prior: 0.15
+    cost: {days: 1}
+    tags: [man]
+  - id: H_fract
+    parent: CAUSE
+    kind: claim
+    claim: "破面観察で破壊起点（凝集/界面剥離/ボイド）を特定できる"
+    rationale: "破壊モードが分かれば打ち手が1本に絞れる。凝集破断なら材料系、界面剥離ならカップリング、ボイドなら分散が疑われる。"
+    falsification: "破面 3本のいずれも起点の判定が不能なら反証"
+    prior: 0.45
+    cost: {days: 1}
+    tags: [measurement]
+  - id: OUT_CAUSE
+    parent: CAUSE
+    kind: question
+    outside: true
+    claim: "ツリーに無い原因（基材表面処理の変更・試験片形状の差など）"
+    rationale: "MECE の漏れを吸収する受け皿。ここが支持されたらツリーを拡張する。"
+    falsification: "該当なし（メタ仮説）"
+    prior: 0.10
+    cost: {days: 5}
+    tags: [outside]
+  - id: DELIVER
+    parent: G0
+    kind: question
+    logic: OR
+    claim: "強度を回収して規格を通す打ち手が締切内にある"
+    rationale: "後硬化・界面処理・暫定過剰添加のいずれか1本で +3.8 MPa を回収できればよい。破面観察（H_fract）の結果で打つ順を入れ替える。"
+  - id: H_post
+    parent: DELIVER
+    kind: claim
+    claim: "後硬化（80°C×2h 追加）で架橋を完了させ規格を通せる"
+    rationale: "硬化不足が原因系なら後硬化で最も安く強度が回復する。既存設備ででき、製造枠を増やさない。"
+    falsification: "後硬化バッチの強度が 17.0 MPa 未満（回収が +2.8 MPa 未満）なら反証"
+    prior: 0.30
+    cost: {days: 1}
+    tags: [machine]
+  - id: H_coup
+    parent: DELIVER
+    kind: claim
+    claim: "充填材のシランカップリング処理で界面強度を上げられる"
+    rationale: "破面が界面剥離型なら界面強度が律速。シラン処理で +2〜4 MPa 級の報告がある。"
+    falsification: "処理有無 2水準の比較で強度差が 1.5 MPa 未満なら反証"
+    prior: 0.20
+    cost: {days: 2}
+    tags: [material]
+  - id: H_over
+    parent: DELIVER
+    kind: claim
+    claim: "暫定対処（硬化剤を規格上限 +10% 過剰添加）で規格を通せる"
+    rationale: "原因が確定しない場合の保険。架橋剤をやや過剰にすれば硬化不足系の強度は底上げできる。"
+    falsification: "+10% 過剰バッチの強度が 17.0 MPa 未満（+1.0 MPa 未満の改善）なら反証"
+    prior: 0.30
+    cost: {days: 2}
+    tags: [method]
+  - id: OUT_DELIVER
+    parent: DELIVER
+    kind: question
+    outside: true
+    claim: "どのみち締切に間に合わない（スケジュールの再交渉が必要）"
+    rationale: "納品が物理的に不可能になるケースの受け皿。支持されたら技術以外の対応（納期変更交渉）に切り替える。"
+    falsification: "該当なし（メタ仮説）"
+    prior: 0.15
+    cost: {days: 5}
+    tags: [outside]
