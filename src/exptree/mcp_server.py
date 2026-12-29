@@ -184,6 +184,69 @@ def exptree_select(csv_path: str, target: str, method: str = "stability", smiles
 
 
 @server.tool()
+def exptree_add_node(tree_path: str, parent: str, id: str, claim: str, logic: str | None = None,
+                     prior: float | None = None, cost: float = 1.0, rationale: str = "",
+                     falsification: str = "", tags: str = "", outside: bool = False) -> str:
+    """Add a node under `parent` in the tree (saves the file)."""
+    from . import edit as E
+
+    t = Tree.load(tree_path)
+    n = E.add_node(t, parent=parent, id=id, claim=claim, logic=logic, prior=prior, cost=cost,
+                   rationale=rationale, falsification=falsification,
+                   tags=[x.strip() for x in tags.split(",") if x.strip()], outside=outside)
+    t.save(tree_path)
+    return f"added {n.id} under {parent} (saved {tree_path})"
+
+
+@server.tool()
+def exptree_update_node(tree_path: str, id: str, claim: str | None = None, prior: float | None = None,
+                        rationale: str | None = None, falsification: str | None = None,
+                        status: str | None = None, tags: str | None = None) -> str:
+    """Update fields of a node (saves the file)."""
+    from . import edit as E
+
+    t = Tree.load(tree_path)
+    fields = {k: v for k, v in {"claim": claim, "prior": prior, "rationale": rationale,
+                                "falsification": falsification, "status": status, "tags": tags}.items()
+              if v is not None}
+    E.update_node(t, id, **fields)
+    t.save(tree_path)
+    return f"updated {id}: {', '.join(fields) or '(no fields)'}"
+
+
+@server.tool()
+def exptree_remove_node(tree_path: str, id: str) -> str:
+    """Remove a node and its subtree (saves the file)."""
+    from . import edit as E
+
+    t = Tree.load(tree_path)
+    removed = E.remove_node(t, id)
+    t.save(tree_path)
+    return f"removed {len(removed)} node(s): {', '.join(removed)}"
+
+
+@server.tool()
+def exptree_fishbone(tree_path: str, out: str | None = None, title: str | None = None) -> str:
+    """Render the 6M fishbone (SVG/HTML) from the tree."""
+    from . import fishbone as F
+
+    t = Tree.load(tree_path)
+    F.render_fishbone_html(t, title=title, out=out)
+    return f"wrote {out}" if out else "ok"
+
+
+@server.tool()
+def exptree_template(effect: str, out: str, project: str | None = None) -> str:
+    """Write a starter tree.yaml with the 6M fishbone gates."""
+    from . import fishbone as F
+    from . import yamlite
+
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    yamlite.dump(F.fishbone_template(effect, project=project or "fishbone"), out)
+    return f"wrote {out}"
+
+
+@server.tool()
 def exptree_ledger(ledger_path: str) -> str:
     """Summarize the experiment ledger."""
     return L.summary(ledger_path)

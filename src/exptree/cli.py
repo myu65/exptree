@@ -196,6 +196,69 @@ def _cmd_ledger(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_fishbone(args: argparse.Namespace) -> int:
+    from . import fishbone as F
+    tree = Tree.load(args.tree)
+    F.render_fishbone_html(tree, title=args.title, out=args.out)
+    print(f"wrote {args.out}" if args.out else "ok")
+    return 0
+
+
+def _cmd_template(args: argparse.Namespace) -> int:
+    from . import fishbone as F
+    from . import yamlite
+    if args.type == "fishbone":
+        data = F.fishbone_template(args.effect, project=args.project or "fishbone")
+    else:
+        print("unknown template type", file=sys.stderr)
+        return 2
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    yamlite.dump(data, args.out)
+    print(f"wrote {args.out}")
+    return 0
+
+
+def _cmd_add_node(args: argparse.Namespace) -> int:
+    from . import edit as E
+    tree = Tree.load(args.tree)
+    tags = [t.strip() for t in (args.tags or "").split(",") if t.strip()]
+    node = E.add_node(tree, parent=args.parent, id=args.id, claim=args.claim, logic=args.logic,
+                      prior=args.prior, cost=args.cost, rationale=args.rationale,
+                      falsification=args.falsification, tags=tags, outside=args.outside, kind=args.kind)
+    print(f"added {node.id} under {args.parent}")
+    if args.write:
+        tree.save(args.tree)
+        print(f"saved: {args.tree}")
+    return 0
+
+
+def _cmd_set_node(args: argparse.Namespace) -> int:
+    from . import edit as E
+    tree = Tree.load(args.tree)
+    fields = {k: v for k, v in {
+        "claim": args.claim, "prior": args.prior, "rationale": args.rationale,
+        "falsification": args.falsification, "status": args.status, "tags": args.tags,
+        "logic": args.logic, "cost": args.cost,
+    }.items() if v is not None}
+    node = E.update_node(tree, args.id, **fields)
+    print(f"updated {node.id}: {', '.join(fields) or '(no fields)'}")
+    if args.write:
+        tree.save(args.tree)
+        print(f"saved: {args.tree}")
+    return 0
+
+
+def _cmd_rm_node(args: argparse.Namespace) -> int:
+    from . import edit as E
+    tree = Tree.load(args.tree)
+    removed = E.remove_node(tree, args.id)
+    print(f"removed {len(removed)} node(s): {', '.join(removed)}")
+    if args.write:
+        tree.save(args.tree)
+        print(f"saved: {args.tree}")
+    return 0
+
+
 def _cmd_draft(args: argparse.Namespace) -> int:
     from . import cheminfo as C
     from . import draft as D
@@ -552,6 +615,55 @@ def build_parser() -> argparse.ArgumentParser:
     p2.add_argument("uri")
     p2.add_argument("--root", default="data/blobs")
     p2.set_defaults(func=_cmd_blob)
+
+    s = sub.add_parser("fishbone", help="render the 6M fishbone (SVG/HTML) from the tree")
+    s.add_argument("tree")
+    s.add_argument("--out", default=None)
+    s.add_argument("--title", default=None)
+    s.set_defaults(func=_cmd_fishbone)
+
+    s = sub.add_parser("template", help="starter tree templates (6M fishbone)")
+    s.add_argument("--type", default="fishbone", choices=["fishbone"])
+    s.add_argument("--effect", required=True)
+    s.add_argument("--project", default=None)
+    s.add_argument("--out", required=True)
+    s.set_defaults(func=_cmd_template)
+
+    s = sub.add_parser("add-node", help="add a node to the tree (agent-friendly edit)")
+    s.add_argument("tree")
+    s.add_argument("--parent", required=True)
+    s.add_argument("--id", required=True)
+    s.add_argument("--claim", required=True)
+    s.add_argument("--kind", default="claim")
+    s.add_argument("--logic", default=None, choices=["AND", "OR", "and", "or"])
+    s.add_argument("--prior", type=float, default=None)
+    s.add_argument("--cost", type=float, default=1.0)
+    s.add_argument("--rationale", default="")
+    s.add_argument("--falsification", default="")
+    s.add_argument("--tags", default="")
+    s.add_argument("--outside", action="store_true")
+    s.add_argument("--write", action="store_true")
+    s.set_defaults(func=_cmd_add_node)
+
+    s = sub.add_parser("set-node", help="update fields of a node (agent-friendly edit)")
+    s.add_argument("tree")
+    s.add_argument("--id", required=True)
+    s.add_argument("--claim", default=None)
+    s.add_argument("--prior", type=float, default=None)
+    s.add_argument("--rationale", default=None)
+    s.add_argument("--falsification", default=None)
+    s.add_argument("--status", default=None, choices=["open", "supported", "refuted", "inconclusive", "pruned"])
+    s.add_argument("--tags", default=None)
+    s.add_argument("--logic", default=None, choices=["AND", "OR", "and", "or"])
+    s.add_argument("--cost", type=float, default=None)
+    s.add_argument("--write", action="store_true")
+    s.set_defaults(func=_cmd_set_node)
+
+    s = sub.add_parser("rm-node", help="remove a node and its subtree (agent-friendly edit)")
+    s.add_argument("tree")
+    s.add_argument("--id", required=True)
+    s.add_argument("--write", action="store_true")
+    s.set_defaults(func=_cmd_rm_node)
 
     s = sub.add_parser("draft", help="data-driven hypothesis drafting: attach candidate leaves to a tree")
     s.add_argument("csv")
