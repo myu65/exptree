@@ -63,3 +63,21 @@ PYTHONPATH=src python -m exptree.cli viz projects/surfactant-viscosity/tree.yaml
 - 「放物線」の文献は実測値ではなく傾向の記述。数値は仮
 - OUT の確率は「ツリー内の原因葉（assumption を除く）のどれも真でない確率」= Π(1−p_i) で計算している
 - 魚骨カテゴリのタグ（man/machine/material/method/measurement/environment）を葉に付けると、未カバーの警告が出る
+
+## 7. 合成データ `data/doe_36runs.csv`（手法の検証用）
+
+36ランの擬似実験データ（**合成**、真のモデルは下記）みょ。`select` / `ml` / `bo` の検証用みょ。
+
+```
+viscosity_5C = 4000 + 900*((NaCl-1.0)/0.3)^2 + 700*((xanthan-0.3)/0.1)
+               - 40*(temp-20) + 250*(pH-8.0)
+               - 300*((NaCl-1.0)/0.3)*((temp-20)/10) + lot_eff(A:+150,B:-100,C:0) + N(0,60)
+AES_ratio, mix_rpm は無効（ノイズ）
+```
+
+```bash
+exptree select data/doe_36runs.csv --target viscosity_5C --exclude viscosity_20C --method stability
+exptree ml     data/doe_36runs.csv --target viscosity_5C --exclude viscosity_20C --no-interactions
+exptree bo suggest data/doe_36runs.csv --x "NaCl_pct,xanthan_pct,temp_C,pH" --y viscosity_5C \
+    --bounds "NaCl_pct=0.4,1.6;xanthan_pct=0.1,0.5;temp_C=5,40;pH=7.2,8.8" --minimize
+```

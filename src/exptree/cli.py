@@ -202,10 +202,11 @@ def _cmd_select(args: argparse.Namespace) -> int:
     from . import select as S
 
     rows = C.load_table(args.csv)
+    excl = [c.strip() for c in (args.exclude or "").split(",") if c.strip()]
     X, names = M.featurize(rows, args.target, smiles_col=args.smiles,
                            include_transforms=not args.no_transforms,
                            include_interactions=args.interactions,
-                           include_ratios=args.interactions)
+                           include_ratios=args.interactions, exclude=excl)
     y = [float(r[args.target]) for r in rows]
     if args.method == "mi":
         res = S.mi_screen(X, y, names)
@@ -234,8 +235,9 @@ def _cmd_ml(args: argparse.Namespace) -> int:
     from . import ml as M
 
     rows = C.load_table(args.csv)
+    excl = [c.strip() for c in (args.exclude or "").split(",") if c.strip()]
     X, names = M.featurize(rows, args.target, smiles_col=args.smiles,
-                           include_interactions=not args.no_interactions)
+                           include_interactions=not args.no_interactions, exclude=excl)
     y = [float(r[args.target]) for r in rows]
     if args.model == "knn":
         make = lambda: M.KNN(args.k)  # noqa: E731
@@ -528,6 +530,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--alpha", type=float, default=None)
     s.add_argument("--n-boot", type=int, default=40)
     s.add_argument("--max-k", type=int, default=3)
+    s.add_argument("--exclude", default="", help="columns to drop (comma separated)")
     s.add_argument("--interactions", action="store_true")
     s.add_argument("--no-transforms", action="store_true")
     s.add_argument("--top", type=int, default=10)
@@ -542,6 +545,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--alpha", type=float, default=1.0)
     s.add_argument("--k", type=int, default=3)
     s.add_argument("--no-interactions", action="store_true")
+    s.add_argument("--exclude", default="", help="columns to drop (comma separated)")
     s.add_argument("--n-samples", type=int, default=60)
     s.add_argument("--top", type=int, default=8)
     s.add_argument("--json", action="store_true")

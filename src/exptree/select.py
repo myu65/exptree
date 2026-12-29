@@ -86,7 +86,7 @@ def lasso_path(X: Sequence[Sequence[float]], y: Sequence[float],
 
 def stability_selection(X: Sequence[Sequence[float]], y: Sequence[float], names: Sequence[str],
                         *, n_boot: int = 40, frac: float = 0.7, alpha: float | None = None,
-                        alpha_frac: float = 0.2, seed: int = 0) -> list[dict[str, Any]]:
+                        alpha_frac: float = 0.5, seed: int = 0) -> list[dict[str, Any]]:
     """Subsample + LASSO; selection frequency per feature."""
     n, p = len(X), len(X[0])
     rng = random.Random(seed)

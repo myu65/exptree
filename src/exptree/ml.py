@@ -23,7 +23,7 @@ from __future__ import annotations
 import itertools
 import math
 import random
-from typing import Any, Callable, Sequence
+from typing import Any, Callable, Iterable, Sequence
 
 from . import cheminfo as C
 
@@ -45,18 +45,22 @@ def _try_float(v: Any) -> float | None:
     return f if math.isfinite(f) else None
 
 
+_ID_LIKE = {"run_id", "id", "index", "sample_id", "sample_no", "no", "row_id"}
+
+
 def featurize(rows: list[dict[str, Any]], target: str, *, smiles_col: str | None = None,
               include_transforms: bool = True, include_interactions: bool = True,
               include_ratios: bool = True, max_cat: int = 8, max_numeric_for_pairs: int = 6,
-              standardize: bool = True) -> tuple[list[list[float]], list[str]]:
+              standardize: bool = True, exclude: Iterable[str] = ()) -> tuple[list[list[float]], list[str]]:
     """Build a numeric design matrix with a broad feature-engineering sweep."""
     n = len(rows)
     names: list[str] = []
     cols: list[list[float]] = []
     numeric: list[tuple[str, list[float]]] = []
 
+    skip = set(exclude or ()) | {target}
     for c in rows[0].keys():
-        if c == target or c == smiles_col:
+        if c in skip or c == smiles_col or str(c).strip().lower() in _ID_LIKE:
             continue
         vals = [_try_float(r.get(c)) for r in rows]
         ok = [v for v in vals if v is not None]
@@ -98,6 +102,9 @@ def featurize(rows: list[dict[str, Any]], target: str, *, smiles_col: str | None
             if all(abs(v) > 1e-12 for v in vals):
                 names.append(f"1/{c}")
                 cols.append([1.0 / v for v in vals])
+            if len(set(vals)) > 1:
+                names.append(f"{c}^2")
+                cols.append([v * v for v in vals])
 
     top = numeric[:max_numeric_for_pairs]
     if include_interactions:
