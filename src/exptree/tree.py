@@ -478,6 +478,44 @@ class Tree:
                 return tot
         return node.cost.weighted(self.cost_unit)
 
+    def broaden_signals(self) -> list[dict[str, Any]]:
+        """Early signals that the hypothesis space should be widened (docs/28).
+
+        The outside probability only reaches threshold when every in-tree leaf is
+        refuted, which is late. These signals fire earlier:
+        - 6M categories not covered / OR gates without an OUT leaf (structural)
+        - several refutations with no support and low remaining priors (stall)
+        - root P low while no remaining leaf is plausible (low_root)
+        """
+        out: list[dict[str, Any]] = []
+        cov = self.coverage()
+        if cov.get("missing_categories"):
+            out.append({"code": "missing_category", "level": "warn",
+                        "message": "魚骨カテゴリが未カバー: " + ", ".join(cov["missing_categories"]),
+                        "action": "そのカテゴリの仮説を追加（--tags " + cov["missing_categories"][0] + "）"})
+        if cov.get("or_gates_without_outside"):
+            out.append({"code": "or_without_outside", "level": "info",
+                        "message": "OUT の無い OR ゲート: " + ", ".join(cov["or_gates_without_outside"]),
+                        "action": "各 OR に outside: true の葉を置く"})
+        leaves = [n for n in self.iter_nodes() if n.is_leaf and not n.outside]
+        open_leaves = [n for n in leaves if n.status not in ("supported", "refuted", "pruned")]
+        refuted = [n for n in leaves if n.status == "refuted"]
+        supported = [n for n in leaves if n.status == "supported"]
+        max_open_p = max((float(n.prior or 0.0) for n in open_leaves), default=0.0)
+        if not supported and len(refuted) >= 3 and max_open_p < 0.25:
+            out.append({"code": "stall", "level": "warn",
+                        "message": f"反証 {len(refuted)} 件・残りの葉の最大 P={max_open_p:.2f} と低い",
+                        "action": "探索範囲を広げる（別カテゴリの仮説を追加）"})
+        if not supported and not open_leaves and self.root_prob() < 0.5:
+            out.append({"code": "no_open_leaves", "level": "warn",
+                        "message": "未検証の葉が無いのに root が未解決",
+                        "action": "仮説を追加（ツリー外の疑い）"})
+        elif not supported and self.root_prob() < 0.30 and max_open_p < 0.20:
+            out.append({"code": "low_root", "level": "warn",
+                        "message": f"root P={self.root_prob():.2f} と低く、残りの葉の最大 P も {max_open_p:.2f}",
+                        "action": "探索範囲を広げる（別カテゴリの仮説を追加）"})
+        return out
+
     def layer_status(self) -> list[dict[str, Any]]:
         """Stop layers (Q26): tech / practical / assurance as separate flags."""
         out: list[dict[str, Any]] = []

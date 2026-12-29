@@ -88,6 +88,8 @@ def advise(tree: Tree, node_id: str | None = None, *, repeat_cost_factor: float 
         "missing_categories": cov["missing_categories"],
     }
     base["outside_warning"] = bool(p_out >= 0.5)
+    signals = tree.broaden_signals()
+    base["broaden"] = signals
 
     # 0. "The answer is not in this tree": the catch-all OUT leaf got supported,
     #    or every in-tree leaf is refuted/pruned while the root is still unresolved.
@@ -106,6 +108,11 @@ def advise(tree: Tree, node_id: str | None = None, *, repeat_cost_factor: float 
     if res["stop"]:
         return {**base, "decision": "stop", "reason": res["stop"], "next": None,
                 "diagnoses": diagnoses, "alternatives": []}
+    warn_signals = [x for x in signals if x.get("level") == "warn"]
+    if warn_signals:
+        return {**base, "decision": "broaden",
+                "reason": "探索範囲を広げる合図: " + " / ".join(x["message"] for x in warn_signals),
+                "next": (rows[0] if rows else None), "diagnoses": diagnoses, "alternatives": rows[:3]}
     if res["lean_stop"]:
         return {**base, "decision": "stop_lean",
                 "reason": "次の実験の VOI < コスト（リーン停止）", "next": None,
@@ -165,6 +172,12 @@ def format_advice(res: dict[str, Any]) -> str:
         for d in res["diagnoses"]:
             lr = "?" if d["lr"] is None else f"{d['lr']:.2f}"
             lines.append(f"  - {d['node']}: p={d['p']:.2f}, LR={lr} -> {d['label']}")
+    lines.append("")
+    if res.get("broaden"):
+        lines.append("")
+        lines.append("探索範囲を広げる合図（早期）:")
+        for x in res["broaden"]:
+            lines.append(f"  - [{x['level']}] {x['code']}: {x['message']} → {x['action']}")
     lines.append("")
     lines.append(f"判定: {res['decision']}")
     lines.append(f"理由: {res['reason']}")
