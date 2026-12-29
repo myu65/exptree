@@ -1,0 +1,240 @@
+project: solder-bridge
+goal:
+  id: G0
+  claim: はんだブリッジ不良の発生（週1回ペース）
+  kpi: ブリッジ不良を 30日連続 0件にする（現状 約1件/週）
+  voi_value_units_per_nat: 30
+cost_unit:
+  runs: 1
+leak: 0.0
+threshold_hi: 0.95
+threshold_lo: 0.05
+nodes:
+  - id: G0
+    kind: question
+    logic: OR
+    claim: はんだブリッジ不良の発生（週1回ペース）
+  # ---- 人 / Man ----
+  - id: G_man
+    parent: G0
+    kind: question
+    logic: OR
+    claim: 人（Man）に起因するブリッジ
+    tags:
+      - man
+  - id: H_man_shift
+    parent: G_man
+    kind: claim
+    claim: 特定シフトの作業者でブリッジ発生が偏る（最大シフトの発生比率 ≥50%）
+    rationale: 交替直後の設定確認・手直しのばらつきを疑う。既存の不良記録だけで判定できる（最安）。
+    falsification: 過去6ヶ月の不良記録をシフト別に集計し、最大シフトの比率が <50% なら反証
+    prior: 0.15
+    cost:
+      runs: 1
+    tags:
+      - man
+  - id: H_man_rework
+    parent: G_man
+    kind: claim
+    claim: 手はんだ修正作業の量が多く、修正箇所での二次ブリッジが ≥30% を占める
+    rationale: 修正時のフラックス・はんだ量過多は週次の作業量に依存しうる。
+    falsification: 不良基板の発生工程記録を分類し、修正起因が <30% なら反証
+    prior: 0.1
+    cost:
+      runs: 1
+    tags:
+      - man
+  # ---- 設備 / Machine ----
+  - id: G_machine
+    parent: G0
+    kind: question
+    logic: OR
+    claim: 設備（Machine）に起因するブリッジ
+    tags:
+      - machine
+  - id: H_machine_stencil
+    parent: G_machine
+    kind: claim
+    claim: ステンシル開口の目詰まり・損傷が進行し、洗浄周期の後半にパテ印字量が不足する（洗浄直後比で印字高さ −20% 以上）
+    rationale: 週1回ペースの発生は洗浄周期との相関が典型。既存SPIデータで判定できる。
+    falsification: SPIデータで洗浄後経過時間と印字体積を比較し、差が <10% なら反証
+    prior: 0.25
+    cost:
+      runs: 1
+    tags:
+      - machine
+  - id: H_machine_printer
+    parent: G_machine
+    kind: claim
+    claim: 印刷機のスキージ圧・速度が規格から外れている（規格値からの逸脱 ≥10%）
+    rationale: 設定変更履歴と実測で確認。安い確認で切り分けが効く。
+    falsification: 現在設定と規格票を照合し、全項目が規格内（逸脱 <5%）なら反証
+    prior: 0.15
+    cost:
+      runs: 1
+    tags:
+      - machine
+  - id: H_machine_placement
+    parent: G_machine
+    kind: claim
+    claim: 実装機の部品押付け圧が高く、隣接パッドのペーストが繋がる（押付け圧が規格上限超、かつ当該実装機の発生比率 ≥60%）
+    rationale: 機種・機ごとの偏りは不良記録から確認できる。
+    falsification: 実装機別の不良分布で最大機の比率が <40% なら反証
+    prior: 0.1
+    cost:
+      runs: 2
+    tags:
+      - machine
+  - id: H_machine_reflow
+    parent: G_machine
+    kind: claim
+    claim: リフローの予熱区間温度が規格下限を下回り、ペースト崩れ（ブリッジ）が起きる
+    rationale: プロファイル測定は1板分で済むが板を消費するのでやや高コスト。
+    falsification: 板取り測定で予熱区間・ピーク・TALが全て規格内（許容差の50%以内）なら反証
+    prior: 0.1
+    cost:
+      runs: 3
+    tags:
+      - machine
+  # ---- 原料 / Material ----
+  - id: G_material
+    parent: G0
+    kind: question
+    logic: OR
+    claim: 原料（Material）に起因するブリッジ
+    tags:
+      - material
+  - id: H_mat_paste
+    parent: G_material
+    kind: claim
+    claim: はんだペーストの粘度が管理範囲外（復温不足・開封後経過で規格範囲外）
+    rationale: ペースト管理は週次サイクル（冷蔵取出し・開封）と相関しやすい。
+    falsification: 不良発生日のペースト粘度測定値が規格範囲内（範囲中央値 ±20%以内）なら反証
+    prior: 0.25
+    cost:
+      runs: 1
+    tags:
+      - material
+  - id: H_mat_lot
+    parent: G_material
+    kind: claim
+    claim: 不良が特定のペーストロットまたは基板ロットに集中する（同一ロットで発生比率 ≥60%）
+    rationale: ロット相関は既存記録だけで確認できる（最安の切り分け）。
+    falsification: ロット別集計で最大ロットの比率が <40% なら反証
+    prior: 0.15
+    cost:
+      runs: 1
+    tags:
+      - material
+  - id: H_mat_wettability
+    parent: G_material
+    kind: claim
+    claim: 基板表面処理の潤れ性劣化でペーストが広がる（潤れ性試験の拡張率が規格下限未満）
+    rationale: 保管期間の長い基板で発生が偏るなら疑う。試験片での確認になる。
+    falsification: 不良ロット基板の拡張率が規格下限以上（≥85%）なら反証
+    prior: 0.1
+    cost:
+      runs: 3
+    tags:
+      - material
+  # ---- 方法 / Method ----
+  - id: G_method
+    parent: G0
+    kind: question
+    logic: OR
+    claim: 方法（Method）に起因するブリッジ
+    tags:
+      - method
+  - id: H_method_aperture
+    parent: G_method
+    kind: claim
+    claim: 細パッドのステンシル開口の面積比が 0.66 未満で印字が不安定（不良は特定基板型のみで発生）
+    rationale: 機種依存なら設計起因。不良記録の基板型分布で確認できる。
+    falsification: 不良の基板型分布が一律（最大型の比率 <50%）なら反証
+    prior: 0.15
+    cost:
+      runs: 1
+    tags:
+      - method
+  - id: H_method_profile
+    parent: G_method
+    kind: claim
+    claim: 印刷条件（スキージ速度・分離速度）の標準化ができておらず、条件変更日の翌日に不良が集中する（変更日翌日の発生比率 ≥50%）
+    rationale: 条件変更履歴と不良日付の突合せは既存データで完結する。
+    falsification: 変更日と不良日の相関がランダム（比率 <30%）なら反証
+    prior: 0.15
+    cost:
+      runs: 1
+    tags:
+      - method
+  # ---- 測定 / Measurement ----
+  - id: G_measurement
+    parent: G0
+    kind: question
+    logic: OR
+    claim: 測定・検出（Measurement）に起因する見かけの発生
+    tags:
+      - measurement
+  - id: H_meas_criteria
+    parent: G_measurement
+    kind: claim
+    claim: 実不良率は不変で、検査基準・AOI閾値の変更により検出数だけが増えた（閾値変更日以降に検出数が ≥2倍）
+    rationale: 「週1回発生」が実態か検出側の変化かを最初に切る必要がある。記録照合のみで判定できる。
+    falsification: 閾値変更履歴と検出数推移を突合し、変更前後で検出数差が <1.5倍 なら反証
+    prior: 0.1
+    cost:
+      runs: 1
+    tags:
+      - measurement
+  - id: H_meas_spi_off
+    parent: G_measurement
+    kind: claim
+    claim: SPI（印字体積検査）のアラーム基準が緩く、ブリッジにつながる体積偏差（±30%超）を検出できていない
+    rationale: SPIが機能していれば印刷起因のブリッジは流出前に止まるはず。
+    falsification: SPIアラーム設定が体積偏差 ±30% で運用されている記録があれば反証
+    prior: 0.1
+    cost:
+      runs: 1
+    tags:
+      - measurement
+  # ---- 環境 / Environment ----
+  - id: G_environment
+    parent: G0
+    kind: question
+    logic: OR
+    claim: 環境（Environment）に起因するブリッジ
+    tags:
+      - environment
+  - id: H_env_humidity
+    parent: G_environment
+    kind: claim
+    claim: 作業環境の湿度が 70%RH 以上の日（またはその翌日）に不良が集中する
+    rationale: 吸湿によるペースト粘度低下・崩れ。温湿度記録との突合せのみで判定できる。
+    falsification: 不良日と湿度データの突合せで、高湿度日の発生比率が <40% なら反証
+    prior: 0.15
+    cost:
+      runs: 1
+    tags:
+      - environment
+  - id: H_env_temp
+    parent: G_environment
+    kind: claim
+    claim: 室温が 20°C 未満の日（朝方・冬場）にペースト粘度が上がり印字不良（後工程でのブリッジ）が起きる
+    rationale: 週1回ペースは曜日・時間帯パターンに現れる可能性がある。
+    falsification: 不良発生時刻・室温の記録照合で、低温日の発生比率が <40% なら反証
+    prior: 0.1
+    cost:
+      runs: 1
+    tags:
+      - environment
+  # ---- OUT ----
+  - id: OUT
+    parent: G0
+    kind: question
+    outside: true
+    claim: ツリーに無い原因（設計・外注基板・前工程など、別カテゴリで追加）
+    prior: 0.1
+    cost:
+      runs: 10
+    tags:
+      - outside

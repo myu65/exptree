@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>solder-bridge</title>
+<style>body{margin:0;padding:20px;font-family:"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;background:#fff;color:#0f172a}
+.panel{border:1px solid #e2e8f0;border-radius:14px;padding:8px;overflow:auto}</style></head>
+<body><div class="panel"><svg xmlns="http://www.w3.org/2000/svg" width="1620" height="1120" viewBox="0 0 1620 1120" style="max-width:100%;height:auto" font-family="Segoe UI, Hiragino Sans, Yu Gothic, sans-serif">
+<rect x="0" y="0" width="1620" height="1120" fill="#ffffff"/>
+<text x="32" y="40" font-size="20" font-weight="700" fill="#0f172a">solder-bridge</text>
+<text x="32" y="62" font-size="12" fill="#64748b">6M フィッシュボーン — 葉の色=状態、P=確率、カードにホバーで根拠・反証・コスト</text>
+<line x1="30" y1="560" x2="1160" y2="560" stroke="#334155" stroke-width="3.2"/>
+<path d="M1160,560 L1194,546 L1194,574 Z" fill="#334155"/>
+<rect x="1190" y="390" width="400" height="340" rx="16" fill="#fff1f2" stroke="#e11d48" stroke-width="2.4"/>
+<path d="M1190,406 q0,-16 16,-16 h368 q16,0 16,16 v22 h-400 z" fill="#e11d48"/>
+<text x="1208" y="417" font-size="13" font-weight="700" fill="#ffffff">問題（ゴール）</text>
+<text x="1208" y="452" font-size="14" font-weight="700" fill="#881337">はんだブリッジ不良の発生（週1回ペース）</text>
+<text x="1208" y="477" font-size="11" fill="#9f1239">KPI: ブリッジ不良を 30日連続 0件にする（現状</text>
+<text x="1208" y="494" font-size="11" fill="#9f1239">約1件/週）</text>
+<text x="1208" y="523" font-size="13" fill="#334155">root P = <tspan font-weight="700" font-size="15">0.909</tspan></text>
+<text x="1208" y="547" font-size="12" fill="#334155">ツリー外 P = 0.10　葉 15 件</text>
+<line x1="360" y1="560" x2="230" y2="170" stroke="#7c3aed" stroke-width="2.4" opacity="0.6"/>
+<rect x="150" y="96" width="268.0" height="30" rx="8" fill="#7c3aed"/>
+<text x="284.0" y="116" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">人  Man (2)</text>
+<text x="154" y="148" font-size="11" font-weight="700" fill="#7c3aed">▸ 人（Man）に起因するブリッジ</text>
+<g><title>H_man_shift: 特定シフトの作業者でブリッジ発生が偏る（最大シフトの発生比率 ≥50%）
+P=0.15 (open)
+根拠: 交替直後の設定確認・手直しのばらつきを疑う。既存の不良記録だけで判定できる（最安）。
+反証: 過去6ヶ月の不良記録をシフト別に集計し、最大シフトの比率が &lt;50% なら反証
+コスト: 1  タグ: man</title>
+<rect x="160.0" y="176.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="160.0" y="176.0" width="4" height="30" rx="2" fill="#94a3b8"/>
+<text x="172.0" y="189.0" font-size="11" font-weight="700" fill="#0f172a">H_man_shift</text>
+<text x="410.0" y="189.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.15</text>
+<text x="172.0" y="201.0" font-size="10" fill="#475569">特定シフトの作業者でブリッジ発生が偏る（最大シ…</text>
+</g>
+<g><title>H_man_rework: 手はんだ修正作業の量が多く、修正箇所での二次ブリッジが ≥30% を占める
+P=0.10 (open)
+根拠: 修正時のフラックス・はんだ量過多は週次の作業量に依存しうる。
+反証: 不良基板の発生工程記録を分類し、修正起因が &lt;30% なら反証
+コスト: 1  タグ: man</title>
+<rect x="160.0" y="220.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="160.0" y="220.0" width="4" height="30" rx="2" fill="#94a3b8"/>
+<text x="172.0" y="233.0" font-size="11" font-weight="700" fill="#0f172a">H_man_rework</text>
+<text x="410.0" y="233.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.10</text>
+<text x="172.0" y="245.0" font-size="10" fill="#475569">手はんだ修正作業の量が多く、修正箇所での二次ブ…</text>
+</g>
+<line x1="660" y1="560" x2="530" y2="170" stroke="#ea580c" stroke-width="2.4" opacity="0.6"/>
+<rect x="450" y="96" width="268.0" height="30" rx="8" fill="#ea580c"/>
+<text x="584.0" y="116" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">設備  Machine (4)</text>
+<text x="454" y="148" font-size="11" font-weight="700" fill="#ea580c">▸ 設備（Machine）に起因するブリッジ</text>
+<g><title>H_machine_stencil: ステンシル開口の目詰まり・損傷が進行し、洗浄周期の後半にパテ印字量が不足する（洗浄直後比で印字高さ −20% 以上）
+P=0.25 (open)
+根拠: 週1回ペースの発生は洗浄周期との相関が典型。既存SPIデータで判定できる。
+反証: SPIデータで洗浄後経過時間と印字体積を比較し、差が &lt;10% なら反証
+コスト: 1  タグ: machine</title>
+<rect x="460.0" y="176.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="460.0" y="176.0" width="4" height="30" rx="2" fill="#94a3b8"/>
+<text x="472.0" y="189.0" font-size="11" font-weight="700" fill="#0f172a">H_machine_stenci</text>
+<text x="710.0" y="189.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.25</text>
+<text x="472.0" y="201.0" font-size="10" fill="#475569">ステンシル開口の目詰まり・損傷が進行し、洗浄周…</text>
+</g>
+<g><title>H_machine_printer: 印刷機のスキージ圧・速度が規格から外れている（規格値からの逸脱 ≥10%）
+P=0.15 (open)
+根拠: 設定変更履歴と実測で確認。安い確認で切り分けが効く。
+反証: 現在設定と規格票を照合し、全項目が規格内なら反証
+コスト: 1  タグ: machine</title>
+<rect x="460.0" y="220.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="460.0" y="220.0" width="4" height="30" rx="2" fill="#94a3b8"/>
+<text x="472.0" y="233.0" font-size="11" font-weight="700" fill="#0f172a">H_machine_printe</text>
+<text x="710.0" y="233.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.15</text>
+<text x="472.0" y="245.0" font-size="10" fill="#475569">印刷機のスキージ圧・速度が規格から外れている（…</text>
+</g>
+<g><title>H_machine_placement: 実装機の部品押付け圧が高く、隣接パッドのペーストが繋がる（押付け圧が規格上限超、かつ当該実装機の発生比率 ≥60%）
+P=0.10 (open)
+根拠: 機種・機ごとの偏りは不良記録から確認できる。
+反証: 実装機別の不良分布で最大機の比率が &lt;40% なら反証
+コスト: 2  タグ: machine</title>
+<rect x="460.0" y="264.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="460.0" y="264.0" width="4" height="30" rx="2" fill="#94a3b8"/>
+<text x="472.0" y="277.0" font-size="11" font-weight="700" fill="#0f172a">H_machine_placem</text>
+<text x="710.0" y="277.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.10</text>
+<text x="472.0" y="289.0" font-size="10" fill="#475569">実装機の部品押付け圧が高く、隣接パッドのペース…</text>
+</g>
+<g><title>H_machine_reflow: リフローの予熱区間温度が規格下限を下回り、ペースト崩れ（ブリッジ）が起きる
+P=0.10 (open)
+根拠: プロファイル測定は1板分で済むが板を消費するのでやや高コスト。
+反証: 板取り測定で予熱区間・ピーク・TALが全て規格内なら反証
+コスト: 3  タグ: machine</title>
+<rect x="460.0" y="308.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="460.0" y="308.0" width="4" height="30" rx="2" fill="#94a3b8"/>
+<text x="472.0" y="321.0" font-size="11" font-weight="700" fill="#0f172a">H_machine_reflow</text>
+<text x="710.0" y="321.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.10</text>
+<text x="472.0" y="333.0" font-size="10" fill="#475569">リフローの予熱区間温度が規格下限を下回り、ペー…</text>
+</g>
+<line x1="960" y1="560" x2="830" y2="170" stroke="#16a34a" stroke-width="2.4" opacity="0.6"/>
+<rect x="750" y="96" width="268.0" height="30" rx="8" fill="#16a34a"/>
+<text x="884.0" y="116" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">原料  Material (3)</text>
+<text x="754" y="148" font-size="11" font-weight="700" fill="#16a34a">▸ 原料（Material）に起因するブリッジ</text>
+<g><title>H_mat_paste: はんだペーストの粘度が管理範囲外（復温不足・開封後経過で規格範囲外）
+P=0.25 (open)
+根拠: ペースト管理は週次サイクル（冷蔵取出し・開封）と相関しやすい。
+反証: 不良発生日のペースト粘度測定値が規格内なら反証
+コスト: 1  タグ: material</title>
+<rect x="760.0" y="176.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="760.0" y="176.0" width="4" height="30" rx="2" fill="#94a3b8"/>
+<text x="772.0" y="189.0" font-size="11" font-weight="700" fill="#0f172a">H_mat_paste</text>
+<text x="1010.0" y="189.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.25</text>
+<text x="772.0" y="201.0" font-size="10" fill="#475569">はんだペーストの粘度が管理範囲外（復温不足・開…</text>
+</g>
+<g><title>H_mat_lot: 不良が特定のペーストロットまたは基板ロットに集中する（同一ロットで発生比率 ≥60%）
+P=0.15 (open)
+根拠: ロット相関は既存記録だけで確認できる（最安の切り分け）。
+反証: ロット別集計で最大ロットの比率が &lt;40% なら反証
+コスト: 1  タグ: material</title>
+<rect x="760.0" y="220.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="760.0" y="220.0" width="4" height="30" rx="2" fill="#94a3b8"/>
+<text x="772.0" y="233.0" font-size="11" font-weight="700" fill="#0f172a">H_mat_lot</text>
+<text x="1010.0" y="233.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.15</text>
+<text x="772.0" y="245.0" font-size="10" fill="#475569">不良が特定のペーストロットまたは基板ロットに集…</text>
+</g>
+<g><title>H_mat_wettability: 基板表面処理の潤れ性劣化でペーストが広がる（潤れ性試験の拡張率が規格下限未満）
+P=0.10 (open)
+根拠: 保管期間の長い基板で発生が偏るなら疑う。試験片での確認になる。
+反証: 不良ロット基板の拡張率試験が規格内なら反証
+コスト: 3  タグ: material</title>
+<rect x="760.0" y="264.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="760.0" y="264.0" width="4" height="30" rx="2" fill="#94a3b8"/>
+<text x="772.0" y="277.0" font-size="11" font-weight="700" fill="#0f172a">H_mat_wettabilit</text>
+<text x="1010.0" y="277.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.10</text>
+<text x="772.0" y="289.0" font-size="10" fill="#475569">基板表面処理の潤れ性劣化でペーストが広がる（潤…</text>
+</g>
+<line x1="360" y1="560" x2="230" y2="950" stroke="#2563eb" stroke-width="2.4" opacity="0.6"/>
+<rect x="150" y="996" width="268.0" height="30" rx="8" fill="#2563eb"/>
+<text x="284.0" y="1016" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">方法  Method (2)</text>
+<text x="154" y="978" font-size="11" font-weight="700" fill="#2563eb">▸ 方法（Method）に起因するブリッジ</text>
+<g><title>H_method_aperture: 細パッドのステンシル開口の面積比が 0.66 未満で印字が不安定（不良は特定基板型のみで発生）
+P=0.15 (open)
+根拠: 機種依存なら設計起因。不良記録の基板型分布で確認できる。
+反証: 不良の基板型分布が一律（最大型の比率 &lt;50%）なら反証
+コスト: 1  タグ: method</title>
+<rect x="160.0" y="918.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="160.0" y="918.0" width="4" height="30" rx="2" fill="#94a3b8"/>
+<text x="172.0" y="931.0" font-size="11" font-weight="700" fill="#0f172a">H_method_apertur</text>
+<text x="410.0" y="931.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.15</text>
+<text x="172.0" y="943.0" font-size="10" fill="#475569">細パッドのステンシル開口の面積比が 0.6…</text>
+</g>
+<g><title>H_method_profile: 印刷条件（スキージ速度・分離速度）の標準化ができておらず、条件変更日の翌日に不良が集中する（変更日翌日の発生比率 ≥50%）
+P=0.15 (open)
+根拠: 条件変更履歴と不良日付の突合せは既存データで完結する。
+反証: 変更日と不良日の相関がランダム（比率 &lt;30%）なら反証
+コスト: 1  タグ: method</title>
+<rect x="160.0" y="874.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="160.0" y="874.0" width="4" height="30" rx="2" fill="#94a3b8"/>
+<text x="172.0" y="887.0" font-size="11" font-weight="700" fill="#0f172a">H_method_profile</text>
+<text x="410.0" y="887.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.15</text>
+<text x="172.0" y="899.0" font-size="10" fill="#475569">印刷条件（スキージ速度・分離速度）の標準化がで…</text>
+</g>
+<line x1="660" y1="560" x2="530" y2="950" stroke="#0891b2" stroke-width="2.4" opacity="0.6"/>
+<rect x="450" y="996" width="268.0" height="30" rx="8" fill="#0891b2"/>
+<text x="584.0" y="1016" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">測定  Measurement (2)</text>
+<text x="454" y="978" font-size="11" font-weight="700" fill="#0891b2">▸ 測定・検出（Measurement）に起因…</text>
+<g><title>H_meas_criteria: 実不良率は不変で、検査基準・AOI閾値の変更により検出数だけが増えた（閾値変更日以降に検出数が ≥2倍）
+P=0.10 (open)
+根拠: 「週1回発生」が実態か検出側の変化かを最初に切る必要がある。記録照合のみで判定できる。
+反証: 閾値変更履歴と検出数推移を突合し、変更前後で検出数差が &lt;1.5倍 なら反証
+コスト: 1  タグ: measurement</title>
+<rect x="460.0" y="918.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="460.0" y="918.0" width="4" height="30" rx="2" fill="#94a3b8"/>
+<text x="472.0" y="931.0" font-size="11" font-weight="700" fill="#0f172a">H_meas_criteria</text>
+<text x="710.0" y="931.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.10</text>
+<text x="472.0" y="943.0" font-size="10" fill="#475569">実不良率は不変で、検査基準・AOI閾値の変更に…</text>
+</g>
+<g><title>H_meas_spi_off: SPI（印字体積検査）のアラーム基準が緩く、ブリッジにつながる体積偏差（±30%超）を検出できていない
+P=0.10 (open)
+根拠: SPIが機能していれば印刷起因のブリッジは流出前に止まるはず。
+反証: SPIアラーム設定が体積偏差 ±30% で運用されている記録があれば反証
+コスト: 1  タグ: measurement</title>
+<rect x="460.0" y="874.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="460.0" y="874.0" width="4" height="30" rx="2" fill="#94a3b8"/>
+<text x="472.0" y="887.0" font-size="11" font-weight="700" fill="#0f172a">H_meas_spi_off</text>
+<text x="710.0" y="887.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.10</text>
+<text x="472.0" y="899.0" font-size="10" fill="#475569">SPI（印字体積検査）のアラーム基準が緩く、ブ…</text>
+</g>
+<line x1="960" y1="560" x2="830" y2="950" stroke="#a16207" stroke-width="2.4" opacity="0.6"/>
+<rect x="750" y="996" width="268.0" height="30" rx="8" fill="#a16207"/>
+<text x="884.0" y="1016" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">環境  Environment (2)</text>
+<text x="754" y="978" font-size="11" font-weight="700" fill="#a16207">▸ 環境（Environment）に起因するブ…</text>
+<g><title>H_env_humidity: 作業環境の湿度が 70%RH 以上の日（またはその翌日）に不良が集中する
+P=0.15 (open)
+根拠: 吸湿によるペースト粘度低下・崩れ。温湿度記録との突合せのみで判定できる。
+反証: 不良日と湿度データの突合せで、高湿度日の発生比率が &lt;40% なら反証
+コスト: 1  タグ: environment</title>
+<rect x="760.0" y="918.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="760.0" y="918.0" width="4" height="30" rx="2" fill="#94a3b8"/>
+<text x="772.0" y="931.0" font-size="11" font-weight="700" fill="#0f172a">H_env_humidity</text>
+<text x="1010.0" y="931.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.15</text>
+<text x="772.0" y="943.0" font-size="10" fill="#475569">作業環境の湿度が 70%R…</text>
+</g>
+<g><title>H_env_temp: 室温が 20°C 未満の日（朝方・冬場）にペースト粘度が上がり印字不良（後工程でのブリッジ）が起きる
+P=0.10 (open)
+根拠: 週1回ペースは曜日・時間帯パターンに現れる可能性がある。
+反証: 不良発生時刻・室温の記録照合で低温日の集中が見えなければ反証
+コスト: 1  タグ: environment</title>
+<rect x="760.0" y="874.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="760.0" y="874.0" width="4" height="30" rx="2" fill="#94a3b8"/>
+<text x="772.0" y="887.0" font-size="11" font-weight="700" fill="#0f172a">H_env_temp</text>
+<text x="1010.0" y="887.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.10</text>
+<text x="772.0" y="899.0" font-size="10" fill="#475569">室温が 20°…</text>
+</g>
+<circle cx="32" cy="1086" r="5" fill="#94a3b8"/>
+<text x="42" y="1090" font-size="11" fill="#475569">open (未解決)</text>
+<circle cx="182" cy="1086" r="5" fill="#16a34a"/>
+<text x="192" y="1090" font-size="11" fill="#475569">supported (支持)</text>
+<circle cx="332" cy="1086" r="5" fill="#dc2626"/>
+<text x="342" y="1090" font-size="11" fill="#475569">refuted (反証)</text>
+<circle cx="482" cy="1086" r="5" fill="#d97706"/>
+<text x="492" y="1090" font-size="11" fill="#475569">inconclusive (保留)</text>
+<circle cx="632" cy="1086" r="5" fill="#cbd5e1"/>
+<text x="642" y="1090" font-size="11" fill="#475569">pruned (剪定)</text>
+</svg></div></body></html>
