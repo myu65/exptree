@@ -196,6 +196,24 @@ def _cmd_ledger(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_infer(args: argparse.Namespace) -> int:
+    from . import bn
+
+    tree = Tree.load(args.tree)
+    ev: dict[str, bool] = {}
+    for part in (args.evidence or "").split(","):
+        part = part.strip()
+        if not part:
+            continue
+        k, _, v = part.partition("=")
+        ev[k.strip()] = v.strip().lower() in ("true", "1", "yes", "t", "supported")
+    if args.json:
+        print(json.dumps(bn.infer(tree, ev), ensure_ascii=False, indent=1))
+    else:
+        print(bn.explain(tree, ev))
+    return 0
+
+
 def _cmd_doe(args: argparse.Namespace) -> int:
     from . import doe as D
     if args.factorial:
@@ -396,6 +414,12 @@ def build_parser() -> argparse.ArgumentParser:
     p2.add_argument("uri")
     p2.add_argument("--root", default="data/blobs")
     p2.set_defaults(func=_cmd_blob)
+
+    s = sub.add_parser("infer", help="exact Bayesian inference with evidence (explains away)")
+    s.add_argument("tree")
+    s.add_argument("--evidence", default="", help='e.g. "H_pH=false,H_salt=true"')
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=_cmd_infer)
 
     s = sub.add_parser("doe", help="DoE-lite: sample size from effect/sd, full factorial tables")
     s.add_argument("--effect", type=float, default=None)
