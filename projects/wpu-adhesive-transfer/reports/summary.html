@@ -1,0 +1,78 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>summary: wpu-adhesive-transfer</title><style>
+body{font-family:'Segoe UI','Hiragino Sans','Yu Gothic',sans-serif;margin:0;background:#f8fafc;color:#0f172a}
+.wrap{max-width:1000px;margin:0 auto;padding:20px}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:14px;margin:22px 0 8px;color:#334155;border-left:4px solid #2563eb;padding-left:8px}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.kpi{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;min-width:110px}
+.kpi span{display:block;font-size:11px;color:#64748b}
+.kpi b{font-size:18px}
+.layers{display:flex;gap:10px;flex-wrap:wrap}
+.layer{flex:1;min-width:160px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px}
+.layer .st{font-weight:700}
+.ok{color:#16a34a}.ng{color:#dc2626}.op{color:#475569}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid #eef2f7;text-align:left;vertical-align:top}
+th{background:#f1f5f9;font-size:12px;color:#334155}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.note{color:#64748b;font-size:12px}
+</style></head><body><div class="wrap">
+<h1>wpu-adhesive-transfer — サマリ</h1>
+<div class="note">移管後水系PU接着剤の高温高湿接着強度低下の原因を特定し、湿熱後7.0 MPa以上の対策を期限内に確立できる</div>
+<div class="kpis">
+<div class="kpi"><span>root P</span><b>0.85</b></div>
+<div class="kpi"><span>状態</span><b>stop</b></div>
+<div class="kpi"><span>期待コスト</span><b>0.00</b></div>
+<div class="kpi"><span>ツリー外 P</span><b>0.00</b></div>
+<div class="kpi"><span>実験</span><b>69</b></div>
+</div>
+<div class="note">KPI: 湿熱後（85℃/85%RH×168h）引張せん断 ≥7.0 MPa（顧客合格基準、Al A5052/アルカリ脱脂/膜厚25µm/80℃×10min/23℃50%RH×48h養生）。初期 ≥7.5 MPa。旧品 7.5〜7.7 MPa、移管品 2.8〜4.1 MPa、初期は両者 8.4〜8.7 MPa</div>
+<div class="note">停止理由: root supported (P=0.851)</div>
+<h2>root P の推移</h2>
+<svg width="320" height="70" viewBox="0 0 320 70"><polyline points="10.0,55.6 37.3,55.6 64.5,50.5 91.8,43.7 119.1,34.6 146.4,37.2 173.6,38.2 200.9,34.1 228.2,34.1 255.5,34.8 282.7,34.8 310.0,16.0" fill="none" stroke="#2563eb" stroke-width="2"/><line x1="10" y1="10.7" x2="310" y2="10.7" stroke="#94a3b8" stroke-dasharray="3 3"/><text x="10" y="12" font-size="10" fill="#64748b">root P（最後 0.85）</text></svg>
+<h2>次の実験（最小順）</h2><table><thead><tr><th>#</th><th>ノード</th><th>P</th><th>コスト</th><th>スコア</th><th>主張</th></tr></thead><tbody>
+</tbody></table>
+<h2>実験のタイムライン</h2><table><thead><tr><th>ts</th><th>id</th><th>仮説</th><th>判定</th><th>LR</th><th>メモ</th></tr></thead><tbody>
+<tr><td class="mono">12-29T23:35</td><td class="mono">E-030</td><td class="mono">F_feed</td><td>{&#x27;verdict&#x27;: &#x27;inconclusive&#x27;, &#x27;lr&#x27;: None}</td><td class="num"></td><td>P1(0.4%/0.13)を追認。P4はDay14、湿熱はDay23-24。</td></tr>
+<tr><td class="mono">12-29T23:35</td><td class="mono">E-031</td><td class="mono">M_hydrolysis</td><td>{&#x27;verdict&#x27;: &#x27;refuted&#x27;, &#x27;lr&#x27;: 0.1}</td><td class="num"></td><td>E-02: 加水分解反証（Mn・FTIRカルボニルに変化なし）</td></tr>
+<tr><td class="mono">12-29T23:35</td><td class="mono">E-032</td><td class="mono">H_ion</td><td>{&#x27;verdict&#x27;: &#x27;refuted&#x27;, &#x27;lr&#x27;: 0.2}</td><td class="num"></td><td>E-10: 導電率上昇分は洗剤由来のNa/ケイ酸塩 → H_contamへ統合</td></tr>
+<tr><td class="mono">12-29T23:35</td><td class="mono">E-033</td><td class="mono">H_contam</td><td>{&#x27;verdict&#x27;: &#x27;inconclusive&#x27;, &#x27;lr&#x27;: 8.0}</td><td class="num"></td><td>判断更新（E-10）: p 0.040→0.250</td></tr>
+<tr><td class="mono">12-29T23:35</td><td class="mono">E-034</td><td class="mono">H_feed</td><td>{&#x27;verdict&#x27;: &#x27;supported&#x27;, &#x27;lr&#x27;: 3.0}</td><td class="num"></td><td>E-11 用量反応 / p 0.941→0.979</td></tr>
+<tr><td class="mono">12-29T23:35</td><td class="mono">E-035</td><td class="mono">M_hydration</td><td>{&#x27;verdict&#x27;: &#x27;supported&#x27;, &#x27;lr&#x27;: 60.0}</td><td class="num"></td><td>E-02 吸湿 / p 0.300→0.963</td></tr>
+<tr><td class="mono">12-29T23:35</td><td class="mono">E-036</td><td class="mono">M_interface</td><td>{&#x27;verdict&#x27;: &#x27;supported&#x27;, &#x27;lr&#x27;: 80.0}</td><td class="num"></td><td>E-02 界面剥離 / p 0.200→0.952</td></tr>
+<tr><td class="mono">12-29T23:40</td><td class="mono">E-037</td><td class="mono">H_agg, H_contam, F_feed, F_neutral</td><td>{&#x27;verdict&#x27;: &#x27;inconclusive&#x27;, &#x27;lr&#x27;: None}</td><td class="num"></td><td>単独変更はいずれも7.0未満。すすぎ3回は粗粒不変でも界面剥離31%・5.20MPaまで改善。</td></tr>
+<tr><td class="mono">12-29T23:40</td><td class="mono">E-038</td><td class="mono">F_feed, H_contam</td><td>{&#x27;verdict&#x27;: &#x27;inconclusive&#x27;, &#x27;lr&#x27;: None}</td><td class="num"></td><td>パイロットでもラボと同傾向。P1は7.0未満で実機試験は見送り。</td></tr>
+<tr><td class="mono">12-29T23:40</td><td class="mono">E-039</td><td class="mono">F_feed</td><td>{&#x27;verdict&#x27;: &#x27;inconclusive&#x27;, &#x27;lr&#x27;: None}</td><td class="num"></td><td>25分は30分（L2 6.00）と同等。給水時間だけでは不足。</td></tr>
+<tr><td class="mono">12-29T23:40</td><td class="mono">E-040</td><td class="mono">F_combo</td><td>{&#x27;verdict&#x27;: &#x27;inconclusive&#x27;, &#x27;lr&#x27;: None}</td><td class="num"></td><td>P1/P3/P4の初期指標は再現（粗粒0.3-0.4%）。湿熱はDay23-24。</td></tr>
+<tr><td class="mono">12-29T23:40</td><td class="mono">E-041</td><td class="mono">H_agg</td><td>{&#x27;verdict&#x27;: &#x27;refuted&#x27;, &#x27;lr&#x27;: 0.08}</td><td class="num"></td><td>E-08/E-09/E-11: 給水30分で粗粒を下げても L2 6.00 / P1 5.60 / L6 5.70 MPa で7.0未満（事前反証条件） / p 0.350→0.041</td></tr>
+<tr><td class="mono">12-29T23:40</td><td class="mono">E-042</td><td class="mono">H_contam</td><td>{&#x27;verdict&#x27;: &#x27;refuted&#x27;, &#x27;lr&#x27;: 0.1}</td><td class="num"></td><td>E-08 L3 5.20 / E-09 P2 4.82 MPa（すすぎ3回で導電率は下がるが7.0未満）→ 残渣単独では主因でない / p 0.250→0.032</td></tr>
+<tr><td class="mono">12-29T23:40</td><td class="mono">E-043</td><td class="mono">F_feed</td><td>{&#x27;verdict&#x27;: &#x27;refuted&#x27;, &#x27;lr&#x27;: 0.05}</td><td class="num"></td><td>E-09 P1 5.60 MPa（給水30分の20kg品が7.0未満）→ 給水変更単独では対策として不足 / p 0.500→0.048</td></tr>
+<tr><td class="mono">12-29T23:40</td><td class="mono">E-044</td><td class="mono">F_neutral</td><td>{&#x27;verdict&#x27;: &#x27;refuted&#x27;, &#x27;lr&#x27;: 0.1}</td><td class="num"></td><td>E-08 L4 旧ポリオール 3.60 MPa（L1 3.48 と同等）→ 原料・中和度系の変更では直らない / p 0.300→0.041</td></tr>
+<tr><td class="mono">12-29T23:46</td><td class="mono">E-045</td><td class="mono">H_two, F_combo, F_add</td><td>{&#x27;verdict&#x27;: &#x27;inconclusive&#x27;, &#x27;lr&#x27;: None}</td><td class="num"></td><td>併施でも6.40（7.0未満）。界面剥離は24%まで低下（対照59%、A12%）。架橋剤L9は6.82で最も近いが貯蔵安定性に懸念。</td></tr>
+<tr><td class="mono">12-29T23:46</td><td class="mono">E-046</td><td class="mono">H_two, F_combo</td><td>{&#x27;verdict&#x27;: &#x27;inconclusive&#x27;, &#x27;lr&#x27;: None}</td><td class="num"></td><td>パイロットでも6.12で不合格。実機試験は承認不可。</td></tr>
+<tr><td class="mono">12-29T23:46</td><td class="mono">E-047</td><td class="mono">H_two</td><td>{&#x27;verdict&#x27;: &#x27;inconclusive&#x27;, &#x27;lr&#x27;: None}</td><td class="num"></td><td>給水30分の改善は再現するが7.0未達。</td></tr>
+<tr><td class="mono">12-29T23:46</td><td class="mono">E-048</td><td class="mono">M_hydration</td><td>{&#x27;verdict&#x27;: &#x27;inconclusive&#x27;, &#x27;lr&#x27;: None}</td><td class="num"></td><td>L2は粗粒・PDIが旧品並みでも吸水率4.9%（Aの2倍）。粒径・導電率で説明できない親水構造の差が残る。</td></tr>
+<tr><td class="mono">12-29T23:46</td><td class="mono">E-049</td><td class="mono">H_two</td><td>{&#x27;verdict&#x27;: &#x27;refuted&#x27;, &#x27;lr&#x27;: 0.04}</td><td class="num"></td><td>E-16 L7 6.40 / E-17 P5 6.12 MPa：給水30分＋すすぎ3回の併施でも7.0未満（事前反証条件） / p 0.550→0.047</td></tr>
+<tr><td class="mono">12-29T23:46</td><td class="mono">E-050</td><td class="mono">F_combo</td><td>{&#x27;verdict&#x27;: &#x27;refuted&#x27;, &#x27;lr&#x27;: 0.05}</td><td class="num"></td><td>E-16 L7 6.40 / E-17 P5 6.12 MPa（7.0未満） / p 0.450→0.039</td></tr>
+<tr><td class="mono">12-29T23:46</td><td class="mono">E-051</td><td class="mono">F_add</td><td>{&#x27;verdict&#x27;: &#x27;refuted&#x27;, &#x27;lr&#x27;: 0.08}</td><td class="num"></td><td>E-16 L9 6.82 MPa（12分・すすぎ2回＋カルボジイミド3wt%、1/5本合格、24hで粘度+12%）→ 単独条件では反証 / p 0.350→0.041</td></tr>
+<tr><td class="mono">12-29T23:51</td><td class="mono">E-052</td><td class="mono">H_mono, H_rxn, H_n2, H_water_toc</td><td>{&#x27;verdict&#x27;: &#x27;inconclusive&#x27;, &#x27;lr&#x27;: None}</td><td class="num"></td><td>鎖延長剤の添加時間 18→4分、低温の循環戻り(18-22℃)と添加の重複を発見。B-02は重複2.8分・戻り22.4℃で唯一4.10MPa.</td></tr>
+<tr><td class="mono">12-29T23:51</td><td class="mono">E-053</td><td class="mono">H_mono, H_rxn</td><td>{&#x27;verdict&#x27;: &#x27;inconclusive&#x27;, &#x27;lr&#x27;: None}</td><td class="num"></td><td>平均組成は同じ。低分子側の分布と水抽出成分がB・L7で多い。L7は無機成分が減っても有機抽出成分が残る。TOCは両者低く用水の有機物は否定。</td></tr>
+<tr><td class="mono">12-29T23:51</td><td class="mono">E-054</td><td class="mono">H_mono</td><td>{&#x27;verdict&#x27;: &#x27;inconclusive&#x27;, &#x27;lr&#x27;: 5.0}</td><td class="num"></td><td>E-20/E-21: 鎖延長剤投入 旧18分（細く手動）→新4分（自動計量）。水抽出 6.5/4.7% vs 1.8%、GPC低分子画分 23.1/17.6% vs 5.2%。標準書に添加時間の規定なし / p 0.20</td></tr>
+<tr><td class="mono">12-29T23:51</td><td class="mono">E-055</td><td class="mono">H_rxn</td><td>{&#x27;verdict&#x27;: &#x27;inconclusive&#x27;, &#x27;lr&#x27;: 2.5}</td><td class="num"></td><td>E-20: 外部循環戻り 18.7–22.4℃ と槽内32℃の差。重複時間 B-01 4.0分/B-03 4.0分/B-02 2.8分。混合時間 旧35秒→新95秒。B-02は重複最短・戻り最高で新ライン内最良(4.10</td></tr>
+<tr><td class="mono">12-29T23:51</td><td class="mono">E-056</td><td class="mono">H_n2</td><td>{&#x27;verdict&#x27;: &#x27;inconclusive&#x27;, &#x27;lr&#x27;: 0.5}</td><td class="num"></td><td>E-20: 設備メーカーは連続N2を雰囲気安定化目的と回答、反応工程の変更意図なし。NMR平均組成も同じ / p 0.150→0.081</td></tr>
+<tr><td class="mono">12-29T23:51</td><td class="mono">E-057</td><td class="mono">H_water_toc</td><td>{&#x27;verdict&#x27;: &#x27;refuted&#x27;, &#x27;lr&#x27;: 0.25}</td><td class="num"></td><td>E-21: TOC 旧0.18 / RO 0.24 mg/L で差なし。用水の有機物・コロイドは否定 / p 0.100→0.027</td></tr>
+<tr><td class="mono">12-29T23:58</td><td class="mono">E-058</td><td class="mono">H_rxn</td><td>{&#x27;verdict&#x27;: &#x27;inconclusive&#x27;, &#x27;lr&#x27;: None}</td><td class="num"></td><td>L7は4分×21-24℃の低温戻り条件。2x2の(4分×32℃)セルが欠落。L11を4分×32℃に変更、L14はL13独立バッチ。</td></tr>
+<tr><td class="mono">12-30T00:04</td><td class="mono">E-059</td><td class="mono">H_mono, H_rxn, F_root</td><td>{&#x27;verdict&#x27;: &#x27;supported&#x27;, &#x27;lr&#x27;: None}</td><td class="num"></td><td>添加時間・戻り温度いずれの単独変更でも合格。両方で旧品相当(L13+L14平均7.57、10/10)。交互作用は不明（L7は代理条件）。</td></tr>
+<tr><td class="mono">12-30T00:04</td><td class="mono">E-060</td><td class="mono">F_root</td><td>{&#x27;verdict&#x27;: &#x27;supported&#x27;, &#x27;lr&#x27;: None}</td><td class="num"></td><td>旧品相当(7.50)、5/5合格。処方変更なし。実機最短Day53、湿熱Day63見込み。サイクル+35-40分。</td></tr>
+<tr><td class="mono">12-30T00:04</td><td class="mono">E-061</td><td class="mono">M_hydration</td><td>{&#x27;verdict&#x27;: &#x27;inconclusive&#x27;, &#x27;lr&#x27;: None}</td><td class="num"></td><td>局所化学構造の不均一（B38%、L7 31% vs A12%）。L9は吸水率低いが初期Tg -16.2℃で別構造。</td></tr>
+<tr><td class="mono">12-30T00:04</td><td class="mono">E-062</td><td class="mono">H_mono</td><td>{&#x27;verdict&#x27;: &#x27;supported&#x27;, &#x27;lr&#x27;: 30.0}</td><td class="num"></td><td>E-24: 添加18分のL12 7.22 / L13 7.60 / L14 7.54（4分のL7 6.40）。水抽出 4.7→1.8-2.2%、低分子画分 17.6→5.4-7.2% / p 0.556→0.974</td></tr>
+<tr><td class="mono">12-30T00:04</td><td class="mono">E-063</td><td class="mono">H_rxn</td><td>{&#x27;verdict&#x27;: &#x27;supported&#x27;, &#x27;lr&#x27;: 20.0}</td><td class="num"></td><td>E-24: 戻り32℃のL11 7.12 / L13 7.60 / L14 7.54（低温のL7 6.40）。界面剥離 24→11-13% / p 0.574→0.964</td></tr>
+<tr><td class="mono">12-30T00:04</td><td class="mono">E-064</td><td class="mono">F_root</td><td>{&#x27;verdict&#x27;: &#x27;supported&#x27;, &#x27;lr&#x27;: 40.0}</td><td class="num"></td><td>E-24 L13 7.60 / L14 7.54 / E-25 P6 7.50（20kg、5/5合格、処方変更なし） / p 0.400→0.964</td></tr>
+<tr><td class="mono">12-30T00:12</td><td class="mono">E-065</td><td class="mono">F_min_chain, F_min_feed</td><td>{&#x27;verdict&#x27;: &#x27;supported&#x27;, &#x27;lr&#x27;: None}</td><td class="num"></td><td>鎖延長条件のみの修正で合格。給水・すすぎは不用（既存の12分・2回でも7.50）。</td></tr>
+<tr><td class="mono">12-30T00:12</td><td class="mono">E-066</td><td class="mono">M_hydration, F_root</td><td>{&#x27;verdict&#x27;: &#x27;supported&#x27;, &#x27;lr&#x27;: None}</td><td class="num"></td><td>修正品は吸水率2.4-2.6%、Tg −21.3〜−21.7℃で旧品水準（2.3%、−21.1℃）に回復。</td></tr>
+<tr><td class="mono">12-30T00:12</td><td class="mono">E-067</td><td class="mono">F_root</td><td>{&#x27;verdict&#x27;: &#x27;supported&#x27;, &#x27;lr&#x27;: None}</td><td class="num"></td><td>実機1バッチで15/15合格（7.44-7.46）。M1相当の実機試験はDay68、湿熱Day78。</td></tr>
+<tr><td class="mono">12-30T00:12</td><td class="mono">E-068</td><td class="mono">F_min_chain</td><td>{&#x27;verdict&#x27;: &#x27;supported&#x27;, &#x27;lr&#x27;: 60.0}</td><td class="num"></td><td>E-27 M1（給水12分・すすぎ2回・鎖延長18分・戻り32℃）7.50 MPa 5/5、吸水率2.6%、Tg-21.7 → 鎖延長のみで合格 / p 0.300→0.963</td></tr>
+<tr><td class="mono">12-30T00:12</td><td class="mono">E-069</td><td class="mono">F_min_feed</td><td>{&#x27;verdict&#x27;: &#x27;supported&#x27;, &#x27;lr&#x27;: 60.0}</td><td class="num"></td><td>E-27 M2（給水30分・すすぎ2回・鎖延長18分・戻り32℃）7.54 MPa 5/5 / p 0.350→0.970</td></tr>
+</tbody></table>
+</div></body></html>

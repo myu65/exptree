@@ -1,0 +1,440 @@
+project: wpu-adhesive-transfer
+goal:
+  id: R
+  claim: 移管後水系PU接着剤の高温高湿接着強度低下の原因を特定し、湿熱後7.0 MPa以上の対策を期限内に確立できる
+  kpi: "湿熱後（85℃/85%RH×168h）引張せん断 ≥7.0 MPa（顧客合格基準、Al A5052/アルカリ脱脂/膜厚25µm/80℃×10min/23℃50%RH×48h養生）。初期 ≥7.5 MPa。旧品 7.5〜7.7 MPa、移管品 2.8〜4.1 MPa、初期は両者 8.4〜8.7 MPa"
+cost_unit:
+  days: 1
+  runs: 1
+  money_jpy: 50000
+leak: 0.0
+threshold_hi: 0.95
+threshold_lo: 0.05
+nodes:
+  - id: R
+    claim: 移管後品の高温高湿強度低下の原因を特定し湿熱後7.0 MPa以上の対策を確立できる
+    kind: question
+    logic: AND
+    rationale: 評価系の妥当性（PRE）× 移管で変わった因子（ROOT）× 直接機構（CAUSE）× 効く対策（FIX）が全部そろって初めて達成。記録上は配合・条件同一なので、記録に残らない実効差と検査の盲点を先に潰す。
+    status: supported
+  - id: PRE
+    claim: 湿熱促進後の接着強度評価系は妥当で、移管品の低下は再現できる
+    kind: assumption
+    prior: 0.9917355371900827
+    cost:
+      money_jpy: 0.0
+      days: 1.0
+      runs: 1.0
+    falsification: "同一試験（JIS K 6850、60℃/90%RH×500h）で旧品と移管品の強度差が 0.5 MPa 未満なら反証（不良が再現しない）"
+    rationale: "E-01: 自社再現 A-02 8.62→7.60 MPa（88.2%）、B-01 8.48→2.78 MPa（32.8%）、SD 0.13–0.19。顧客報告と一致、槽の温湿度逸脱なし。"
+    status: supported
+    tags:
+      - measurement
+    parent: R
+  - id: ROOT
+    claim: 移管で実質的に変わった因子（6M）を特定できる
+    kind: question
+    logic: OR
+    rationale: 製造部門の主張（配合・条件は従来同一）が正しければ、差は『記録に残らない実効値』か『移管で切り替わった購入品・水・設備』にある。
+    status: supported
+    parent: R
+  - id: CH_MAT
+    claim: 原材料・水の実質変化が移管で生じた
+    kind: question
+    logic: OR
+    rationale: 移管に伴い購入先・ロット・ユーティリティ（用水）が変わっていないかを材料側から潰す。
+    status: pruned
+    parent: ROOT
+  - id: OUT_CH_MAT
+    claim: 上記以外の材料要因（添加剤グレード・消泡剤・防腐剤など）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 3.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。支持されたら材料の個別仮説を追加する。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: CH_MAT
+  - id: CH_PROC
+    claim: 反応・分散工程の実効条件の差が残差を生む
+    kind: question
+    logic: OR
+    rationale: 設定値が同じでも装置が変われば実効値（せん断・熱履歴・清浄度）は変わる。移管の典型。
+    status: supported
+    parent: ROOT
+  - id: OUT_CH_PROC
+    claim: 上記以外のプロセス要因（脱泡・ろ過・攪拌順序・添加速度）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 3.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: CH_PROC
+  - id: H_rxn
+    claim: 外部循環の低温戻り（18–22℃）が鎖延長中の槽内を局所冷却し重合が不均一になる
+    kind: claim
+    prior: 0.9641873278236914
+    cost:
+      money_jpy: 0.0
+      days: 4.0
+      runs: 2.0
+    falsification: 循環戻りを32℃にしたL13の吸水率が L7 比 0.5pt 未満の低下かつ湿熱後強度が 7.0 MPa 未満なら反証
+    rationale: "E-20/E-24: 外部循環の戻り 18.7–22.4℃（旧: 外部循環なし）を32℃に管理すると L11 7.12 / L13 7.60 / L14 7.54。添加時間18分と戻り32℃のいずれか片方でも合格、両方で余裕最大（L13/L14 7.57 vs 旧7.57）。実機でも管理可能（B-R01 30.2–32.8℃）。"
+    status: supported
+    tags:
+      - machine
+    parent: CH_PROC
+  - id: H_n2
+    claim: 連続N2供給（旧は開始時のみ）が反応組成・気液平衡を変える
+    kind: claim
+    prior: 0.0810810810810811
+    cost:
+      money_jpy: 0.0
+      days: 4.0
+      runs: 2.0
+    falsification: N2供給をバッチ開始時のみに変えた試作の吸水率・湿熱後強度が L7 と差 0.5pt / 0.3 MPa 未満なら反証
+    rationale: "E-20: 設備メーカーは雰囲気安定化目的と回答。E-21 NMR平均組成・Mnに差なし。prior 0.075に低下。"
+    status: pruned
+    tags:
+      - machine
+    parent: CH_PROC
+  - id: H_mono
+    claim: 鎖延長剤の添加時間が旧18分→新4分に短縮され重合が不均一になる
+    kind: claim
+    prior: 0.974025974025974
+    cost:
+      money_jpy: 0.0
+      days: 4.0
+      runs: 2.0
+    falsification: 鎖延長剤の添加時間を18分に戻したL13の吸水率が L7 比 0.5pt 未満の低下かつ湿熱後強度が 7.0 MPa 未満なら反証
+    rationale: "E-24/E-27/E-28/E-29: 鎖延長18分・戻り32℃で L13 7.60 / L14 7.54 / P6 7.50 / M1 7.50 / M2 7.54、実機B-R01 7.45（15/15）。単独変更 L11 7.12・L12 7.22 でも合格。水抽出は L7 4.7%→1.8-2.2%、低分子画分 17.6%→5.4-6.3%、吸水率 4.5%→2.4-2.6%、Tg -24→-21.4。→ 根本原因（必要条件かつ主要因）。"
+    status: supported
+    tags:
+      - method
+    parent: CH_PROC
+  - id: CH_ENV
+    claim: 環境・保管の変化が低下を生む
+    kind: question
+    logic: OR
+    rationale: 『出荷検査異常なし』と『顧客で低下』の両立を説明する軸。検査の盲点もここ。
+    status: pruned
+    parent: ROOT
+  - id: H_customer
+    claim: 顧客側の条件変化（被着体ロット・表面処理・塗布量・養生）が低下を生む
+    kind: claim
+    prior: 0.013452914798206277
+    cost:
+      money_jpy: 0.0
+      days: 1.0
+      runs: 0.0
+    falsification: 旧品を同一顧客条件で試験して7.0 MPa 以上なら反証
+    rationale: "E-04: 顧客側に直近半年の変更なし（被着体購入先・表面処理剤・接着工程・評価条件）。旧品A-01〜03は同一条件で 7.5–7.7 MPa（合格≥7.0）。被着体ロット差のみ残る。"
+    status: refuted
+    tags:
+      - method
+    parent: CH_ENV
+  - id: H_shipping
+    claim: 輸送・保管（コンテナ高温・凍結）で分散が劣化する
+    kind: claim
+    prior: 0.08
+    cost:
+      money_jpy: 0.0
+      days: 2.0
+      runs: 1.0
+    falsification: 受入時の分散粒径・粘度が規格内で、冷蔵輸送ロットの湿熱後強度が 7.0 MPa 以上なら反証
+    rationale: "E-00: 保管温度は旧新とも20–25℃。E-08/E-09: ラボ・パイロットの試作条件の違いだけで粗粒が 0.3%↔1.2% と変わる。輸送・保管での説明は不要。"
+    status: pruned
+    tags:
+      - environment
+    parent: CH_ENV
+  - id: OUT_CH_ENV
+    claim: 上記以外の環境・検査要因（試験方法の違い・測定者差など）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 2.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: CH_ENV
+  - id: OUT_ROOT
+    claim: ツリーに無い移管因子（規格・図面の読み替え、設備仕様差など）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 3.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。支持されたら拡張する。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: ROOT
+  - id: CH_MAN
+    claim: 移管時の人・引き継ぎの変化が実効条件を変えた
+    kind: question
+    logic: OR
+    rationale: 移管では作業標準書に書かれない暗黙手順（添加速度・攪拌時間・脱泡・洗浄）が落ちやすい。記録の差分で机上確認できる。
+    status: supported
+    parent: R
+  - id: H_handover
+    claim: 暗黙手順（水添加の様子見・途中停止・すすぎ）の引き継ぎ漏れが実効条件を変えた
+    kind: claim
+    prior: 0.39823008849557523
+    cost:
+      money_jpy: 0.0
+      days: 1.0
+      runs: 0.0
+    falsification: 移管前後の作業標準書・日報・バッチ記録の手順項目差分が 0 件なら反証
+    rationale: "E-06/E-08: 逸脱の実体は分散水の添加手順（旧: 液状態を見て手動・途中停止・25–40分／新: 自動一定12分）。H_feed に集約して検証中。すすぎ2回は導電率にのみ効き、粗粒には効かない（L3/P2）。"
+    status: pruned
+    tags:
+      - man
+    parent: CH_MAN
+  - id: OUT_CH_MAN
+    claim: 上記以外の人的要因（熟練度・シフト差・教育）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 2.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: CH_MAN
+  - id: H_feed
+    claim: 分散水の自動供給12分が旧の手動25–40分より速く粗粒を生む
+    kind: claim
+    prior: 0.9794437726723095
+    cost:
+      money_jpy: 0.0
+      days: 2.0
+      runs: 1.0
+    falsification: 給水時間を12/20/25/30分で振った試作の1µm超画分の差が 0.3pt 未満なら反証
+    rationale: "E-20/E-24/E-27: 給水12/20/25/30分で粗粒 0.9/0.6/0.4/0.3% の用量反応を確認（粗粒は確かに給水速度で決まる）。ただし E-27 M1（給水12分のまま・鎖延長修正）で湿熱7.50 MPa・吸水率2.6% に到達したため、粗粒・導電率の変化は湿熱強度の必要条件でも十分条件でもない。給水速度・すすぎ回数は『増幅条件』であり根本原因ではない。"
+    status: supported
+    tags:
+      - man
+    parent: CH_MAN
+  - id: CAUSE
+    claim: 湿熱強度低下の直接機構は「吸湿・可塑化（可逆部）」と「界面剥離（不可逆部）」の両方で説明できる
+    kind: question
+    logic: AND
+    rationale: "E-02: 吸水率 A2.3% / B6.8%、Tg A -18.2→-21.1 / B -18.6→-27.4（乾燥戻しで -18.8/-20.1）、乾燥戻しの強度回復 A+0.24 / B+2.18 MPa（Bは4.96で7.0未満）、界面剥離率 湿熱 A12% / B64%（乾燥戻し後 B38%）。可逆部（吸湿・可塑化）と不可逆部（界面剥離）の両方が必要なので AND に変更。"
+    status: supported
+    parent: R
+  - id: M_hydration
+    claim: 親水基（カルボン酸塩・親水鎖・界面活性剤）が吸水膨潤し凝集力が落ちる
+    kind: claim
+    prior: 0.9625668449197861
+    cost:
+      money_jpy: 0.0
+      days: 2.0
+      runs: 1.0
+    falsification: "湿熱後皮膜の吸水率が 1% 未満なら反証"
+    rationale: "E-16/自由塗膜: 吸水率 A2.3 / B6.8 / L2 4.9 / L3 6.1%、湿熱後Tg A-21.1 / B-27.4 / L2-24.6 / L3-26.5℃。粗粒・導電率を旧品水準にしても吸水率はAの2倍以上で、粒径・導電率で説明できない親水構造の差が残る。"
+    status: supported
+    tags:
+      - material
+    parent: CAUSE
+  - id: M_interface
+    claim: 界面の水和・被着体表面処理層の劣化で界面剥離が起きる
+    kind: claim
+    prior: 0.9523809523809523
+    cost:
+      money_jpy: 0.0
+      days: 3.0
+      runs: 1.0
+    falsification: "湿熱後の破壊モードが凝集破壊のまま（界面剥離率 20% 未満）なら反証"
+    rationale: "E-02: 界面剥離面積率 常態 A5%/B7% → 湿熱 A12%/B64% → 乾燥戻し A10%/B38%。Bは乾燥戻しでも7.0 MPaに届かず（4.96）、白濁が部分的に残る。"
+    status: supported
+    tags:
+      - method
+    parent: CAUSE
+  - id: FIX
+    claim: 湿熱後7.0 MPa以上を満たす対策を確立できる
+    kind: question
+    logic: OR
+    rationale: "E-16/E-17: 工程2因子の併施でも 6.40 / 6.12 MPa で不足。残差は反応工程の実効差（第3因子）と、架橋剤の条件最適化の2方向で狙う。処方変更は顧客再認定が必要なので工程側を優先。"
+    status: supported
+    parent: R
+  - id: F_add
+    claim: 架橋剤（カルボジイミド等）の後添加で湿熱後7.0MPa以上を達成
+    kind: claim
+    prior: 0.04129793510324484
+    cost:
+      money_jpy: 0.0
+      days: 4.0
+      runs: 2.0
+    falsification: 架橋剤添加試作品の湿熱後強度が 7.0 MPa 未満なら反証
+    rationale: M_hydrolysis/M_hydration が真ならカルボキシル架橋で親水基を消費し耐湿性が上がる。配合変更だが既存設備で対応可。
+    status: refuted
+    tags:
+      - material
+    parent: FIX
+  - id: OUT_FIX
+    claim: 上記以外の対策（表面処理・被着体側・用途条件の見直し）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 4.0
+      runs: 1.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: FIX
+  - id: F_root
+    claim: 鎖延長剤の添加時間を18分に戻し循環戻りを常温にする工程変更で湿熱後7.0MPa以上を達成
+    kind: claim
+    prior: 0.963855421686747
+    cost:
+      money_jpy: 0.0
+      days: 8.0
+      runs: 3.0
+    falsification: L13（鎖延長18分＋循環戻り32℃）の湿熱後強度が 7.0 MPa 未満なら反証
+    rationale: "E-20/E-21: 低分子画分・水抽出成分が残差の実体。L7条件（給水30分+すすぎ3回・鎖延長4分・戻り21–24℃）の上に、添加時間×戻り温度の2×2（L11 4分×32℃、L12 18分×20℃、L13 18分×32℃、L14=L13再現、L7=4分×21–24℃）を実施。パイロットP6は給水30分・すすぎ3回・鎖延長18分・戻り32℃でDay39。処方変更なし。"
+    status: supported
+    tags:
+      - method
+    parent: FIX
+  - id: F_add_opt
+    claim: 架橋剤の添加条件を最適化（併施条件への追加・添加量変更）すれば湿熱後7.0MPa以上
+    kind: claim
+    prior: 0.35
+    cost:
+      money_jpy: 0.0
+      days: 8.0
+      runs: 3.0
+    falsification: 併施条件＋架橋剤の試作品の湿熱後強度が 7.0 MPa 未満なら反証
+    rationale: "E-16 L9（12分・すすぎ2回＋カルボジイミド3wt%）で6.82 MPaと最も近い。ただし24hで粘度+12%・貯蔵安定性未評価、処方変更は顧客再認定が必要。"
+    status: pruned
+    tags:
+      - material
+    parent: FIX
+  - id: ESC
+    claim: 検査・認定の盲点で不良が流出した（劣化の原因ではない）
+    kind: question
+    logic: OR
+    cost:
+      money_jpy: 0.0
+      days: 0.5
+      runs: 0.0
+    falsification: このゲートは流出経路の説明であり、支持されても劣化の原因ではない
+    rationale: "E-00: 湿熱耐久は製品認定時と大きな設計変更時のみ。今回の移管は『配合変更を伴わない設備移管』として処理され湿熱再評価なし。出荷検査は固形分/pH/粘度/外観/初期強度7.5MPa以上のみ。"
+    status: supported
+    tags:
+      - measurement
+    parent: R
+  - id: H_qc
+    claim: 出荷検査が常態初期強度のみで湿熱後評価をしていない
+    kind: claim
+    prior: 0.9641873278236914
+    cost:
+      money_jpy: 0.0
+      days: 1.0
+      runs: 0.0
+    falsification: "現行出荷規格書の湿熱後（60℃/90%RH×500h）試験項目が 1 件以上あれば反証"
+    rationale: "E-00: 出荷検査は固形分/pH/粘度/外観/初期強度7.5MPa以上のみ。湿熱耐久は認定時・大変更時のみで、今回の移管は設備移管として処理され再評価なし。E-04: 顧客は絶対強度7.0MPaで判定（保持率80%の要求は無い）。"
+    status: supported
+    tags:
+      - measurement
+    parent: ESC
+  - id: OUT_ESC
+    claim: 上記以外の流出経路（検査のすり抜け・誤判定）
+    kind: claim
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 0.5
+      runs: 0.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: ESC
+  - id: MIN
+    claim: 最小限の必要対策条件（変更項目の絞り込み）を特定できる
+    kind: question
+    logic: OR
+    cost:
+      money_jpy: 0.0
+      days: 1.0
+      runs: 0.0
+    falsification: このゲートは絞り込みの結果を扱う
+    rationale: "QA/製造部長の要求: 給水30分(+18分)・すすぎ3回(排水増)・鎖延長18分・戻り32℃のうち、どれが必須かを区別する。E-24: 給水30分＋すすぎ3回の上では、鎖延長の変更は添加時間だけ（L11 7.12）でも戻り温度だけ（L12 7.22）でも合格。鎖延長だけを直して給水12分・すすぎ2回のまま合格するかは未検証。Day 50-51のラボ2条件で検証。"
+    status: supported
+    tags:
+      - method
+    parent: R
+  - id: F_min_chain
+    claim: 鎖延長条件の修正のみ（給水12分・すすぎ2回のまま）で湿熱後7.0MPa以上
+    kind: claim
+    prior: 0.9625668449197861
+    cost:
+      money_jpy: 0.0
+      days: 11.0
+      runs: 2.0
+    falsification: 給水12分・すすぎ2回＋鎖延長18分/32℃の試作の湿熱後強度が 7.0 MPa 未満なら反証
+    rationale: "給水12分・すすぎ2回は粗粒1.2%・導電率1.4にもなる（B平均で2.78-3.00 MPa）。鎖延長を直しても粗粒・イオンの寄与が残るかを直接見る。"
+    status: supported
+    tags:
+      - method
+    parent: MIN
+  - id: F_min_feed
+    claim: 給水30分＋鎖延長修正（すすぎ2回のまま）で湿熱後7.0MPa以上
+    kind: claim
+    prior: 0.9699769053117783
+    cost:
+      money_jpy: 0.0
+      days: 11.0
+      runs: 2.0
+    falsification: 給水30分・すすぎ2回＋鎖延長18分/32℃の試作の湿熱後強度が 7.0 MPa 未満なら反証
+    rationale: すすぎ3回の排水増を避けられるかを判定する。給水30分は粗粒を旧並みにし、鎖延長修正で低分子を下げる組合せ。
+    status: supported
+    tags:
+      - method
+    parent: MIN
+  - id: OUT_MIN
+    claim: 上記以外の最小構成（すすぎ3回維持で給水12分など）
+    kind: claim
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 11.0
+      runs: 2.0
+    falsification: 該当なし（メタ仮説）
+    rationale: 受け皿。
+    status: pruned
+    tags:
+      - outside
+    outside: true
+    parent: MIN

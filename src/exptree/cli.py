@@ -79,7 +79,8 @@ def _cmd_update(args: argparse.Namespace) -> int:
     if args.outcome:
         out = tree.apply_outcome(args.node, args.outcome, se=args.se, sp=args.sp)
     elif args.lr is not None:
-        out = tree.apply_lr(args.node, args.lr)
+        lo, hi = _parse_lr_range(args.lr)
+        out = tree.apply_lr(args.node, lo, lr_hi=hi)
     else:
         print("need --lr or --outcome", file=sys.stderr)
         return 2
@@ -99,7 +100,7 @@ def _cmd_update(args: argparse.Namespace) -> int:
             hypothesis_ids=[args.node],
             design=args.outcome and f"outcome={args.outcome}" or "lr update",
             verdict=out["status"],
-            lr=args.lr,
+            lr=out.get("lr", args.lr),
             note=args.note,
         )
         print(f"recorded in {args.ledger}")
@@ -196,6 +197,51 @@ def _cmd_record(args: argparse.Namespace) -> int:
 def _cmd_ledger(args: argparse.Namespace) -> int:
     from . import ledger as L
     print(L.summary(args.ledger))
+    return 0
+
+
+def _parse_lr_range(text: str) -> tuple[float, float | None]:
+    t = str(text).strip()
+    for sep in (":", "-", ".."):
+        if sep in t:
+            a, b = t.split(sep, 1)
+            return float(a), float(b)
+    return float(t), None
+
+
+def _cmd_exp(args: argparse.Namespace) -> int:
+    from . import experiments as X
+
+    path = Path(args.tree).with_name("experiments.jsonl")
+    if args.action == "add":
+        tests = [x.strip() for x in (args.tests or "").split(",") if x.strip()]
+        e = X.add(path, title=args.title, cost=args.cost, lead_time_days=args.lead,
+                  work_hours=args.work, tests=tests, evidence_id=args.evidence,
+                  outcome=args.outcome or "", note=args.note or "")
+        print(f"added {e.id}: {e.title} (tests={','.join(e.tests) or '-'})")
+    elif args.action == "link":
+        e = X.link(path, args.id, [x.strip() for x in (args.tests or "").split(",") if x.strip()])
+        print(f"{e.id}: tests={','.join(e.tests)}")
+    else:
+        exps = X.load(path)
+        sm = X.summary(exps)
+        print(f"experiments: {sm['count']}  cost={sm['total_cost']:.2f}  lead(parallel)={sm['total_lead_days']:.1f}d  "
+              f"lead(serial)={sm['serial_lead_days']:.1f}d  work={sm['total_work_hours']:.1f}h  shared={len(sm['shared'])}")
+        for e in exps.values():
+            print(f"  {e.id}  cost={e.cost:<5g} lead={e.lead_time_days:<5g}d work={e.work_hours:<5g}h  "
+                  f"tests={','.join(e.tests) or '-'}  {e.outcome or 'planned'}  {e.title[:60]}")
+    return 0
+
+
+def _cmd_summary(args: argparse.Namespace) -> int:
+    from . import summary as S
+
+    tree = Tree.load(args.tree)
+    html_doc = S.render_summary(tree, ledger_path=args.ledger)
+    out = args.out or str(Path(args.tree).with_name("reports") / "summary.html")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    Path(out).write_text(html_doc, encoding="utf-8")
+    print(f"wrote {out}")
     return 0
 
 
@@ -621,7 +667,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("update", help="apply an observed LR or outcome (optionally save)")
     s.add_argument("tree")
     s.add_argument("--node", required=True)
-    s.add_argument("--lr", type=float, default=None)
+    s.add_argument("--lr", type=str, default=None, help="LR as a number (20) or a range (20:100)")
     s.add_argument("--outcome", default=None, choices=["true", "false"])
     s.add_argument("--se", type=float, default=1.0)
     s.add_argument("--sp", type=float, default=1.0)
@@ -693,6 +739,26 @@ def build_parser() -> argparse.ArgumentParser:
     p2.add_argument("uri")
     p2.add_argument("--root", default="data/blobs")
     p2.set_defaults(func=_cmd_blob)
+
+    s = sub.add_parser("exp", help="experiment layer (experiments.jsonl): add / link / list")
+    s.add_argument("action", choices=["add", "link", "list"])
+    s.add_argument("tree")
+    s.add_argument("--id", default="")
+    s.add_argument("--title", default="")
+    s.add_argument("--cost", type=float, default=0.0)
+    s.add_argument("--lead", type=float, default=0.0)
+    s.add_argument("--work", type=float, default=0.0)
+    s.add_argument("--tests", default="")
+    s.add_argument("--evidence", default="")
+    s.add_argument("--outcome", default="")
+    s.add_argument("--note", default="")
+    s.set_defaults(func=_cmd_exp)
+
+    s = sub.add_parser("summary", help="one-page summary HTML (goal, layers, ranking, timeline, P history)")
+    s.add_argument("tree")
+    s.add_argument("--ledger", default=None)
+    s.add_argument("--out", default=None)
+    s.set_defaults(func=_cmd_summary)
 
     s = sub.add_parser("terms", help="vocabulary mapping for the same tree (hypothesis / fta / fmea / fishbone / qfd)")
     s.add_argument("--style", default="hypothesis", choices=["hypothesis", "fta", "fmea", "fishbone", "qfd"])

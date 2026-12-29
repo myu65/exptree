@@ -36,6 +36,9 @@ def lint_tree(tree: Tree) -> list[dict[str, Any]]:
     for nid in tree._dfs_order():
         n = tree.nodes[nid]
         if n.is_leaf and not n.outside:
+            if n.relation == "surrogate" and n.status == "supported":
+                add("warn", nid, "surrogate_supported",
+                    "代理指標（surrogate）が supported になっている — KPI で確認する実験をセットにする")
             if n.falsification and not _NUM.search(n.falsification):
                 add("warn", nid, "falsification_no_number",
                     "反証条件に数値がない（例: 差が 1,000 mPa·s 未満なら反証）")

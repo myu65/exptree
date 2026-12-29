@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wpu-adhesive-transfer</title>
+<style>
+  :root { --fg:#1f2937; --muted:#6b7280; --line:#e5e7eb; --bg:#ffffff; --card:#f8fafc; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px; font-family: "Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;
+         color:var(--fg); background:var(--bg); }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:12px; }
+  .verdict { font-size:14px; font-weight:700; padding:10px 14px; border-radius:10px; margin-bottom:12px; border:1px solid var(--line); }
+  .kpis { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; min-width:130px; }
+  .kpi b { display:block; font-size:18px; }
+  .kpi span { color:var(--muted); font-size:12px; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; font-size:13px; margin-bottom:8px; color:var(--muted); }
+  .controls label { white-space:nowrap; }
+  .controls button { white-space:nowrap; padding:3px 9px; font-size:12px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc; cursor:pointer; }
+  .panel { border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:18px; overflow:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--card); position:sticky; top:0; }
+  td.num { text-align:right; white-space:nowrap; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:8px; }
+  .sw { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:4px; vertical-align:-2px; border:1px solid #94a3b8; }
+  code { background:var(--card); padding:1px 5px; border-radius:4px; }
+  /* hide pruned when the toggle is on */
+  body.hide-pruned g.node.st-pruned { display:none; }
+  g.c-hidden, path.c-hidden { display:none; }
+  body.hide-pruned path.edge { stroke:#e2e8f0; }
+</style>
+</head>
+<body>
+  <h1>wpu-adhesive-transfer</h1>
+  <div class="sub">移管後水系PU接着剤の高温高湿接着強度低下の原因を特定し、湿熱後7.0 MPa以上の対策を期限内に確立できる</div>
+  <div class="verdict" style="background:#dcfce7">結論: root supported (P=0.851)</div>
+  <div class="kpis">
+    <div class="kpi"><span>root P</span><b>0.851</b></div>
+    <div class="kpi"><span>期待コスト (units)</span><b>0.00</b></div>
+    <div class="kpi"><span>停止規則</span><b style="font-size:13px">root supported (P=0.851)</b></div>
+    <div class="kpi"><span>次の実験</span><b style="font-size:13px">—</b></div>
+    <div class="kpi"><span>ツリー外の確率</span><b>0.00</b></div>
+  </div>
+  <div class="controls">
+    <label><input type="checkbox" id="hidePruned"> 剪定(pruned)を隠す</label>
+    <button id="zoomOut" title="縮小">−</button><button id="zoomIn" title="拡大">＋</button>
+    <button id="zoomFit">幅に合わせる</button>
+    <button id="collapseAll">折りたたむ（深さ1）</button><button id="expandAll">すべて展開</button>
+    <span>ノードをクリックで折りたたみ／展開 ・ 色が濃いほど P が高い ・ 青枠=NEXT</span>
+  </div>
+  <div class="panel">
+    <svg xmlns="http://www.w3.org/2000/svg" width="966" height="2556" viewBox="0 0 966 2556" style="max-width:100%;height:auto" font-family="Segoe UI, Hiragino Sans, Yu Gothic, sans-serif">
+<path class="edge to-PRE" data-child="PRE" d="M230.0,1179.0 C247.0,1179.0 247.0,35.0 264.0,35.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-ROOT" data-child="ROOT" d="M230.0,1179.0 C247.0,1179.0 247.0,555.0 264.0,555.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-CH_MAN" data-child="CH_MAN" d="M230.0,1179.0 C247.0,1179.0 247.0,1179.0 264.0,1179.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-CAUSE" data-child="CAUSE" d="M230.0,1179.0 C247.0,1179.0 247.0,1439.0 264.0,1439.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-FIX" data-child="FIX" d="M230.0,1179.0 C247.0,1179.0 247.0,1751.0 264.0,1751.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-ESC" data-child="ESC" d="M230.0,1179.0 C247.0,1179.0 247.0,2063.0 264.0,2063.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-MIN" data-child="MIN" d="M230.0,1179.0 C247.0,1179.0 247.0,2323.0 264.0,2323.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-CH_MAT" data-child="CH_MAT" d="M464.0,555.0 C481.0,555.0 481.0,139.0 498.0,139.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-CH_PROC" data-child="CH_PROC" d="M464.0,555.0 C481.0,555.0 481.0,399.0 498.0,399.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-CH_ENV" data-child="CH_ENV" d="M464.0,555.0 C481.0,555.0 481.0,763.0 498.0,763.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_ROOT" data-child="OUT_ROOT" d="M464.0,555.0 C481.0,555.0 481.0,971.0 498.0,971.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_CH_MAT" data-child="OUT_CH_MAT" d="M698.0,139.0 C715.0,139.0 715.0,139.0 732.0,139.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_CH_PROC" data-child="OUT_CH_PROC" d="M698.0,399.0 C715.0,399.0 715.0,243.0 732.0,243.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_rxn" data-child="H_rxn" d="M698.0,399.0 C715.0,399.0 715.0,347.0 732.0,347.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_n2" data-child="H_n2" d="M698.0,399.0 C715.0,399.0 715.0,451.0 732.0,451.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_mono" data-child="H_mono" d="M698.0,399.0 C715.0,399.0 715.0,555.0 732.0,555.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_customer" data-child="H_customer" d="M698.0,763.0 C715.0,763.0 715.0,659.0 732.0,659.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_shipping" data-child="H_shipping" d="M698.0,763.0 C715.0,763.0 715.0,763.0 732.0,763.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_CH_ENV" data-child="OUT_CH_ENV" d="M698.0,763.0 C715.0,763.0 715.0,867.0 732.0,867.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_handover" data-child="H_handover" d="M464.0,1179.0 C481.0,1179.0 481.0,1075.0 498.0,1075.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_CH_MAN" data-child="OUT_CH_MAN" d="M464.0,1179.0 C481.0,1179.0 481.0,1179.0 498.0,1179.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_feed" data-child="H_feed" d="M464.0,1179.0 C481.0,1179.0 481.0,1283.0 498.0,1283.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-M_hydration" data-child="M_hydration" d="M464.0,1439.0 C481.0,1439.0 481.0,1387.0 498.0,1387.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-M_interface" data-child="M_interface" d="M464.0,1439.0 C481.0,1439.0 481.0,1491.0 498.0,1491.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-F_add" data-child="F_add" d="M464.0,1751.0 C481.0,1751.0 481.0,1595.0 498.0,1595.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_FIX" data-child="OUT_FIX" d="M464.0,1751.0 C481.0,1751.0 481.0,1699.0 498.0,1699.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-F_root" data-child="F_root" d="M464.0,1751.0 C481.0,1751.0 481.0,1803.0 498.0,1803.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-F_add_opt" data-child="F_add_opt" d="M464.0,1751.0 C481.0,1751.0 481.0,1907.0 498.0,1907.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_qc" data-child="H_qc" d="M464.0,2063.0 C481.0,2063.0 481.0,2011.0 498.0,2011.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_ESC" data-child="OUT_ESC" d="M464.0,2063.0 C481.0,2063.0 481.0,2115.0 498.0,2115.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-F_min_chain" data-child="F_min_chain" d="M464.0,2323.0 C481.0,2323.0 481.0,2219.0 498.0,2219.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-F_min_feed" data-child="F_min_feed" d="M464.0,2323.0 C481.0,2323.0 481.0,2323.0 498.0,2323.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT_MIN" data-child="OUT_MIN" d="M464.0,2323.0 C481.0,2323.0 481.0,2427.0 498.0,2427.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<g class="node st-supported" data-id="R" data-parent="" data-depth="0"><title>R: 移管後品の高温高湿強度低下の原因を特定し湿熱後7.0 MPa以上の対策を確立できる
+P=0.85 (supported)
+根拠: 評価系の妥当性（PRE）× 移管で変わった因子（ROOT）× 直接機構（CAUSE）× 効く対策（FIX）が全部そろって初めて達成。記録上は配合・条件同一なので、記録に残らない実効差と検査の盲点を先に潰す。</title>
+<rect x="30.0" y="1144.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="38.0" y="1201.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="38.0" y="1201.0" width="156.6" height="6" rx="3" fill="#16a34a"/>
+<rect x="36.0" y="1150.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="59.0" y="1162.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">AND</text>
+<text x="88.0" y="1162.0" font-size="11" fill="#14532d" font-weight="700">✓ R</text>
+<text x="38.0" y="1180.0" font-size="11" fill="#14532d">移管後品の高温高湿強度低下の原</text>
+<text x="38.0" y="1194.0" font-size="11" fill="#14532d">因を特定し湿熱後7.0 MP…</text>
+</g>
+<g class="node st-supported" data-id="PRE" data-parent="R" data-depth="1"><title>PRE: 湿熱促進後の接着強度評価系は妥当で、移管品の低下は再現できる
+P=0.99 (supported)
+根拠: E-01: 自社再現 A-02 8.62→7.60 MPa（88.2%）、B-01 8.48→2.78 MPa（32.8%）、SD 0.13–0.19。顧客報告と一致、槽の温湿度逸脱なし。</title>
+<rect x="264.0" y="0.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="57.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="57.0" width="182.5" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="6.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="293.0" y="18.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.99</text>
+<text x="322.0" y="18.0" font-size="11" fill="#14532d" font-weight="700">✓ PRE</text>
+<text x="272.0" y="36.0" font-size="11" fill="#14532d">湿熱促進後の接着強度評価系は妥</text>
+<text x="272.0" y="50.0" font-size="11" fill="#14532d">当で、移管品の低下は再現できる</text>
+</g>
+<g class="node st-supported" data-id="ROOT" data-parent="R" data-depth="1"><title>ROOT: 移管で実質的に変わった因子（6M）を特定できる
+P=1.00 (supported)
+根拠: 製造部門の主張（配合・条件は従来同一）が正しければ、差は『記録に残らない実効値』か『移管で切り替わった購入品・水・設備』にある。</title>
+<rect x="264.0" y="520.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="577.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="577.0" width="183.9" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="526.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="293.0" y="538.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="322.0" y="538.0" font-size="11" fill="#14532d" font-weight="700">✓ ROOT</text>
+<text x="272.0" y="556.0" font-size="11" fill="#14532d">移管で実質的に変わった因子（6</text>
+<text x="272.0" y="570.0" font-size="11" fill="#14532d">M）を特定できる</text>
+</g>
+<g class="node st-pruned" data-id="CH_MAT" data-parent="ROOT" data-depth="2"><title>CH_MAT: 原材料・水の実質変化が移管で生じた
+P=0.10 (pruned)
+根拠: 移管に伴い購入先・ロット・ユーティリティ（用水）が変わっていないかを材料側から潰す。</title>
+<rect x="498.0" y="104.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="161.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="161.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="110.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="527.0" y="122.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="556.0" y="122.0" font-size="11" fill="#94a3b8" font-weight="700">– CH_MAT</text>
+<text x="506.0" y="140.0" font-size="11" fill="#94a3b8">原材料・水の実質変化が移管で生</text>
+<text x="506.0" y="154.0" font-size="11" fill="#94a3b8">じた</text>
+</g>
+<g class="node st-pruned" data-id="OUT_CH_MAT" data-parent="CH_MAT" data-depth="3"><title>OUT_CH_MAT: 上記以外の材料要因（添加剤グレード・消泡剤・防腐剤など）
+P=0.10 (pruned)
+根拠: 受け皿。支持されたら材料の個別仮説を追加する。</title>
+<rect x="732.0" y="104.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="740.0" y="161.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="161.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="738.0" y="110.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="761.0" y="122.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="790.0" y="122.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_CH_MAT</text>
+<text x="740.0" y="140.0" font-size="11" fill="#94a3b8">上記以外の材料要因（添加剤グレ</text>
+<text x="740.0" y="154.0" font-size="11" fill="#94a3b8">ード・消泡剤・防腐剤など）</text>
+</g>
+<g class="node st-supported" data-id="CH_PROC" data-parent="ROOT" data-depth="2"><title>CH_PROC: 反応・分散工程の実効条件の差が残差を生む
+P=1.00 (supported)
+根拠: 設定値が同じでも装置が変われば実効値（せん断・熱履歴・清浄度）は変わる。移管の典型。</title>
+<rect x="498.0" y="364.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="506.0" y="421.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="421.0" width="183.9" height="6" rx="3" fill="#16a34a"/>
+<rect x="504.0" y="370.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="527.0" y="382.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="556.0" y="382.0" font-size="11" fill="#14532d" font-weight="700">✓ CH_PROC</text>
+<text x="506.0" y="400.0" font-size="11" fill="#14532d">反応・分散工程の実効条件の差が</text>
+<text x="506.0" y="414.0" font-size="11" fill="#14532d">残差を生む</text>
+</g>
+<g class="node st-pruned" data-id="OUT_CH_PROC" data-parent="CH_PROC" data-depth="3"><title>OUT_CH_PROC: 上記以外のプロセス要因（脱泡・ろ過・攪拌順序・添加速度）
+P=0.10 (pruned)
+根拠: 受け皿。</title>
+<rect x="732.0" y="208.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="740.0" y="265.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="265.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="738.0" y="214.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="761.0" y="226.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="790.0" y="226.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_CH_PROC</text>
+<text x="740.0" y="244.0" font-size="11" fill="#94a3b8">上記以外のプロセス要因（脱泡・</text>
+<text x="740.0" y="258.0" font-size="11" fill="#94a3b8">ろ過・攪拌順序・添加速度）</text>
+</g>
+<g class="node st-supported" data-id="H_rxn" data-parent="CH_PROC" data-depth="3"><title>H_rxn: 外部循環の低温戻り（18–22℃）が鎖延長中の槽内を局所冷却し重合が不均一になる
+P=0.96 (supported)
+根拠: E-20/E-24: 外部循環の戻り 18.7–22.4℃（旧: 外部循環なし）を32℃に管理すると L11 7.12 / L13 7.60 / L14 7.54。添加時間18分と戻り32℃のいずれか片方でも合格、両方で余裕最大（L13/L14 7.57 vs 旧7.57）。実機でも管理可能（B-R01 30.2–32.8℃）。</title>
+<rect x="732.0" y="312.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="740.0" y="369.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="369.0" width="177.4" height="6" rx="3" fill="#16a34a"/>
+<rect x="738.0" y="318.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="761.0" y="330.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.96</text>
+<text x="790.0" y="330.0" font-size="11" fill="#14532d" font-weight="700">✓ H_rxn</text>
+<text x="740.0" y="348.0" font-size="11" fill="#14532d">外部循環の低温戻り（18–22</text>
+<text x="740.0" y="362.0" font-size="11" fill="#14532d">℃）が鎖延長中の槽内を局所冷…</text>
+</g>
+<g class="node st-pruned" data-id="H_n2" data-parent="CH_PROC" data-depth="3"><title>H_n2: 連続N2供給（旧は開始時のみ）が反応組成・気液平衡を変える
+P=0.08 (pruned)
+根拠: E-20: 設備メーカーは雰囲気安定化目的と回答。E-21 NMR平均組成・Mnに差なし。prior 0.075に低下。</title>
+<rect x="732.0" y="416.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="740.0" y="473.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="473.0" width="14.9" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="738.0" y="422.0" width="46" height="16" rx="5" fill="#cbd5e1" opacity="0.92"/>
+<text x="761.0" y="434.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.08</text>
+<text x="790.0" y="434.0" font-size="11" fill="#94a3b8" font-weight="700">– H_n2</text>
+<text x="740.0" y="452.0" font-size="11" fill="#94a3b8">連続N2供給（旧は開始時のみ）</text>
+<text x="740.0" y="466.0" font-size="11" fill="#94a3b8">が反応組成・気液平衡を変える</text>
+</g>
+<g class="node st-supported" data-id="H_mono" data-parent="CH_PROC" data-depth="3"><title>H_mono: 鎖延長剤の添加時間が旧18分→新4分に短縮され重合が不均一になる
+P=0.97 (supported)
+根拠: E-24/E-27/E-28/E-29: 鎖延長18分・戻り32℃で L13 7.60 / L14 7.54 / P6 7.50 / M1 7.50 / M2 7.54、実機B-R01 7.45（15/15）。単独変更 L11 7.12・L12 7.22 でも合格。水抽出は L7 4.7%→1.8-2.2%、低分子画分 17.6%→5.4-6.3%、吸水率 4.5%→2.4-2.6%、Tg -24→-21.4。→ 根本原因（必要条件かつ主要因）。</title>
+<rect x="732.0" y="520.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="740.0" y="577.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="577.0" width="179.2" height="6" rx="3" fill="#16a34a"/>
+<rect x="738.0" y="526.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="761.0" y="538.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.97</text>
+<text x="790.0" y="538.0" font-size="11" fill="#14532d" font-weight="700">✓ H_mono</text>
+<text x="740.0" y="556.0" font-size="11" fill="#14532d">鎖延長剤の添加時間が旧18分→</text>
+<text x="740.0" y="570.0" font-size="11" fill="#14532d">新4分に短縮され重合が不均一…</text>
+</g>
+<g class="node st-pruned" data-id="CH_ENV" data-parent="ROOT" data-depth="2"><title>CH_ENV: 環境・保管の変化が低下を生む
+P=0.18 (pruned)
+根拠: 『出荷検査異常なし』と『顧客で低下』の両立を説明する軸。検査の盲点もここ。</title>
+<rect x="498.0" y="728.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="785.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="785.0" width="33.7" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="734.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="527.0" y="746.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="556.0" y="746.0" font-size="11" fill="#94a3b8" font-weight="700">– CH_ENV</text>
+<text x="506.0" y="764.0" font-size="11" fill="#94a3b8">環境・保管の変化が低下を生む</text>
+</g>
+<g class="node st-refuted" data-id="H_customer" data-parent="CH_ENV" data-depth="3"><title>H_customer: 顧客側の条件変化（被着体ロット・表面処理・塗布量・養生）が低下を生む
+P=0.01 (refuted)
+根拠: E-04: 顧客側に直近半年の変更なし（被着体購入先・表面処理剤・接着工程・評価条件）。旧品A-01〜03は同一条件で 7.5–7.7 MPa（合格≥7.0）。被着体ロット差のみ残る。</title>
+<rect x="732.0" y="624.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="740.0" y="681.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="681.0" width="2.5" height="6" rx="3" fill="#dc2626"/>
+<rect x="738.0" y="630.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="761.0" y="642.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.01</text>
+<text x="790.0" y="642.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ H_customer</text>
+<text x="740.0" y="660.0" font-size="11" fill="#7f1d1d">顧客側の条件変化（被着体ロット</text>
+<text x="740.0" y="674.0" font-size="11" fill="#7f1d1d">・表面処理・塗布量・養生）が…</text>
+</g>
+<g class="node st-pruned" data-id="H_shipping" data-parent="CH_ENV" data-depth="3"><title>H_shipping: 輸送・保管（コンテナ高温・凍結）で分散が劣化する
+P=0.08 (pruned)
+根拠: E-00: 保管温度は旧新とも20–25℃。E-08/E-09: ラボ・パイロットの試作条件の違いだけで粗粒が 0.3%↔1.2% と変わる。輸送・保管での説明は不要。</title>
+<rect x="732.0" y="728.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="740.0" y="785.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="785.0" width="14.7" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="738.0" y="734.0" width="46" height="16" rx="5" fill="#cbd5e1" opacity="0.92"/>
+<text x="761.0" y="746.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.08</text>
+<text x="790.0" y="746.0" font-size="11" fill="#94a3b8" font-weight="700">– H_shipping</text>
+<text x="740.0" y="764.0" font-size="11" fill="#94a3b8">輸送・保管（コンテナ高温・凍結</text>
+<text x="740.0" y="778.0" font-size="11" fill="#94a3b8">）で分散が劣化する</text>
+</g>
+<g class="node st-pruned" data-id="OUT_CH_ENV" data-parent="CH_ENV" data-depth="3"><title>OUT_CH_ENV: 上記以外の環境・検査要因（試験方法の違い・測定者差など）
+P=0.10 (pruned)
+根拠: 受け皿。</title>
+<rect x="732.0" y="832.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="740.0" y="889.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="889.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="738.0" y="838.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="761.0" y="850.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="790.0" y="850.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_CH_ENV</text>
+<text x="740.0" y="868.0" font-size="11" fill="#94a3b8">上記以外の環境・検査要因（試験</text>
+<text x="740.0" y="882.0" font-size="11" fill="#94a3b8">方法の違い・測定者差など）</text>
+</g>
+<g class="node st-pruned" data-id="OUT_ROOT" data-parent="ROOT" data-depth="2"><title>OUT_ROOT: ツリーに無い移管因子（規格・図面の読み替え、設備仕様差など）
+P=0.10 (pruned)
+根拠: 受け皿。支持されたら拡張する。</title>
+<rect x="498.0" y="936.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="993.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="993.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="942.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="527.0" y="954.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="556.0" y="954.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_ROOT</text>
+<text x="506.0" y="972.0" font-size="11" fill="#94a3b8">ツリーに無い移管因子（規格・図</text>
+<text x="506.0" y="986.0" font-size="11" fill="#94a3b8">面の読み替え、設備仕様差など）</text>
+</g>
+<g class="node st-supported" data-id="CH_MAN" data-parent="R" data-depth="1"><title>CH_MAN: 移管時の人・引き継ぎの変化が実効条件を変えた
+P=0.99 (supported)
+根拠: 移管では作業標準書に書かれない暗黙手順（添加速度・攪拌時間・脱泡・洗浄）が落ちやすい。記録の差分で机上確認できる。</title>
+<rect x="264.0" y="1144.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="1201.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="1201.0" width="182.0" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="1150.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="293.0" y="1162.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="322.0" y="1162.0" font-size="11" fill="#14532d" font-weight="700">✓ CH_MAN</text>
+<text x="272.0" y="1180.0" font-size="11" fill="#14532d">移管時の人・引き継ぎの変化が実</text>
+<text x="272.0" y="1194.0" font-size="11" fill="#14532d">効条件を変えた</text>
+</g>
+<g class="node st-pruned" data-id="H_handover" data-parent="CH_MAN" data-depth="2"><title>H_handover: 暗黙手順（水添加の様子見・途中停止・すすぎ）の引き継ぎ漏れが実効条件を変えた
+P=0.40 (pruned)
+根拠: E-06/E-08: 逸脱の実体は分散水の添加手順（旧: 液状態を見て手動・途中停止・25–40分／新: 自動一定12分）。H_feed に集約して検証中。すすぎ2回は導電率にのみ効き、粗粒には効かない（L3/P2）。</title>
+<rect x="498.0" y="1040.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="1097.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1097.0" width="73.3" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="1046.0" width="46" height="16" rx="5" fill="#cbd5e1" opacity="0.92"/>
+<text x="527.0" y="1058.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.40</text>
+<text x="556.0" y="1058.0" font-size="11" fill="#94a3b8" font-weight="700">– H_handover</text>
+<text x="506.0" y="1076.0" font-size="11" fill="#94a3b8">暗黙手順（水添加の様子見・途中</text>
+<text x="506.0" y="1090.0" font-size="11" fill="#94a3b8">停止・すすぎ）の引き継ぎ漏れ…</text>
+</g>
+<g class="node st-pruned" data-id="OUT_CH_MAN" data-parent="CH_MAN" data-depth="2"><title>OUT_CH_MAN: 上記以外の人的要因（熟練度・シフト差・教育）
+P=0.10 (pruned)
+根拠: 受け皿。</title>
+<rect x="498.0" y="1144.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="1201.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1201.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="1150.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="527.0" y="1162.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="556.0" y="1162.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_CH_MAN</text>
+<text x="506.0" y="1180.0" font-size="11" fill="#94a3b8">上記以外の人的要因（熟練度・シ</text>
+<text x="506.0" y="1194.0" font-size="11" fill="#94a3b8">フト差・教育）</text>
+</g>
+<g class="node st-supported" data-id="H_feed" data-parent="CH_MAN" data-depth="2"><title>H_feed: 分散水の自動供給12分が旧の手動25–40分より速く粗粒を生む
+P=0.98 (supported)
+根拠: E-20/E-24/E-27: 給水12/20/25/30分で粗粒 0.9/0.6/0.4/0.3% の用量反応を確認（粗粒は確かに給水速度で決まる）。ただし E-27 M1（給水12分のまま・鎖延長修正）で湿熱7.50 MPa・吸水率2.6% に到達したため、粗粒・導電率の変化は湿熱強度の必要条件でも十分条件でもない。給水速度・すすぎ回数は『増幅条件』であり根本原因ではない。</title>
+<rect x="498.0" y="1248.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="506.0" y="1305.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1305.0" width="180.2" height="6" rx="3" fill="#16a34a"/>
+<rect x="504.0" y="1254.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="527.0" y="1266.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.98</text>
+<text x="556.0" y="1266.0" font-size="11" fill="#14532d" font-weight="700">✓ H_feed</text>
+<text x="506.0" y="1284.0" font-size="11" fill="#14532d">分散水の自動供給12分が旧の手</text>
+<text x="506.0" y="1298.0" font-size="11" fill="#14532d">動25–40分より速く粗粒を…</text>
+</g>
+<g class="node st-supported" data-id="CAUSE" data-parent="R" data-depth="1"><title>CAUSE: 湿熱強度低下の直接機構は「吸湿・可塑化（可逆部）」と「界面剥離（不可逆部）」の両方で説明できる
+P=0.92 (supported)
+根拠: E-02: 吸水率 A2.3% / B6.8%、Tg A -18.2→-21.1 / B -18.6→-27.4（乾燥戻しで -18.8/-20.1）、乾燥戻しの強度回復 A+0.24 / B+2.18 MPa（Bは4.96で7.0未満）、界面剥離率 湿熱 A12% / B64%（乾燥戻し後 B38%）。可逆部（吸湿・可塑化）と不可逆部（界面剥離）の両方が必要なので AND に変更。</title>
+<rect x="264.0" y="1404.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="1461.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="1461.0" width="168.7" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="1410.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="293.0" y="1422.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">AND</text>
+<text x="322.0" y="1422.0" font-size="11" fill="#14532d" font-weight="700">✓ CAUSE</text>
+<text x="272.0" y="1440.0" font-size="11" fill="#14532d">湿熱強度低下の直接機構は「吸湿</text>
+<text x="272.0" y="1454.0" font-size="11" fill="#14532d">・可塑化（可逆部）」と「界面…</text>
+</g>
+<g class="node st-supported" data-id="M_hydration" data-parent="CAUSE" data-depth="2"><title>M_hydration: 親水基（カルボン酸塩・親水鎖・界面活性剤）が吸水膨潤し凝集力が落ちる
+P=0.96 (supported)
+根拠: E-16/自由塗膜: 吸水率 A2.3 / B6.8 / L2 4.9 / L3 6.1%、湿熱後Tg A-21.1 / B-27.4 / L2-24.6 / L3-26.5℃。粗粒・導電率を旧品水準にしても吸水率はAの2倍以上で、粒径・導電率で説明できない親水構造の差が残る。</title>
+<rect x="498.0" y="1352.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="506.0" y="1409.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1409.0" width="177.1" height="6" rx="3" fill="#16a34a"/>
+<rect x="504.0" y="1358.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="527.0" y="1370.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.96</text>
+<text x="556.0" y="1370.0" font-size="11" fill="#14532d" font-weight="700">✓ M_hydration</text>
+<text x="506.0" y="1388.0" font-size="11" fill="#14532d">親水基（カルボン酸塩・親水鎖・</text>
+<text x="506.0" y="1402.0" font-size="11" fill="#14532d">界面活性剤）が吸水膨潤し凝集…</text>
+</g>
+<g class="node st-supported" data-id="M_interface" data-parent="CAUSE" data-depth="2"><title>M_interface: 界面の水和・被着体表面処理層の劣化で界面剥離が起きる
+P=0.95 (supported)
+根拠: E-02: 界面剥離面積率 常態 A5%/B7% → 湿熱 A12%/B64% → 乾燥戻し A10%/B38%。Bは乾燥戻しでも7.0 MPaに届かず（4.96）、白濁が部分的に残る。</title>
+<rect x="498.0" y="1456.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="506.0" y="1513.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1513.0" width="175.2" height="6" rx="3" fill="#16a34a"/>
+<rect x="504.0" y="1462.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="527.0" y="1474.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.95</text>
+<text x="556.0" y="1474.0" font-size="11" fill="#14532d" font-weight="700">✓ M_interface</text>
+<text x="506.0" y="1492.0" font-size="11" fill="#14532d">界面の水和・被着体表面処理層の</text>
+<text x="506.0" y="1506.0" font-size="11" fill="#14532d">劣化で界面剥離が起きる</text>
+</g>
+<g class="node st-supported" data-id="FIX" data-parent="R" data-depth="1"><title>FIX: 湿熱後7.0 MPa以上を満たす対策を確立できる
+P=0.98 (supported)
+根拠: E-16/E-17: 工程2因子の併施でも 6.40 / 6.12 MPa で不足。残差は反応工程の実効差（第3因子）と、架橋剤の条件最適化の2方向で狙う。処方変更は顧客再認定が必要なので工程側を優先。</title>
+<rect x="264.0" y="1716.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="1773.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="1773.0" width="180.3" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="1722.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="293.0" y="1734.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="322.0" y="1734.0" font-size="11" fill="#14532d" font-weight="700">✓ FIX</text>
+<text x="272.0" y="1752.0" font-size="11" fill="#14532d">湿熱後7.0 MPa以上を満た</text>
+<text x="272.0" y="1766.0" font-size="11" fill="#14532d">す対策を確立できる</text>
+</g>
+<g class="node st-refuted" data-id="F_add" data-parent="FIX" data-depth="2"><title>F_add: 架橋剤（カルボジイミド等）の後添加で湿熱後7.0MPa以上を達成
+P=0.04 (refuted)
+根拠: M_hydrolysis/M_hydration が真ならカルボキシル架橋で親水基を消費し耐湿性が上がる。配合変更だが既存設備で対応可。</title>
+<rect x="498.0" y="1560.0" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="506.0" y="1617.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1617.0" width="7.6" height="6" rx="3" fill="#dc2626"/>
+<rect x="504.0" y="1566.0" width="46" height="16" rx="5" fill="#dc2626" opacity="0.92"/>
+<text x="527.0" y="1578.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.04</text>
+<text x="556.0" y="1578.0" font-size="11" fill="#7f1d1d" font-weight="700">✗ F_add</text>
+<text x="506.0" y="1596.0" font-size="11" fill="#7f1d1d">架橋剤（カルボジイミド等）の後</text>
+<text x="506.0" y="1610.0" font-size="11" fill="#7f1d1d">添加で湿熱後7.0MPa以上…</text>
+</g>
+<g class="node st-pruned" data-id="OUT_FIX" data-parent="FIX" data-depth="2"><title>OUT_FIX: 上記以外の対策（表面処理・被着体側・用途条件の見直し）
+P=0.10 (pruned)
+根拠: 受け皿。</title>
+<rect x="498.0" y="1664.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="1721.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1721.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="1670.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="527.0" y="1682.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="556.0" y="1682.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_FIX</text>
+<text x="506.0" y="1700.0" font-size="11" fill="#94a3b8">上記以外の対策（表面処理・被着</text>
+<text x="506.0" y="1714.0" font-size="11" fill="#94a3b8">体側・用途条件の見直し）</text>
+</g>
+<g class="node st-supported" data-id="F_root" data-parent="FIX" data-depth="2"><title>F_root: 鎖延長剤の添加時間を18分に戻し循環戻りを常温にする工程変更で湿熱後7.0MPa以上を達成
+P=0.96 (supported)
+根拠: E-20/E-21: 低分子画分・水抽出成分が残差の実体。L7条件（給水30分+すすぎ3回・鎖延長4分・戻り21–24℃）の上に、添加時間×戻り温度の2×2（L11 4分×32℃、L12 18分×20℃、L13 18分×32℃、L14=L13再現、L7=4分×21–24℃）を実施。パイロットP6は給水30分・すすぎ3回・鎖延長18分・戻り32℃でDay39。処方変更なし。</title>
+<rect x="498.0" y="1768.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="506.0" y="1825.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1825.0" width="177.3" height="6" rx="3" fill="#16a34a"/>
+<rect x="504.0" y="1774.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="527.0" y="1786.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.96</text>
+<text x="556.0" y="1786.0" font-size="11" fill="#14532d" font-weight="700">✓ F_root</text>
+<text x="506.0" y="1804.0" font-size="11" fill="#14532d">鎖延長剤の添加時間を18分に戻</text>
+<text x="506.0" y="1818.0" font-size="11" fill="#14532d">し循環戻りを常温にする工程変…</text>
+</g>
+<g class="node st-pruned" data-id="F_add_opt" data-parent="FIX" data-depth="2"><title>F_add_opt: 架橋剤の添加条件を最適化（併施条件への追加・添加量変更）すれば湿熱後7.0MPa以上
+P=0.35 (pruned)
+根拠: E-16 L9（12分・すすぎ2回＋カルボジイミド3wt%）で6.82 MPaと最も近い。ただし24hで粘度+12%・貯蔵安定性未評価、処方変更は顧客再認定が必要。</title>
+<rect x="498.0" y="1872.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="1929.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="1929.0" width="64.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="1878.0" width="46" height="16" rx="5" fill="#cbd5e1" opacity="0.92"/>
+<text x="527.0" y="1890.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.35</text>
+<text x="556.0" y="1890.0" font-size="11" fill="#94a3b8" font-weight="700">– F_add_opt</text>
+<text x="506.0" y="1908.0" font-size="11" fill="#94a3b8">架橋剤の添加条件を最適化（併施</text>
+<text x="506.0" y="1922.0" font-size="11" fill="#94a3b8">条件への追加・添加量変更）す…</text>
+</g>
+<g class="node st-supported" data-id="ESC" data-parent="R" data-depth="1"><title>ESC: 検査・認定の盲点で不良が流出した（劣化の原因ではない）
+P=0.97 (supported)
+根拠: E-00: 湿熱耐久は製品認定時と大きな設計変更時のみ。今回の移管は『配合変更を伴わない設備移管』として処理され湿熱再評価なし。出荷検査は固形分/pH/粘度/外観/初期強度7.5MPa以上のみ。</title>
+<rect x="264.0" y="2028.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="2085.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="2085.0" width="178.1" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="2034.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="293.0" y="2046.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="322.0" y="2046.0" font-size="11" fill="#14532d" font-weight="700">✓ ESC</text>
+<text x="272.0" y="2064.0" font-size="11" fill="#14532d">検査・認定の盲点で不良が流出し</text>
+<text x="272.0" y="2078.0" font-size="11" fill="#14532d">た（劣化の原因ではない）</text>
+</g>
+<g class="node st-supported" data-id="H_qc" data-parent="ESC" data-depth="2"><title>H_qc: 出荷検査が常態初期強度のみで湿熱後評価をしていない
+P=0.96 (supported)
+根拠: E-00: 出荷検査は固形分/pH/粘度/外観/初期強度7.5MPa以上のみ。湿熱耐久は認定時・大変更時のみで、今回の移管は設備移管として処理され再評価なし。E-04: 顧客は絶対強度7.0MPaで判定（保持率80%の要求は無い）。</title>
+<rect x="498.0" y="1976.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="506.0" y="2033.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="2033.0" width="177.4" height="6" rx="3" fill="#16a34a"/>
+<rect x="504.0" y="1982.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="527.0" y="1994.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.96</text>
+<text x="556.0" y="1994.0" font-size="11" fill="#14532d" font-weight="700">✓ H_qc</text>
+<text x="506.0" y="2012.0" font-size="11" fill="#14532d">出荷検査が常態初期強度のみで湿</text>
+<text x="506.0" y="2026.0" font-size="11" fill="#14532d">熱後評価をしていない</text>
+</g>
+<g class="node st-pruned" data-id="OUT_ESC" data-parent="ESC" data-depth="2"><title>OUT_ESC: 上記以外の流出経路（検査のすり抜け・誤判定）
+P=0.10 (pruned)
+根拠: 受け皿。</title>
+<rect x="498.0" y="2080.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="2137.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="2137.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="2086.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="527.0" y="2098.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="556.0" y="2098.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_ESC</text>
+<text x="506.0" y="2116.0" font-size="11" fill="#94a3b8">上記以外の流出経路（検査のすり</text>
+<text x="506.0" y="2130.0" font-size="11" fill="#94a3b8">抜け・誤判定）</text>
+</g>
+<g class="node st-supported" data-id="MIN" data-parent="R" data-depth="1"><title>MIN: 最小限の必要対策条件（変更項目の絞り込み）を特定できる
+P=1.00 (supported)
+根拠: QA/製造部長の要求: 給水30分(+18分)・すすぎ3回(排水増)・鎖延長18分・戻り32℃のうち、どれが必須かを区別する。E-24: 給水30分＋すすぎ3回の上では、鎖延長の変更は添加時間だけ（L11 7.12）でも戻り温度だけ（L12 7.22）でも合格。鎖延長だけを直して給水12分・すすぎ2回のまま合格するかは未検証。Day 50-51のラボ2条件で検証。</title>
+<rect x="264.0" y="2288.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="272.0" y="2345.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="2345.0" width="183.8" height="6" rx="3" fill="#16a34a"/>
+<rect x="270.0" y="2294.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="293.0" y="2306.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="322.0" y="2306.0" font-size="11" fill="#14532d" font-weight="700">✓ MIN</text>
+<text x="272.0" y="2324.0" font-size="11" fill="#14532d">最小限の必要対策条件（変更項目</text>
+<text x="272.0" y="2338.0" font-size="11" fill="#14532d">の絞り込み）を特定できる</text>
+</g>
+<g class="node st-supported" data-id="F_min_chain" data-parent="MIN" data-depth="2"><title>F_min_chain: 鎖延長条件の修正のみ（給水12分・すすぎ2回のまま）で湿熱後7.0MPa以上
+P=0.96 (supported)
+根拠: 給水12分・すすぎ2回は粗粒1.2%・導電率1.4にもなる（B平均で2.78-3.00 MPa）。鎖延長を直しても粗粒・イオンの寄与が残るかを直接見る。</title>
+<rect x="498.0" y="2184.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="506.0" y="2241.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="2241.0" width="177.1" height="6" rx="3" fill="#16a34a"/>
+<rect x="504.0" y="2190.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="527.0" y="2202.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.96</text>
+<text x="556.0" y="2202.0" font-size="11" fill="#14532d" font-weight="700">✓ F_min_chain</text>
+<text x="506.0" y="2220.0" font-size="11" fill="#14532d">鎖延長条件の修正のみ（給水12</text>
+<text x="506.0" y="2234.0" font-size="11" fill="#14532d">分・すすぎ2回のまま）で湿熱…</text>
+</g>
+<g class="node st-supported" data-id="F_min_feed" data-parent="MIN" data-depth="2"><title>F_min_feed: 給水30分＋鎖延長修正（すすぎ2回のまま）で湿熱後7.0MPa以上
+P=0.97 (supported)
+根拠: すすぎ3回の排水増を避けられるかを判定する。給水30分は粗粒を旧並みにし、鎖延長修正で低分子を下げる組合せ。</title>
+<rect x="498.0" y="2288.0" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<rect x="506.0" y="2345.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="2345.0" width="178.5" height="6" rx="3" fill="#16a34a"/>
+<rect x="504.0" y="2294.0" width="46" height="16" rx="5" fill="#16a34a" opacity="0.92"/>
+<text x="527.0" y="2306.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.97</text>
+<text x="556.0" y="2306.0" font-size="11" fill="#14532d" font-weight="700">✓ F_min_feed</text>
+<text x="506.0" y="2324.0" font-size="11" fill="#14532d">給水30分＋鎖延長修正（すすぎ</text>
+<text x="506.0" y="2338.0" font-size="11" fill="#14532d">2回のまま）で湿熱後7.0M…</text>
+</g>
+<g class="node st-pruned" data-id="OUT_MIN" data-parent="MIN" data-depth="2"><title>OUT_MIN: 上記以外の最小構成（すすぎ3回維持で給水12分など）
+P=0.10 (pruned)
+根拠: 受け皿。</title>
+<rect x="498.0" y="2392.0" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="506.0" y="2449.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="2449.0" width="18.4" height="6" rx="3" fill="#cbd5e1"/>
+<rect x="504.0" y="2398.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="527.0" y="2410.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="556.0" y="2410.0" font-size="11" fill="#94a3b8" font-weight="700">– OUT_MIN</text>
+<text x="506.0" y="2428.0" font-size="11" fill="#94a3b8">上記以外の最小構成（すすぎ3回</text>
+<text x="506.0" y="2442.0" font-size="11" fill="#94a3b8">維持で給水12分など）</text>
+</g>
+</svg>
+    <div class="legend">
+      <span><i class="sw" style="background:#ffffff"></i>open</span>
+      <span><i class="sw" style="background:#dcfce7;border-color:#16a34a"></i>supported ✓</span>
+      <span><i class="sw" style="background:#fee2e2;border-color:#dc2626"></i>refuted ✗</span>
+      <span><i class="sw" style="background:#fef3c7;border-color:#d97706"></i>inconclusive ?</span>
+      <span><i class="sw" style="background:#f1f5f9;border-color:#cbd5e1"></i>pruned –</span>
+      <span>葉の #n は最小順の順位</span>
+    </div>
+  </div>
+  <div class="panel">
+    <table>
+      <thead><tr><th>#</th><th>ノード</th><th>P</th><th>コスト</th><th>スコア</th><th>主張</th></tr></thead>
+      <tbody><tr><td colspan='6'>（実験候補なし）</td></tr></tbody>
+    </table>
+  </div>
+  <script>
+
+    const cb = document.getElementById('hidePruned');
+    cb.addEventListener('change', () => document.body.classList.toggle('hide-pruned', cb.checked));
+    const BOX_W = 200, BOX_H = 70, LINE = 84, COL = 232, PAD = 20;
+    const svg = document.querySelector('svg');
+    const nodes = Array.from(svg.querySelectorAll('g.node'));
+    const edges = Array.from(svg.querySelectorAll('path.edge'));
+    const kids = {}, depth = {}, parentOf = {}, ox = {}, oy = {};
+    nodes.forEach(g => {
+      const id = g.dataset.id; depth[id] = +(g.dataset.depth || 0);
+      const p = g.dataset.parent; if (p) { (kids[p] = kids[p] || []).push(id); parentOf[id] = p; }
+      const r = g.querySelector('rect');
+      ox[id] = +r.getAttribute('x'); oy[id] = +r.getAttribute('y');
+    });
+    const rootId = nodes.find(g => !g.dataset.parent).dataset.id;
+    const collapsed = new Set();
+    let scale = 1.0, baseW = +svg.getAttribute('width'), baseH = +svg.getAttribute('height');
+    function desc(id) { let out = []; (kids[id] || []).forEach(c => { out.push(c); out = out.concat(desc(c)); }); return out; }
+    function layout() {
+      const vis = new Set(nodes.filter(g => !g.classList.contains('c-hidden')).map(g => g.dataset.id));
+      const pos = {}; let slot = 0;
+      function place(id) {
+        const vkids = (kids[id] || []).filter(c => vis.has(c));
+        let y;
+        if (!vkids.length) { y = slot * LINE; slot++; }
+        else { const ys = vkids.map(place); y = (ys[0] + ys[ys.length - 1]) / 2; }
+        pos[id] = { x: 30 + depth[id] * COL, y: y };
+        return y;
+      }
+      place(rootId);
+      return pos;
+    }
+    function setScale(s) {
+      scale = Math.max(0.15, Math.min(2.0, s));
+      svg.style.maxWidth = 'none';
+      svg.style.width = (baseW * scale) + 'px';
+      svg.style.height = 'auto';
+    }
+    function refit(pos) {
+      const ids = Object.keys(pos);
+      if (!ids.length) return;
+      let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+      ids.forEach(id => { minX = Math.min(minX, pos[id].x); minY = Math.min(minY, pos[id].y); maxX = Math.max(maxX, pos[id].x + BOX_W); maxY = Math.max(maxY, pos[id].y + BOX_H); });
+      baseW = maxX - minX + 2 * PAD; baseH = maxY - minY + 2 * PAD;
+      svg.setAttribute('viewBox', (minX - PAD) + ' ' + (minY - PAD) + ' ' + baseW + ' ' + baseH);
+      svg.setAttribute('width', baseW); svg.setAttribute('height', baseH);
+      svg.style.maxWidth = 'none'; svg.style.width = (baseW * scale) + 'px'; svg.style.height = 'auto';
+    }
+    function apply() {
+      const hidden = new Set();
+      collapsed.forEach(id => desc(id).forEach(d => hidden.add(d)));
+      nodes.forEach(g => {
+        const id = g.dataset.id;
+        g.classList.toggle('c-hidden', hidden.has(id));
+        let t = g.querySelector('text.cbadge');
+        if (!t) {
+          t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t.setAttribute('class', 'cbadge'); t.setAttribute('font-size', '11');
+          t.setAttribute('font-weight', '700'); t.setAttribute('fill', '#1d4ed8');
+          t.setAttribute('text-anchor', 'end');
+          g.appendChild(t);
+        }
+        t.setAttribute('x', (ox[id] + BOX_W - 8)); t.setAttribute('y', (oy[id] + 62));
+        t.textContent = collapsed.has(id) ? ('+' + desc(id).length) : '';
+      });
+      const pos = layout();
+      nodes.forEach(g => {
+        const id = g.dataset.id;
+        if (!pos[id]) return;
+        g.setAttribute('transform', 'translate(' + (pos[id].x - ox[id]) + ',' + (pos[id].y - oy[id]) + ')');
+      });
+      edges.forEach(e => {
+        const ch = e.dataset.child, pa = parentOf[ch];
+        if (!pos[ch] || !pos[pa]) { e.classList.add('c-hidden'); return; }
+        e.classList.remove('c-hidden');
+        const px = pos[pa].x + BOX_W, py = pos[pa].y + BOX_H / 2;
+        const tx = pos[ch].x, ty = pos[ch].y + BOX_H / 2, mid = (px + tx) / 2;
+        e.setAttribute('d', 'M' + px + ',' + py + ' C' + mid + ',' + py + ' ' + mid + ',' + ty + ' ' + tx + ',' + ty);
+      });
+      refit(pos);
+    }
+    nodes.forEach(g => {
+      g.style.cursor = (kids[g.dataset.id] || []).length ? 'pointer' : 'default';
+      g.addEventListener('click', ev => {
+        ev.stopPropagation();
+        const id = g.dataset.id;
+        if (!(kids[id] || []).length) return;
+        if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id);
+        apply();
+      });
+    });
+    document.getElementById('collapseAll').onclick = () => {
+      collapsed.clear();
+      nodes.forEach(g => { const id = g.dataset.id; if ((kids[id] || []).length && depth[id] >= 1) collapsed.add(id); });
+      apply();
+    };
+    document.getElementById('expandAll').onclick = () => { collapsed.clear(); apply(); };
+    document.getElementById('zoomIn').onclick = () => setScale(scale * 1.2);
+    document.getElementById('zoomOut').onclick = () => setScale(scale / 1.2);
+    document.getElementById('zoomFit').onclick = () => { const w = svg.parentElement.clientWidth - 24; setScale(w / baseW); };
+    if (nodes.length > 20) { document.getElementById('collapseAll').click(); }
+    apply();
+    document.getElementById('zoomFit').click();
+  </script>
+</body>
+</html>

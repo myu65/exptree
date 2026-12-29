@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import copy
 import math
+from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Any, Iterable
 
@@ -63,6 +64,8 @@ class Node:
     parent: str | None = None
     last_lr: float | None = None
     outside: bool = False          # catch-all leaf: "the cause is outside this tree"
+    relation: str = ""             # "" | necessary | sufficient | amplifier | surrogate (Q27)
+    lr_range: list[float] | None = None   # posterior interval [lo, hi] when LR was given as a range (Q25)
 
     @property
     def is_leaf(self) -> bool:
@@ -87,6 +90,10 @@ class Node:
             d["tags"] = self.tags
         if self.literature:
             d["literature"] = self.literature
+        if self.relation:
+            d["relation"] = self.relation
+        if self.lr_range:
+            d["lr_range"] = list(self.lr_range)
         if self.outside:
             d["outside"] = True
         if self.parent:
@@ -112,7 +119,8 @@ def entropy(p: float) -> float:
 class Tree:
     def __init__(self, nodes: dict[str, Node], root_id: str, *, cost_unit: dict[str, float] | None = None,
                  leak: float = 0.0, threshold_hi: float = 0.95, threshold_lo: float = 0.05,
-                 goal: dict[str, Any] | None = None, name: str = ""):
+                 goal: dict[str, Any] | None = None, name: str = "",
+                 experiments: dict[str, Any] | None = None, layers: dict[str, str] | None = None):
         self.nodes = nodes
         self.root_id = root_id
         self.cost_unit = dict(DEFAULT_COST_UNIT if cost_unit is None else cost_unit)
@@ -121,6 +129,8 @@ class Tree:
         self.threshold_lo = float(threshold_lo)
         self.goal = goal or {}
         self.name = name
+        self.experiments: dict[str, Any] = dict(experiments or {})
+        self.layers: dict[str, str] = dict(layers or {})   # e.g. {"tech": "R", "practical": "P", "assurance": "A"}
 
     # ------------------------------------------------------------ load/save
 
@@ -146,6 +156,8 @@ class Tree:
                 literature=list(raw.get("literature") or []),
                 parent=(str(raw["parent"]) if raw.get("parent") else None),
                 outside=bool(raw.get("outside", False)),
+                relation=str(raw.get("relation", "") or ""),
+                lr_range=(list(raw["lr_range"]) if raw.get("lr_range") else None),
             )
             nodes[nid] = node
         for node in nodes.values():
@@ -169,11 +181,17 @@ class Tree:
             threshold_lo=float(data.get("threshold_lo", 0.05)),
             goal=goal,
             name=str(data.get("project", "") or ""),
+            layers=({str(k): str(v) for k, v in (data.get("layers") or {}).items()} or None),
         )
 
     @classmethod
     def load(cls, path) -> "Tree":
-        return cls.from_dict(yamlite.load(path))
+        t = cls.from_dict(yamlite.load(path))
+        exp_path = Path(path).with_name("experiments.jsonl")
+        if exp_path.exists():
+            from . import experiments as _ex
+            t.experiments = _ex.load(exp_path)
+        return t
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -332,7 +350,7 @@ class Tree:
             if node.outside:
                 r = Resolved(nid, 0.0, p_here, [], [])   # catch-all: never an experiment
             else:
-                r = Resolved(nid, node.cost.weighted(self.cost_unit), p_here, [nid], [])
+                r = Resolved(nid, self.leaf_cost(node), p_here, [nid], [])
         else:
             kids = [self._resolve(c, memo) for c in node.children]
             if node.logic == "AND":
@@ -444,8 +462,44 @@ class Tree:
                 elif all(s == "refuted" for s in st):
                     node.status = "refuted"
 
+    def leaf_cost(self, node: "Node") -> float:
+        """Cost of a leaf in cost units. If the leaf references experiments (Q21),
+        the experiment cost is split equally across the hypotheses it tests, so a
+        shared experiment is charged once (not once per hypothesis)."""
+        if node.experiment_ids and self.experiments:
+            tot = 0.0
+            for eid in node.experiment_ids:
+                e = self.experiments.get(eid)
+                if e is None:
+                    continue
+                share = max(1, len(getattr(e, "tests", []) or []))
+                tot += float(getattr(e, "cost", 0.0)) / share
+            if tot > 0:
+                return tot
+        return node.cost.weighted(self.cost_unit)
+
+    def layer_status(self) -> list[dict[str, Any]]:
+        """Stop layers (Q26): tech / practical / assurance as separate flags."""
+        out: list[dict[str, Any]] = []
+        for name, nid in self.layers.items():
+            n = self.nodes.get(nid)
+            out.append({
+                "layer": name, "node": nid,
+                "status": (n.status if n else "missing"),
+                "p": (self.prob(nid) if n else 0.0),
+            })
+        return out
+
+    def layers_done(self) -> bool:
+        st = self.layer_status()
+        return bool(st) and all(x["status"] in ("supported", "refuted") for x in st)
+
     def stop_reason(self) -> str | None:
         root = self.nodes[self.root_id]
+        if self.layers:
+            if not self.layers_done():
+                return None
+            return "all layers resolved (" + ", ".join(f"{x['layer']}={x['status']}" for x in self.layer_status()) + ")"
         if root.status == "supported":
             return f"root supported (P={self.root_prob():.3f})"
         if root.status == "refuted":
@@ -457,15 +511,30 @@ class Tree:
             return f"root likely refuted (P={p:.3f} <= {self.threshold_lo})"
         return None
 
-    def apply_lr(self, nid: str, lr: float, *, note: str = "") -> dict[str, Any]:
-        """Odds update of a leaf: odds_post = odds_prior * LR."""
+    def apply_lr(self, nid: str, lr: float, *, note: str = "", lr_hi: float | None = None) -> dict[str, Any]:
+        """Odds update of a leaf: odds_post = odds_prior * LR.
+
+        Q25: if lr_hi is given, lr..lr_hi is treated as a range; the point value is
+        the geometric mean of the range and the posterior interval is stored in
+        node.lr_range = [p_lo, p_hi].
+        """
         node = self.nodes[nid]
         if not node.is_leaf:
             raise ValueError(f"{nid} is not a leaf; update its children instead")
         p0 = 0.5 if node.prior is None else float(node.prior)
+        rng = None
+        if lr_hi is not None:
+            lo, hi = sorted((float(lr), float(lr_hi)))
+            lr = math.sqrt(max(lo, 1e-9) * max(hi, 1e-9))
+            def _post(x: float) -> float:
+                o = (p0 / (1 - p0)) * x
+                return o / (1 + o)
+            rng = [_post(lo), _post(hi)]
         odds = (p0 / (1 - p0)) * float(lr)
         p1 = odds / (1 + odds)
         node.prior = p1
+        if rng is not None:
+            node.lr_range = rng
         node.last_lr = float(lr)
         if p1 >= self.threshold_hi:
             node.status = "supported"

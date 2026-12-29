@@ -118,6 +118,7 @@ def tree_to_svg(tree: Tree, *, title: str | None = None, show_rank: bool = True,
             fill = _shade("#93c5fd", 0.15 + 0.55 * p)
         tip = (f"{nid}: {node.claim}\nP={p:.2f} ({node.status})"
                + (f"\n文献: {', '.join(node.literature)}" if node.literature else "")
+               + (f"\n関係: {node.relation}" if node.relation else "")
                + (f"\n根拠: {node.rationale}" if node.rationale else ""))
         parts.append(f'<g class="node st-{html.escape(node.status)}" data-id="{html.escape(nid)}" '
                      f'data-parent="{html.escape(node.parent or "")}" data-depth="{pos[nid][2]}">'

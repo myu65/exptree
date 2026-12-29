@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wpu-adhesive-transfer</title>
+<style>body{margin:0;padding:20px;font-family:"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;background:#fff;color:#0f172a}
+.panel{border:1px solid #e2e8f0;border-radius:14px;padding:8px;overflow:auto}</style></head>
+<body><div class="panel"><svg xmlns="http://www.w3.org/2000/svg" width="1620" height="1120" viewBox="0 0 1620 1120" style="max-width:100%;height:auto" font-family="Segoe UI, Hiragino Sans, Yu Gothic, sans-serif">
+<rect x="0" y="0" width="1620" height="1120" fill="#ffffff"/>
+<text x="32" y="40" font-size="20" font-weight="700" fill="#0f172a">wpu-adhesive-transfer</text>
+<text x="32" y="62" font-size="12" fill="#64748b">6M フィッシュボーン — 葉の色=状態、P=確率、カードにホバーで根拠・反証・コスト</text>
+<line x1="30" y1="560" x2="1160" y2="560" stroke="#334155" stroke-width="3.2"/>
+<path d="M1160,560 L1194,546 L1194,574 Z" fill="#334155"/>
+<rect x="1190" y="390" width="400" height="340" rx="16" fill="#fff1f2" stroke="#e11d48" stroke-width="2.4"/>
+<path d="M1190,406 q0,-16 16,-16 h368 q16,0 16,16 v22 h-400 z" fill="#e11d48"/>
+<text x="1208" y="417" font-size="13" font-weight="700" fill="#ffffff">問題（ゴール）</text>
+<text x="1208" y="452" font-size="14" font-weight="700" fill="#881337">移管後水系PU接着剤の高温高湿接着強度低下の原因を特定し</text>
+<text x="1208" y="473" font-size="14" font-weight="700" fill="#881337">、湿熱後7.0</text>
+<text x="1208" y="494" font-size="14" font-weight="700" fill="#881337">MPa以上の対策を期限内に確立できる</text>
+<text x="1208" y="519" font-size="11" fill="#9f1239">KPI: 湿熱後（85℃/85%RH×168h）引張せん断</text>
+<text x="1208" y="536" font-size="11" fill="#9f1239">≥7.0 MPa（顧客合格基準、A…</text>
+<text x="1208" y="565" font-size="13" fill="#334155">root P = <tspan font-weight="700" font-size="15">0.851</tspan></text>
+<text x="1208" y="589" font-size="12" fill="#334155">ツリー外 P = 0.00　葉 16 件</text>
+<line x1="360" y1="560" x2="230" y2="170" stroke="#7c3aed" stroke-width="2.4" opacity="0.6"/>
+<rect x="150" y="96" width="268.0" height="30" rx="8" fill="#7c3aed"/>
+<text x="284.0" y="116" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">人  Man (2)</text>
+<text x="154" y="148" font-size="11" font-weight="700" fill="#7c3aed">▸ 移管時の人・引き継ぎの変化が実効条件を変えた</text>
+<g><title>H_handover: 暗黙手順（水添加の様子見・途中停止・すすぎ）の引き継ぎ漏れが実効条件を変えた
+P=0.40 (pruned)
+根拠: E-06/E-08: 逸脱の実体は分散水の添加手順（旧: 液状態を見て手動・途中停止・25–40分／新: 自動一定12分）。H_feed に集約して検証中。すすぎ2回は導電率にのみ効き、粗粒には効かない（L3/P2）。
+反証: 移管前後の作業標準書・日報・バッチ記録の手順項目差分が 0 件なら反証
+コスト: 1  タグ: man</title>
+<rect x="160.0" y="176.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="160.0" y="176.0" width="4" height="30" rx="2" fill="#cbd5e1"/>
+<text x="172.0" y="189.0" font-size="11" font-weight="700" fill="#0f172a">– H_handover</text>
+<text x="410.0" y="189.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.40</text>
+<text x="172.0" y="201.0" font-size="10" fill="#475569">暗黙手順（水添加の様子見・途中停止・すすぎ）の…</text>
+</g>
+<g><title>H_feed: 分散水の自動供給12分が旧の手動25–40分より速く粗粒を生む
+P=0.98 (supported)
+根拠: E-20/E-24/E-27: 給水12/20/25/30分で粗粒 0.9/0.6/0.4/0.3% の用量反応を確認（粗粒は確かに給水速度で決まる）。ただし E-27 M1（給水12分のまま・鎖延長修正）で湿熱7.50 MPa・吸水率2.6% に到達したため、粗粒・導電率の変化は湿熱強度の必要条件でも十分条件でもない。給水速度・すすぎ回数は『増幅条件』であり根本原因ではない。
+反証: 給水時間を12/20/25/30分で振った試作の1µm超画分の差が 0.3pt 未満なら反証
+コスト: 3  タグ: man</title>
+<rect x="160.0" y="220.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="160.0" y="220.0" width="4" height="30" rx="2" fill="#16a34a"/>
+<text x="172.0" y="233.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_feed</text>
+<text x="410.0" y="233.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.98</text>
+<text x="172.0" y="245.0" font-size="10" fill="#475569">分散水の自動供給12分が旧の手動25–40分よ…</text>
+</g>
+<line x1="660" y1="560" x2="530" y2="170" stroke="#ea580c" stroke-width="2.4" opacity="0.6"/>
+<rect x="450" y="96" width="268.0" height="30" rx="8" fill="#ea580c"/>
+<text x="584.0" y="116" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">設備  Machine (2)</text>
+<text x="454" y="148" font-size="11" font-weight="700" fill="#ea580c">▸ 反応・分散工程の実効条件の差が残差を生む</text>
+<g><title>H_rxn: 外部循環の低温戻り（18–22℃）が鎖延長中の槽内を局所冷却し重合が不均一になる
+P=0.96 (supported)
+根拠: E-20/E-24: 外部循環の戻り 18.7–22.4℃（旧: 外部循環なし）を32℃に管理すると L11 7.12 / L13 7.60 / L14 7.54。添加時間18分と戻り32℃のいずれか片方でも合格、両方で余裕最大（L13/L14 7.57 vs 旧7.57）。実機でも管理可能（B-R01 30.2–32.8℃）。
+反証: 循環戻りを32℃にしたL13の吸水率が L7 比 0.5pt 未満の低下かつ湿熱後強度が 7.0 MPa 未満なら反証
+コスト: 6  タグ: machine</title>
+<rect x="460.0" y="176.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="460.0" y="176.0" width="4" height="30" rx="2" fill="#16a34a"/>
+<text x="472.0" y="189.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_rxn</text>
+<text x="710.0" y="189.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.96</text>
+<text x="472.0" y="201.0" font-size="10" fill="#475569">外部循環の低温戻り（18–22℃）が鎖延長中の…</text>
+</g>
+<g><title>H_n2: 連続N2供給（旧は開始時のみ）が反応組成・気液平衡を変える
+P=0.08 (pruned)
+根拠: E-20: 設備メーカーは雰囲気安定化目的と回答。E-21 NMR平均組成・Mnに差なし。prior 0.075に低下。
+反証: N2供給をバッチ開始時のみに変えた試作の吸水率・湿熱後強度が L7 と差 0.5pt / 0.3 MPa 未満なら反証
+コスト: 6  タグ: machine</title>
+<rect x="460.0" y="220.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="460.0" y="220.0" width="4" height="30" rx="2" fill="#cbd5e1"/>
+<text x="472.0" y="233.0" font-size="11" font-weight="700" fill="#0f172a">– H_n2</text>
+<text x="710.0" y="233.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.08</text>
+<text x="472.0" y="245.0" font-size="10" fill="#475569">連続N2供給（旧は開始時のみ）が反応組成・気液…</text>
+</g>
+<line x1="960" y1="560" x2="830" y2="170" stroke="#16a34a" stroke-width="2.4" opacity="0.6"/>
+<rect x="750" y="96" width="268.0" height="30" rx="8" fill="#16a34a"/>
+<text x="884.0" y="116" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">原料  Material (3)</text>
+<text x="754" y="148" font-size="11" font-weight="700" fill="#16a34a">▸ 湿熱強度低下の直接機構は「吸湿・可塑化（可…</text>
+<g><title>M_hydration: 親水基（カルボン酸塩・親水鎖・界面活性剤）が吸水膨潤し凝集力が落ちる
+P=0.96 (supported)
+根拠: E-16/自由塗膜: 吸水率 A2.3 / B6.8 / L2 4.9 / L3 6.1%、湿熱後Tg A-21.1 / B-27.4 / L2-24.6 / L3-26.5℃。粗粒・導電率を旧品水準にしても吸水率はAの2倍以上で、粒径・導電率で説明できない親水構造の差が残る。
+反証: 湿熱後皮膜の吸水率が 1% 未満なら反証
+コスト: 3  タグ: material</title>
+<rect x="760.0" y="176.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="760.0" y="176.0" width="4" height="30" rx="2" fill="#16a34a"/>
+<text x="772.0" y="189.0" font-size="11" font-weight="700" fill="#0f172a">✓ M_hydration</text>
+<text x="1010.0" y="189.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.96</text>
+<text x="772.0" y="201.0" font-size="10" fill="#475569">親水基（カルボン酸塩・親水鎖・界面活性剤）が吸…</text>
+</g>
+<text x="754" y="236" font-size="11" font-weight="700" fill="#16a34a">▸ 湿熱後7.…</text>
+<g><title>F_add: 架橋剤（カルボジイミド等）の後添加で湿熱後7.0MPa以上を達成
+P=0.04 (refuted)
+根拠: M_hydrolysis/M_hydration が真ならカルボキシル架橋で親水基を消費し耐湿性が上がる。配合変更だが既存設備で対応可。
+反証: 架橋剤添加試作品の湿熱後強度が 7.0 MPa 未満なら反証
+コスト: 6  タグ: material</title>
+<rect x="760.0" y="264.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="760.0" y="264.0" width="4" height="30" rx="2" fill="#dc2626"/>
+<text x="772.0" y="277.0" font-size="11" font-weight="700" fill="#0f172a">✗ F_add</text>
+<text x="1010.0" y="277.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.04</text>
+<text x="772.0" y="289.0" font-size="10" fill="#475569">架橋剤（カルボジイミド等）の後添加で湿熱後7.…</text>
+</g>
+<g><title>F_add_opt: 架橋剤の添加条件を最適化（併施条件への追加・添加量変更）すれば湿熱後7.0MPa以上
+P=0.35 (pruned)
+根拠: E-16 L9（12分・すすぎ2回＋カルボジイミド3wt%）で6.82 MPaと最も近い。ただし24hで粘度+12%・貯蔵安定性未評価、処方変更は顧客再認定が必要。
+反証: 併施条件＋架橋剤の試作品の湿熱後強度が 7.0 MPa 未満なら反証
+コスト: 11  タグ: material</title>
+<rect x="760.0" y="308.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="760.0" y="308.0" width="4" height="30" rx="2" fill="#cbd5e1"/>
+<text x="772.0" y="321.0" font-size="11" font-weight="700" fill="#0f172a">– F_add_opt</text>
+<text x="1010.0" y="321.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.35</text>
+<text x="772.0" y="333.0" font-size="10" fill="#475569">架橋剤の添加条件を最適化（併施条件への追加・添…</text>
+</g>
+<line x1="360" y1="560" x2="230" y2="950" stroke="#2563eb" stroke-width="2.4" opacity="0.6"/>
+<rect x="150" y="996" width="268.0" height="30" rx="8" fill="#2563eb"/>
+<text x="284.0" y="1016" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">方法  Method (6)</text>
+<text x="154" y="978" font-size="11" font-weight="700" fill="#2563eb">▸ 反応・分散工程の実効条件の差が残差を生む</text>
+<g><title>H_mono: 鎖延長剤の添加時間が旧18分→新4分に短縮され重合が不均一になる
+P=0.97 (supported)
+根拠: E-24/E-27/E-28/E-29: 鎖延長18分・戻り32℃で L13 7.60 / L14 7.54 / P6 7.50 / M1 7.50 / M2 7.54、実機B-R01 7.45（15/15）。単独変更 L11 7.12・L12 7.22 でも合格。水抽出は L7 4.7%→1.8-2.2%、低分子画分 17.6%→5.4-6.3%、吸水率 4.5%→2.4-2.6%、Tg -24→-21.4。→ 根本原因（必要条件かつ主要因）。
+反証: 鎖延長剤の添加時間を18分に戻したL13の吸水率が L7 比 0.5pt 未満の低下かつ湿熱後強度が 7.0 MPa 未満なら反証
+コスト: 6  タグ: method</title>
+<rect x="160.0" y="918.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="160.0" y="918.0" width="4" height="30" rx="2" fill="#16a34a"/>
+<text x="172.0" y="931.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_mono</text>
+<text x="410.0" y="931.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.97</text>
+<text x="172.0" y="943.0" font-size="10" fill="#475569">鎖延長剤の添加時間が旧18分→新4分に短縮され…</text>
+</g>
+<text x="154" y="890" font-size="11" font-weight="700" fill="#2563eb">▸ 環境・保管の変化が低下を生む</text>
+<g><title>H_customer: 顧客側の条件変化（被着体ロット・表面処理・塗布量・養生）が低下を生む
+P=0.01 (refuted)
+根拠: E-04: 顧客側に直近半年の変更なし（被着体購入先・表面処理剤・接着工程・評価条件）。旧品A-01〜03は同一条件で 7.5–7.7 MPa（合格≥7.0）。被着体ロット差のみ残る。
+反証: 旧品を同一顧客条件で試験して7.0 MPa 以上なら反証
+コスト: 1  タグ: method</title>
+<rect x="160.0" y="830.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="160.0" y="830.0" width="4" height="30" rx="2" fill="#dc2626"/>
+<text x="172.0" y="843.0" font-size="11" font-weight="700" fill="#0f172a">✗ H_customer</text>
+<text x="410.0" y="843.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.01</text>
+<text x="172.0" y="855.0" font-size="10" fill="#475569">顧客側の条件変化（被着体ロット・表面処理・塗布…</text>
+</g>
+<text x="154" y="802" font-size="11" font-weight="700" fill="#2563eb">▸ 湿熱強度低下の直接機構は「吸湿・可塑化（可…</text>
+<g><title>M_interface: 界面の水和・被着体表面処理層の劣化で界面剥離が起きる
+P=0.95 (supported)
+根拠: E-02: 界面剥離面積率 常態 A5%/B7% → 湿熱 A12%/B64% → 乾燥戻し A10%/B38%。Bは乾燥戻しでも7.0 MPaに届かず（4.96）、白濁が部分的に残る。
+反証: 湿熱後の破壊モードが凝集破壊のまま（界面剥離率 20% 未満）なら反証
+コスト: 4  タグ: method</title>
+<rect x="160.0" y="742.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="160.0" y="742.0" width="4" height="30" rx="2" fill="#16a34a"/>
+<text x="172.0" y="755.0" font-size="11" font-weight="700" fill="#0f172a">✓ M_interface</text>
+<text x="410.0" y="755.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.95</text>
+<text x="172.0" y="767.0" font-size="10" fill="#475569">界面の水和・被着体表面処理層の劣化で界面剥離が…</text>
+</g>
+<text x="154" y="714" font-size="11" font-weight="700" fill="#2563eb">▸ 湿熱後7.…</text>
+<g><title>F_root: 鎖延長剤の添加時間を18分に戻し循環戻りを常温にする工程変更で湿熱後7.0MPa以上を達成
+P=0.96 (supported)
+根拠: E-20/E-21: 低分子画分・水抽出成分が残差の実体。L7条件（給水30分+すすぎ3回・鎖延長4分・戻り21–24℃）の上に、添加時間×戻り温度の2×2（L11 4分×32℃、L12 18分×20℃、L13 18分×32℃、L14=L13再現、L7=4分×21–24℃）を実施。パイロットP6は給水30分・すすぎ3回・鎖延長18分・戻り32℃でDay39。処方変更なし。
+反証: L13（鎖延長18分＋循環戻り32℃）の湿熱後強度が 7.0 MPa 未満なら反証
+コスト: 11  タグ: method</title>
+<rect x="160.0" y="654.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="160.0" y="654.0" width="4" height="30" rx="2" fill="#16a34a"/>
+<text x="172.0" y="667.0" font-size="11" font-weight="700" fill="#0f172a">✓ F_root</text>
+<text x="410.0" y="667.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.96</text>
+<text x="172.0" y="679.0" font-size="10" fill="#475569">鎖延長剤の添加時間を18分に戻し循環戻りを常温…</text>
+</g>
+<text x="154" y="630" font-size="11" fill="#64748b">… 他 3 行</text>
+<line x1="660" y1="560" x2="530" y2="950" stroke="#0891b2" stroke-width="2.4" opacity="0.6"/>
+<rect x="450" y="996" width="268.0" height="30" rx="8" fill="#0891b2"/>
+<text x="584.0" y="1016" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">測定  Measurement (2)</text>
+<g><title>PRE: 湿熱促進後の接着強度評価系は妥当で、移管品の低下は再現できる
+P=0.99 (supported)
+根拠: E-01: 自社再現 A-02 8.62→7.60 MPa（88.2%）、B-01 8.48→2.78 MPa（32.8%）、SD 0.13–0.19。顧客報告と一致、槽の温湿度逸脱なし。
+反証: 同一試験（JIS K 6850、60℃/90%RH×500h）で旧品と移管品の強度差が 0.5 MPa 未満なら反証（不良が再現しない）
+コスト: 2  タグ: measurement</title>
+<rect x="460.0" y="962.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="460.0" y="962.0" width="4" height="30" rx="2" fill="#16a34a"/>
+<text x="472.0" y="975.0" font-size="11" font-weight="700" fill="#0f172a">✓ PRE</text>
+<text x="710.0" y="975.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.99</text>
+<text x="472.0" y="987.0" font-size="10" fill="#475569">湿熱促進後の接着強度評価系は妥当で、移管品の低…</text>
+</g>
+<text x="454" y="934" font-size="11" font-weight="700" fill="#0891b2">▸ 検査・認定の盲点で不良が流出した（劣化の原…</text>
+<g><title>H_qc: 出荷検査が常態初期強度のみで湿熱後評価をしていない
+P=0.96 (supported)
+根拠: E-00: 出荷検査は固形分/pH/粘度/外観/初期強度7.5MPa以上のみ。湿熱耐久は認定時・大変更時のみで、今回の移管は設備移管として処理され再評価なし。E-04: 顧客は絶対強度7.0MPaで判定（保持率80%の要求は無い）。
+反証: 現行出荷規格書の湿熱後（60℃/90%RH×500h）試験項目が 1 件以上あれば反証
+コスト: 1  タグ: measurement</title>
+<rect x="460.0" y="874.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="460.0" y="874.0" width="4" height="30" rx="2" fill="#16a34a"/>
+<text x="472.0" y="887.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_qc</text>
+<text x="710.0" y="887.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.96</text>
+<text x="472.0" y="899.0" font-size="10" fill="#475569">出荷検査が常態初期強度のみで湿熱後評価をしてい…</text>
+</g>
+<line x1="960" y1="560" x2="830" y2="950" stroke="#a16207" stroke-width="2.4" opacity="0.6"/>
+<rect x="750" y="996" width="268.0" height="30" rx="8" fill="#a16207"/>
+<text x="884.0" y="1016" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">環境  Environment (1)</text>
+<text x="754" y="978" font-size="11" font-weight="700" fill="#a16207">▸ 環境・保管の変化が低下を生む</text>
+<g><title>H_shipping: 輸送・保管（コンテナ高温・凍結）で分散が劣化する
+P=0.08 (pruned)
+根拠: E-00: 保管温度は旧新とも20–25℃。E-08/E-09: ラボ・パイロットの試作条件の違いだけで粗粒が 0.3%↔1.2% と変わる。輸送・保管での説明は不要。
+反証: 受入時の分散粒径・粘度が規格内で、冷蔵輸送ロットの湿熱後強度が 7.0 MPa 以上なら反証
+コスト: 3  タグ: environment</title>
+<rect x="760.0" y="918.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="760.0" y="918.0" width="4" height="30" rx="2" fill="#cbd5e1"/>
+<text x="772.0" y="931.0" font-size="11" font-weight="700" fill="#0f172a">– H_shipping</text>
+<text x="1010.0" y="931.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.08</text>
+<text x="772.0" y="943.0" font-size="10" fill="#475569">輸送・保管（コンテナ高温・凍結）で分散が劣化する</text>
+</g>
+<circle cx="32" cy="1086" r="5" fill="#94a3b8"/>
+<text x="42" y="1090" font-size="11" fill="#475569">open (未解決)</text>
+<circle cx="182" cy="1086" r="5" fill="#16a34a"/>
+<text x="192" y="1090" font-size="11" fill="#475569">supported (支持)</text>
+<circle cx="332" cy="1086" r="5" fill="#dc2626"/>
+<text x="342" y="1090" font-size="11" fill="#475569">refuted (反証)</text>
+<circle cx="482" cy="1086" r="5" fill="#d97706"/>
+<text x="492" y="1090" font-size="11" fill="#475569">inconclusive (保留)</text>
+<circle cx="632" cy="1086" r="5" fill="#cbd5e1"/>
+<text x="642" y="1090" font-size="11" fill="#475569">pruned (剪定)</text>
+</svg></div></body></html>
