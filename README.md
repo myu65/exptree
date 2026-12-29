@@ -23,6 +23,7 @@
 - ストレージと権限: [`docs/11_storage_and_permissions.md`](docs/11_storage_and_permissions.md)
 - 公開リリース手順: [`docs/12_public_release.md`](docs/12_public_release.md)
 - ファイルの置き場所（S3 / Snowflakeステージ / BLOB）: [`docs/13_files_and_blobs.md`](docs/13_files_and_blobs.md)
+- 概念レベルの使い方（1サイクル）: [`docs/14_usage_concept.md`](docs/14_usage_concept.md)
 
 ## 現状（Phase 0）
 
