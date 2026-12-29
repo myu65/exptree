@@ -29,5 +29,6 @@ jobs:
           python tests/test_bo.py
           python tests/test_ml.py
           python tests/test_select.py
+          python tests/test_draft.py
           python tests/test_doe.py
           python tests/test_blob.py

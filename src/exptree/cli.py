@@ -196,6 +196,37 @@ def _cmd_ledger(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_draft(args: argparse.Namespace) -> int:
+    from . import cheminfo as C
+    from . import draft as D
+    from . import ml as M
+
+    rows = C.load_table(args.csv)
+    excl = [c.strip() for c in (args.exclude or "").split(",") if c.strip()]
+    X, names = M.featurize(rows, args.target, exclude=excl, include_transforms=False,
+                           include_interactions=False, include_ratios=False)
+    y = [float(r[args.target]) for r in rows]
+    cands = D.candidate_leaves(X, names, y, method=args.method, top=args.top, n_boot=args.n_boot)
+    if not cands:
+        print("no candidates")
+        return 0
+    print(f"candidates ({args.method}):")
+    for c in cands:
+        ev = f"freq={c['freq']:.2f}" if "freq" in c else f"MI={c['score']:.3f}"
+        print(f"  {c['name']:<28} {ev}  prior={c['prior']:.2f}")
+    if args.tree:
+        tree = Tree.load(args.tree)
+        nodes = D.make_nodes(cands, args.parent, args.target)
+        added = D.attach(tree, nodes, args.parent)
+        print(f"attached {len(added)} leaves under {args.parent}: {', '.join(added) or '(none new)'}")
+        if args.write and added:
+            tree.save(args.tree)
+            print(f"saved: {args.tree}")
+        else:
+            print("(dry run; pass --write to save)")
+    return 0
+
+
 def _cmd_select(args: argparse.Namespace) -> int:
     from . import cheminfo as C
     from . import ml as M
@@ -521,6 +552,18 @@ def build_parser() -> argparse.ArgumentParser:
     p2.add_argument("uri")
     p2.add_argument("--root", default="data/blobs")
     p2.set_defaults(func=_cmd_blob)
+
+    s = sub.add_parser("draft", help="data-driven hypothesis drafting: attach candidate leaves to a tree")
+    s.add_argument("csv")
+    s.add_argument("--target", required=True)
+    s.add_argument("--tree", default=None)
+    s.add_argument("--parent", default=None, help="OR gate to attach the candidate leaves under")
+    s.add_argument("--method", default="stability", choices=["stability", "mi"])
+    s.add_argument("--top", type=int, default=5)
+    s.add_argument("--n-boot", type=int, default=40)
+    s.add_argument("--exclude", default="")
+    s.add_argument("--write", action="store_true")
+    s.set_defaults(func=_cmd_draft)
 
     s = sub.add_parser("select", help="explanatory-variable discovery (MI, LASSO, stability selection, best subset)")
     s.add_argument("csv")
