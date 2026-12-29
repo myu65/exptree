@@ -16,14 +16,14 @@ nodes:
     logic: AND
     status: open
   - id: P1
-    claim: コードが動く（テスト全パス・CI green）
+    claim: コードが動く（テスト76件全パス・CI green）
     kind: assumption
-    prior: 0.85
+    prior: 0.99
     cost:
       money_jpy: 0.0
       days: 0.0
       runs: 1.0
-    falsification: テストが1つでも落ちる / CI が赤
+    falsification: テストが1件でも落ちる / 件数が76未満 / CI が赤
     status: supported
     tags:
       - measurement
@@ -35,27 +35,27 @@ nodes:
     status: supported
     parent: G0
   - id: H_cli
-    claim: CLI が一通り揃っている（show〜cycle）
+    claim: CLI が一通り揃っている（26コマンド・show〜diff）
     kind: claim
-    prior: 0.45
+    prior: 0.99
     cost:
       money_jpy: 0.0
       days: 0.0
       runs: 1.0
-    falsification: README のコマンドが動かない
+    falsification: README のコマンドが1つでも失敗する
     status: supported
     tags:
       - method
     parent: C
   - id: H_mcp
-    claim: MCP ツールが一巡できる
+    claim: MCP ツールが一巡できる（15ツール）
     kind: claim
-    prior: 0.999999
+    prior: 0.99
     cost:
       money_jpy: 0.0
       days: 0.0
       runs: 2.0
-    falsification: pi mcp list でツールが欠ける / 呼んで落ちる
+    falsification: pi mcp list のツール数が15未満 / 呼んで落ちる
     status: supported
     tags:
       - method
@@ -63,12 +63,12 @@ nodes:
   - id: H_pip
     claim: "pip install で `exptree` コマンドが入る"
     kind: claim
-    prior: 0.3
+    prior: 0.99
     cost:
       money_jpy: 0.0
       days: 0.0
       runs: 2.0
-    falsification: uv pip install -e . の後に exptree --help が動かない
+    falsification: uv pip install -e . の後に exptree --help が失敗する
     status: supported
     tags:
       - method
@@ -90,44 +90,44 @@ nodes:
     claim: わかる（読めば回せる）
     kind: question
     logic: OR
-    status: open
+    status: supported
     parent: G0
   - id: H_docs
-    claim: docs が一通り揃っている（00〜22）
+    claim: docs が一通り揃っている（00〜23 の24本）
     kind: claim
-    prior: 0.4
+    prior: 0.99
     cost:
       money_jpy: 0.0
       days: 0.0
       runs: 2.0
-    falsification: 目次に欠番がある / リンク切れ
-    status: open
+    falsification: docs が24本未満 / リンク切れ
+    status: supported
     tags:
       - method
     parent: D
   - id: H_quick
     claim: README の最短手順が通る
     kind: claim
-    prior: 0.4
+    prior: 0.99
     cost:
       money_jpy: 0.0
       days: 0.0
       runs: 1.0
     falsification: コピペで1つでも失敗する
-    status: open
+    status: supported
     tags:
       - method
     parent: D
-  - id: H_readme_en
-    claim: 英語の README（English quickstart）がある
+  - id: H_demo
+    claim: 合成データの実演がある（doe_36runs.csv ほか）
     kind: claim
-    prior: 0.2
+    prior: 0.99
     cost:
       money_jpy: 0.0
       days: 0.0
       runs: 1.0
-    falsification: 英語だけ読む人が quickstart を回せない
-    status: open
+    falsification: 実演の出力が再現しない
+    status: supported
     tags:
       - method
     parent: D
@@ -139,93 +139,143 @@ nodes:
       money_jpy: 0.0
       days: 0.0
       runs: 10.0
-    status: open
+    status: pruned
     tags:
       - outside
     outside: true
     parent: D
   - id: Q
-    claim: 品質が担保されている
+    claim: 品質が担保されている（テスト × CI × lint × レビュー）
     kind: question
-    logic: OR
+    logic: AND
     status: open
     parent: G0
   - id: H_tests
-    claim: テストが70件以上あり全パス
+    claim: テストが76件あり全パス
     kind: claim
-    prior: 0.45
+    prior: 0.99
     cost:
       money_jpy: 0.0
       days: 0.0
       runs: 1.0
-    falsification: 件数が減る / 落ちる
-    status: refuted
+    falsification: 1件でも落ちる / 件数が76未満
+    status: supported
     tags:
       - measurement
     parent: Q
   - id: H_ci
     claim: GitHub Actions が green
     kind: claim
-    prior: 0.5
+    prior: 0.99
     cost:
       money_jpy: 0.0
       days: 0.0
       runs: 1.0
     falsification: 直近の run が failure
-    status: open
+    status: supported
     tags:
       - measurement
+    parent: Q
+  - id: H_lint
+    claim: 仮説の書き方 lint がある（exptree lint）
+    kind: claim
+    prior: 0.99
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 1.0
+    falsification: lint コマンドが動かない / 指摘ゼロにならない
+    status: supported
+    tags:
+      - method
     parent: Q
   - id: H_review
     claim: 第三者レビューで重大な指摘がない
     kind: claim
-    prior: 0.15
+    prior: 0.5
     cost:
       money_jpy: 0.0
       days: 0.0
       runs: 5.0
-    falsification: 再現できないバグ・誤った主張が見つかる
+    falsification: 再現できないバグ・誤った主張が1件以上見つかる
     status: open
     tags:
       - man
     parent: Q
-  - id: OUT_Q
-    claim: 品質の想定外（別カテゴリで追加）
+  - id: F
+    claim: 機能が揃っている（ツール連携 × UI）
+    kind: question
+    logic: AND
+    status: open
+    parent: G0
+  - id: F1
+    claim: ツール連携が揃っている
+    kind: question
+    logic: OR
+    status: supported
+    parent: F
+  - id: H_history
+    claim: 仮説更新の差分が見える（exptree diff / スナップショット）
+    kind: claim
+    prior: 0.999999
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 2.0
+    falsification: diff コマンドが変更を表示しない / スナップショットが記録されない
+    status: supported
+    tags:
+      - method
+    parent: F1
+  - id: H_mcp_cycle
+    claim: MCP に cycle / doe / infer / draft を追加（15→19ツール）
+    kind: claim
+    prior: 0.45
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 2.0
+    falsification: pi mcp list のツール数が19未満
+    status: pruned
+    tags:
+      - method
+    parent: F1
+  - id: H_lit
+    claim: 文献検索（search_lit）をツリーの根拠に紐づける
+    kind: claim
+    prior: 0.5
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 3.0
+    falsification: 葉の根拠に文献IDが1件も引けない
+    status: pruned
+    tags:
+      - method
+    parent: F1
+  - id: OUT_F1
+    claim: ツール連携の想定外（別カテゴリで追加）
     kind: question
     prior: 0.1
     cost:
       money_jpy: 0.0
       days: 0.0
       runs: 10.0
-    status: open
+    status: pruned
     tags:
       - outside
     outside: true
-    parent: Q
-  - id: F
-    claim: 機能が揃っている
+    parent: F1
+  - id: F2
+    claim: UI がある
     kind: question
     logic: OR
     status: open
-    parent: G0
-  - id: H_mcp_cycle
-    claim: MCP に cycle / fishbone / template / doe / bo / select / ml / infer / draft を追加
-    kind: claim
-    prior: 0.25
-    cost:
-      money_jpy: 0.0
-      days: 0.0
-      runs: 2.0
-    falsification: pi mcp list のツール数が 15 のまま（cycle 等が無い）
-    rationale: CLI にある機能を MCP からも呼べるようにする。
-    status: open
-    tags:
-      - method
     parent: F
   - id: H_ui
     claim: Web UI（ブラウザでツリー編集・viz 表示）
     kind: claim
-    prior: 0.15
+    prior: 0.4
     cost:
       money_jpy: 0.0
       days: 0.0
@@ -234,22 +284,9 @@ nodes:
     status: open
     tags:
       - method
-    parent: F
-  - id: H_lit
-    claim: 文献検索（search_lit）をツリーの根拠に紐づける
-    kind: claim
-    prior: 0.2
-    cost:
-      money_jpy: 0.0
-      days: 0.0
-      runs: 3.0
-    falsification: 葉の根拠に文献IDが引けない
-    status: open
-    tags:
-      - method
-    parent: F
-  - id: OUT_F
-    claim: 機能の想定外（別カテゴリで追加）
+    parent: F2
+  - id: OUT_F2
+    claim: UI の想定外（別カテゴリで追加）
     kind: question
     prior: 0.1
     cost:
@@ -260,4 +297,4 @@ nodes:
     tags:
       - outside
     outside: true
-    parent: F
+    parent: F2

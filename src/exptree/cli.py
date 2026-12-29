@@ -103,6 +103,9 @@ def _cmd_update(args: argparse.Namespace) -> int:
             note=args.note,
         )
         print(f"recorded in {args.ledger}")
+        from . import history as H
+        H.append_snapshot(tree, args.ledger)
+        print(f"snapshot appended to {args.ledger}")
     return 0
 
 
@@ -193,6 +196,35 @@ def _cmd_record(args: argparse.Namespace) -> int:
 def _cmd_ledger(args: argparse.Namespace) -> int:
     from . import ledger as L
     print(L.summary(args.ledger))
+    return 0
+
+
+def _cmd_diff(args: argparse.Namespace) -> int:
+    from . import history as H
+    from . import ledger as L
+
+    tree = Tree.load(args.tree)
+    recs = L.load(args.ledger) if args.ledger else []
+    snaps = H.snapshots(recs)
+    if args.timeline:
+        tl = H.timeline(recs)
+        if not tl:
+            print("diff: スナップショットが1つ以下（履歴なし）")
+            return 0
+        for i, step in enumerate(tl):
+            print(f"--- step {i + 1} ({step['ts']}) ---")
+            print(H.format_diff(step["changes"]))
+        return 0
+    if not snaps:
+        print("diff: スナップショットがない（update --save --ledger で記録される）")
+        return 0
+    last = snaps[-2] if len(snaps) >= 2 else snaps[-1]
+    changes = H.diff_trees(last["tree"], tree)
+    if args.json:
+        print(json.dumps(changes, ensure_ascii=False, indent=1))
+    else:
+        print(f"--- 前回のスナップショット（{last.get('ts')}）→ 現在 ---")
+        print(H.format_diff(changes, top=args.top))
     return 0
 
 
@@ -654,6 +686,14 @@ def build_parser() -> argparse.ArgumentParser:
     p2.add_argument("uri")
     p2.add_argument("--root", default="data/blobs")
     p2.set_defaults(func=_cmd_blob)
+
+    s = sub.add_parser("diff", help="hypothesis update diff (last snapshot -> current tree, or --timeline)")
+    s.add_argument("tree")
+    s.add_argument("--ledger", default=None)
+    s.add_argument("--timeline", action="store_true")
+    s.add_argument("--top", type=int, default=60)
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=_cmd_diff)
 
     s = sub.add_parser("lint", help="hypothesis lint: are leaves written as testable claims?")
     s.add_argument("tree")

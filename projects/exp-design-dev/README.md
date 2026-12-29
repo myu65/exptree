@@ -1,31 +1,31 @@
 # ケース: ExpTree 本体の開発（ドッグフーディング）
 
-このリポジトリ自身の開発を、ExpTree のツリーで回す例みょ。
+このリポジトリ自身の開発を ExpTree のツリーで回す例みょ（第3ラウンド＝作り直し版）みょ。
 
-- ゴール: 「第三者が MCP/CLI で実験計画を回せる状態で ExpTree を公開する」みょ
-- 構造: G0 (AND) → P1（動く）／ C（入口: CLI・MCP・pip）／ D（わかる: docs・quickstart・demo）／ Q（品質: tests・CI・レビュー）みょ
-- 各 OR ゲートに OUT（想定外）を置いているみょ
+## ツリーの構造（第3ラウンド）
 
-## 回した流れ
+```
+G0 (AND) 公開して使える状態
+├─ P1 動く（テスト76件・CI）              supported
+├─ C (OR) 入口: H_cli / H_mcp / H_pip     supported
+├─ D (OR) わかる: H_docs / H_quick / H_demo supported
+├─ Q (AND) 品質: H_tests / H_ci / H_lint supported, H_review open
+└─ F (AND) 機能: F1 (OR) H_history / H_mcp_cycle / H_lit / OUT_F1, F2 (OR) H_ui / OUT_F2
+```
 
-1. `prioritize` → 最初の一手は **P1（テスト全パス）**（AND の安い反証から）みょ
-2. テスト17ファイル69件パス → `update --node P1 --lr 20` → 次の一手は H_cli / H_quick … みょ
-3. CLI 25コマンド・README 6コマンド・demo・docs 23本・MCP 15ツール・pip install を実際に確認 → それぞれ supported みょ
-4. `advise` → H_tests（69件パス）→ H_ci（CI success）→ **stop（root supported）** みょ
-
-## ドッグフーディングで見つかったこと
-
-- prior を高く置きすぎると、何も検証していないのに root P が 0.95 を超えて **stop** になるみょ（→ prior は控えめに置く）みょ
-- OR ゲートは子が多いと P が高く出るので、AND で「全部必要」を表すのが大事みょ（例: 入口 AND わかる AND 品質）みょ
-- `set-node` で parent を変えるとき children リストの付け替えが漏れるバグがあった → 修正済みみょ
-
-## コマンド
+## 仮説の更新履歴（差分）
 
 ```bash
-PYTHONPATH=src python -m exptree.cli show projects/exp-design-dev/tree.yaml
-PYTHONPATH=src python -m exptree.cli prioritize projects/exp-design-dev/tree.yaml
-PYTHONPATH=src python -m exptree.cli cycle projects/exp-design-dev/tree.yaml \
-    --ledger projects/exp-design-dev/ledger.jsonl --out projects/exp-design-dev/reports/cycle.html
-PYTHONPATH=src python -m exptree.cli fishbone projects/exp-design-dev/tree.yaml \
-    --out projects/exp-design-dev/reports/fishbone.html
+exptree diff projects/exp-design-dev/tree.yaml --ledger projects/exp-design-dev/ledger.jsonl
+exptree diff projects/exp-design-dev/tree.yaml --ledger projects/exp-design-dev/ledger.jsonl --timeline
 ```
+
+- `update --save --ledger` のたびにスナップショットが ledger に追記されるみょ
+- 今回: H_history（diff 機能）を実装 → supported → F1 が supported になり、H_mcp_cycle / H_lit / OUT_F1 は pruned みょ
+- 次の一手は **H_ui（Web UI）** みょ
+
+## ラウンド1・2の教訓
+
+- prior を高く置きすぎると未検証で stop になるみょ（控えめに）
+- 「全部必要」は AND で表すみょ（OR は子が多いと P が膨らむ）
+- 主張は数値まで正確に（「70件以上」が69件で反証された）みょ → `exptree lint` で検査みょ

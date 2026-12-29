@@ -33,5 +33,6 @@ jobs:
           python tests/test_edit_fishbone.py
           python tests/test_cycle.py
           python tests/test_lint.py
+          python tests/test_history.py
           python tests/test_doe.py
           python tests/test_blob.py
