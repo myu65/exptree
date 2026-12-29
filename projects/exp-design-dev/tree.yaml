@@ -11,11 +11,10 @@ threshold_hi: 0.95
 threshold_lo: 0.05
 nodes:
   - id: G0
-    claim: 公開して使える状態（動く × 入口 × わかる × 品質）
+    claim: 公開して使える状態（動く × 入口 × わかる × 品質 × 機能）
     kind: question
     logic: AND
-    rationale: 動くこと（前提）と、入口・わかる・品質の3つが揃うこと（AND）が必要。
-    status: supported
+    status: open
   - id: P1
     claim: コードが動く（テスト全パス・CI green）
     kind: assumption
@@ -38,7 +37,7 @@ nodes:
   - id: H_cli
     claim: CLI が一通り揃っている（show〜cycle）
     kind: claim
-    prior: 0.25
+    prior: 0.45
     cost:
       money_jpy: 0.0
       days: 0.0
@@ -49,15 +48,14 @@ nodes:
       - method
     parent: C
   - id: H_mcp
-    claim: MCP ツールが一巡できる（15ツール）
+    claim: MCP ツールが一巡できる
     kind: claim
-    prior: 0.25
+    prior: 0.999999
     cost:
       money_jpy: 0.0
       days: 0.0
       runs: 2.0
     falsification: pi mcp list でツールが欠ける / 呼んで落ちる
-    rationale: 他のハーネス（pi / Claude Code）から同じツールで回せる。
     status: supported
     tags:
       - method
@@ -65,13 +63,12 @@ nodes:
   - id: H_pip
     claim: "pip install で `exptree` コマンドが入る"
     kind: claim
-    prior: 0.15
+    prior: 0.3
     cost:
       money_jpy: 0.0
       days: 0.0
       runs: 2.0
     falsification: uv pip install -e . の後に exptree --help が動かない
-    rationale: クローンせずに使えると導入の敷居が下がる。
     status: supported
     tags:
       - method
@@ -93,44 +90,44 @@ nodes:
     claim: わかる（読めば回せる）
     kind: question
     logic: OR
-    status: supported
+    status: open
     parent: G0
   - id: H_docs
     claim: docs が一通り揃っている（00〜22）
     kind: claim
-    prior: 0.2
+    prior: 0.4
     cost:
       money_jpy: 0.0
       days: 0.0
       runs: 2.0
     falsification: 目次に欠番がある / リンク切れ
-    status: supported
+    status: open
     tags:
       - method
     parent: D
   - id: H_quick
-    claim: README の最短手順（6コマンド）が通る
+    claim: README の最短手順が通る
     kind: claim
-    prior: 0.25
+    prior: 0.4
     cost:
       money_jpy: 0.0
       days: 0.0
       runs: 1.0
     falsification: コピペで1つでも失敗する
-    status: supported
+    status: open
     tags:
       - method
     parent: D
-  - id: H_demo
-    claim: 合成データの実演（select / ml / bo）がある
+  - id: H_readme_en
+    claim: 英語の README（English quickstart）がある
     kind: claim
     prior: 0.2
     cost:
       money_jpy: 0.0
       days: 0.0
       runs: 1.0
-    falsification: 実演の出力が再現しない
-    status: supported
+    falsification: 英語だけ読む人が quickstart を回せない
+    status: open
     tags:
       - method
     parent: D
@@ -142,7 +139,7 @@ nodes:
       money_jpy: 0.0
       days: 0.0
       runs: 10.0
-    status: pruned
+    status: open
     tags:
       - outside
     outside: true
@@ -151,44 +148,44 @@ nodes:
     claim: 品質が担保されている
     kind: question
     logic: OR
-    status: supported
+    status: open
     parent: G0
   - id: H_tests
-    claim: テストが69件以上あり全パス
+    claim: テストが70件以上あり全パス
     kind: claim
-    prior: 0.999999
+    prior: 0.45
     cost:
       money_jpy: 0.0
       days: 0.0
       runs: 1.0
     falsification: 件数が減る / 落ちる
-    status: supported
+    status: refuted
     tags:
       - measurement
     parent: Q
   - id: H_ci
     claim: GitHub Actions が green
     kind: claim
-    prior: 0.999999
+    prior: 0.5
     cost:
       money_jpy: 0.0
       days: 0.0
       runs: 1.0
     falsification: 直近の run が failure
-    status: supported
+    status: open
     tags:
       - measurement
     parent: Q
   - id: H_review
     claim: 第三者レビューで重大な指摘がない
     kind: claim
-    prior: 0.1
+    prior: 0.15
     cost:
       money_jpy: 0.0
       days: 0.0
       runs: 5.0
     falsification: 再現できないバグ・誤った主張が見つかる
-    status: pruned
+    status: open
     tags:
       - man
     parent: Q
@@ -200,8 +197,67 @@ nodes:
       money_jpy: 0.0
       days: 0.0
       runs: 10.0
-    status: pruned
+    status: open
     tags:
       - outside
     outside: true
     parent: Q
+  - id: F
+    claim: 機能が揃っている
+    kind: question
+    logic: OR
+    status: open
+    parent: G0
+  - id: H_mcp_cycle
+    claim: MCP に cycle / fishbone / template / doe / bo / select / ml / infer / draft を追加
+    kind: claim
+    prior: 0.25
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 2.0
+    falsification: pi mcp list のツール数が 15 のまま（cycle 等が無い）
+    rationale: CLI にある機能を MCP からも呼べるようにする。
+    status: open
+    tags:
+      - method
+    parent: F
+  - id: H_ui
+    claim: Web UI（ブラウザでツリー編集・viz 表示）
+    kind: claim
+    prior: 0.15
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 4.0
+    falsification: UI で1サイクル回せない
+    status: open
+    tags:
+      - method
+    parent: F
+  - id: H_lit
+    claim: 文献検索（search_lit）をツリーの根拠に紐づける
+    kind: claim
+    prior: 0.2
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 3.0
+    falsification: 葉の根拠に文献IDが引けない
+    status: open
+    tags:
+      - method
+    parent: F
+  - id: OUT_F
+    claim: 機能の想定外（別カテゴリで追加）
+    kind: question
+    prior: 0.1
+    cost:
+      money_jpy: 0.0
+      days: 0.0
+      runs: 10.0
+    status: open
+    tags:
+      - outside
+    outside: true
+    parent: F
