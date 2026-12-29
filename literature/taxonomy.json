@@ -67,6 +67,12 @@
       "name": "Japanese literature (textbooks, reviews, standards)",
       "name_ja": "日本語文献（教科書・総説・規格）",
       "scope": "日本語の実験計画法・品質工学・ベイズ最適化・因果推論・ロジックツリーの教科書と総説。"
+    },
+    {
+      "id": "12_ml_explainability",
+      "name": "ML feature selection & explainability",
+      "name_ja": "特徴量選択・説明可能性",
+      "scope": "LASSO・stability selection・best subset、permutation importance、Shapley/SHAP、LIME、PDP/ICE、解釈可能モデル。"
     }
   ]
 }
