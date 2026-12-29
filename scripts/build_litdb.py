@@ -42,6 +42,8 @@ def posix(p: Path) -> str:
 def write_notes(catalog: list[dict]) -> int:
     n = 0
     for c in catalog:
+        if not c.get("note_path"):
+            c["note_path"] = f"literature/notes/{c['paper_id']}.md"
         note_path = ROOT / c["note_path"]
         note_path.parent.mkdir(parents=True, exist_ok=True)
         authors = ", ".join(c.get("authors") or []) or "(不明)"

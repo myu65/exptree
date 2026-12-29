@@ -152,7 +152,7 @@ LIMIT {int(limit)};
         cites = "?" if cites is None else str(cites)
         pdf = "PDF" if r.get("pdf_path") else "-"
         print(f"{i:>2}. [{r['paper_id']}] ({r.get('year') or '----'}) {r['title']}")
-        print(f"    {r.get('venue') or ''} | cites={cites} | {r.get('summary_status')} | {pdf} | bm={r.get('bm'):.2f}")
+        print(f"    {r.get('venue') or ''} | cites={cites} | {r.get('summary_status')} | {pdf} | bm={(r.get('bm') or 0.0):.2f}")
     return 0
 
 

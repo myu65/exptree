@@ -2,7 +2,7 @@ project: exp-design-dev
 title: "ExpTree 本体の開発 — 実験ベース（複数仮説）"
 goal:
   id: G0
-  claim: "第三者が実験計画を回せる状態で ExpTree を公開できる"
+  claim: "曖昧な人間の要件から、問題や開発を最速で進められる状態で ExpTree を公開できる"
   kpi: "README の最短手順が動く / テスト全パス / MCP ツールで一巡できる"
   voi_value_units_per_nat: 30
 cost_unit:
