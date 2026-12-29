@@ -1,0 +1,198 @@
+[
+  {
+    "title": "The Lean Startup: How Today's Entrepreneurs Use Continuous Innovation to Create Radically Successful Businesses",
+    "authors": ["Eric Ries"], "year": 2011, "venue": "Crown Business", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["07_lean_experimentation"], "manual": true,
+    "note": "Build-Measure-Learn、MVP、検証学習の原典。APIで解決できなかったため手動登録（書誌は既知）。"
+  },
+  {
+    "title": "Experimentation Matters: Unlocking the Potential of New Technologies for Innovation",
+    "authors": ["Stefan H. Thomke"], "year": 2003, "venue": "Harvard Business School Press", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["07_lean_experimentation"], "manual": true,
+    "note": "実験の設計と組織学習。手動登録。"
+  },
+  {
+    "title": "Toyota Kata: Managing People for Improvement, Adaptiveness and Superior Results",
+    "authors": ["Mike Rother"], "year": 2009, "venue": "McGraw-Hill", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["07_lean_experimentation"], "manual": true,
+    "note": "改善の型（PDCA）とコーチング。手動登録。"
+  },
+  {
+    "title": "Understanding A3 Thinking: A Critical Component of Toyota's PDCA Management System",
+    "authors": ["Durward K. Sobek II", "Art Smalley"], "year": 2008, "venue": "Productivity Press", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["07_lean_experimentation"], "manual": true,
+    "note": "A3問題解決の実践。手動登録。"
+  },
+  {
+    "title": "Lean Thinking: Banish Waste and Create Wealth in Your Corporation",
+    "authors": ["James P. Womack", "Daniel T. Jones"], "year": 1996, "venue": "Simon & Schuster", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["07_lean_experimentation"], "manual": true,
+    "note": "リーン生産方式の体系化。手動登録。"
+  },
+  {
+    "title": "The McKinsey Mind: Understanding and Implementing the Problem-Solving Tools and Management Techniques of the World's Top Strategic Consulting Firm",
+    "authors": ["Ethan M. Rasiel", "Paul N. Friga"], "year": 2001, "venue": "McGraw-Hill", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["06_hypothesis_logic_tree"], "manual": true,
+    "note": "イシューツリー・仮説思考の実務。手動登録。"
+  },
+  {
+    "title": "The Pyramid Principle: Logic in Writing and Thinking",
+    "authors": ["Barbara Minto"], "year": 2009, "venue": "FT Press", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["06_hypothesis_logic_tree"], "manual": true,
+    "note": "ピラミッド原則（MECE・結論先行）。手動登録。"
+  },
+  {
+    "title": "The Structure of Scientific Revolutions",
+    "authors": ["Thomas S. Kuhn"], "year": 1962, "venue": "University of Chicago Press", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["06_hypothesis_logic_tree"], "manual": true,
+    "note": "パラダイム論。手動登録。"
+  },
+  {
+    "title": "The Uses of Argument",
+    "authors": ["Stephen E. Toulmin"], "year": 1958, "venue": "Cambridge University Press", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["06_hypothesis_logic_tree"], "manual": true,
+    "note": "トゥールミンモデル（主張・根拠・保証・限定）。手動登録。"
+  },
+  {
+    "title": "The Method of Multiple Working Hypotheses",
+    "authors": ["T. C. Chamberlin"], "year": 1890, "venue": "Science (reprint 1965, 148: 754-759)", "type": "article",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["06_hypothesis_logic_tree"], "manual": true,
+    "note": "複数仮説法の原典。手動登録。"
+  },
+  {
+    "title": "Science and Statistics",
+    "authors": ["George E. P. Box"], "year": 1976, "venue": "Journal of the American Statistical Association 71(356): 791-799", "type": "article",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["01_doe_classical", "06_hypothesis_logic_tree"], "manual": true,
+    "note": "統計的科学方法論（反復的实验）。手動登録。"
+  },
+  {
+    "title": "Experiments with Mixtures: Designs, Models, and the Analysis of Mixture Data",
+    "authors": ["John A. Cornell"], "year": 2002, "venue": "Wiley", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["01_doe_classical"], "manual": true,
+    "note": "混合物計画の標準教科書。手動登録。"
+  },
+  {
+    "title": "Optimum Experimental Designs",
+    "authors": ["A. C. Atkinson", "A. N. Donev", "R. D. Tobias"], "year": 2007, "venue": "Oxford University Press", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["01_doe_classical", "04_bayesian_experimental_design"], "manual": true,
+    "note": "最適実験計画の教科書。手動登録。"
+  },
+  {
+    "title": "Optimum Experimental Designs",
+    "authors": ["J. Kiefer", "J. Wolfowitz"], "year": 1959, "venue": "Journal of the Royal Statistical Society: Series B 21(2): 272-319", "type": "article",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["01_doe_classical"], "manual": true,
+    "note": "D最適計画の原典。手動登録。"
+  },
+  {
+    "title": "Experiments with Mixtures",
+    "authors": ["Henry Scheffé"], "year": 1958, "venue": "Journal of the Royal Statistical Society: Series B 20(2): 344-360", "type": "article",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["01_doe_classical"], "manual": true,
+    "note": "混合物モデルの原典。手動登録。"
+  },
+  {
+    "title": "Design and Analysis of Experiments",
+    "authors": ["Douglas C. Montgomery"], "year": 2017, "venue": "Wiley (9th ed.)", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["01_doe_classical"], "manual": true,
+    "note": "実験計画法の標準教科書。手動登録。"
+  },
+  {
+    "title": "Experiments: Planning, Analysis, and Optimization",
+    "authors": ["C. F. Jeff Wu", "Michael S. Hamada"], "year": 2009, "venue": "Wiley (2nd ed.)", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["01_doe_classical"], "manual": true,
+    "note": "実験計画法の教科書。手動登録。"
+  },
+  {
+    "title": "Lean Analytics: Use Data to Build a Better Startup Faster",
+    "authors": ["Alistair Croll", "Benjamin Yoskovitz"], "year": 2013, "venue": "O'Reilly Media", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["07_lean_experimentation"], "manual": true,
+    "note": "リーン計測の実務。手動登録。"
+  },
+  {
+    "title": "実験計画法",
+    "authors": ["奥野忠一", "芳賀敏郎"], "year": 1969, "venue": "培風館", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["11_japanese_literature", "01_doe_classical"], "manual": true,
+    "note": "日本の実験計画法の標準教科書（改訂版1988）。手動登録・書誌は検索結果ベース。"
+  },
+  {
+    "title": "入門 実験計画法",
+    "authors": ["永田靖"], "year": null, "venue": "日科技連出版社", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "https://www.juse-p.co.jp/products/view/40", "citations": null, "abstract": "",
+    "categories": ["11_japanese_literature", "01_doe_classical"], "manual": true,
+    "note": "実験計画法の入門書（ISBN4-8171-0382-5）。出版年は未確認。手動登録。"
+  },
+  {
+    "title": "実験計画と分散分析のはなし 効率よい計画とデータ解析のコツ",
+    "authors": ["大村平"], "year": 1984, "venue": "日科技連出版社", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["11_japanese_literature", "01_doe_classical"], "manual": true,
+    "note": "初版1984、改訂版2013、第3版2024。手動登録。"
+  },
+  {
+    "title": "実験計画法 上 (第3版・復刻版)",
+    "authors": ["田口玄一"], "year": 1976, "venue": "丸善出版（復刻版2010）", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "https://www.maruzen-publishing.co.jp/book/b10111040.html", "citations": null, "abstract": "",
+    "categories": ["11_japanese_literature", "01_doe_classical"], "manual": true,
+    "note": "品質工学へつながる実験計画法の名著。初版1976、復刻版2010。手動登録。"
+  },
+  {
+    "title": "統計的因果推論 モデル・推論・推測",
+    "authors": ["黒木学"], "year": 2005, "venue": "朝倉書店", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["11_japanese_literature", "05_causal_inference"], "manual": true,
+    "note": "因果グラフ・do計算の日本語教科書。手動登録。"
+  },
+  {
+    "title": "構造的因果モデルの基礎",
+    "authors": ["黒木学"], "year": null, "venue": "共立出版", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["11_japanese_literature", "05_causal_inference"], "manual": true,
+    "note": "構造的因果モデルの日本語教科書（ISBN 9784320113176）。出版年未確認。手動登録。"
+  },
+  {
+    "title": "ベイズ最適化 適応的実験計画の基礎と実践",
+    "authors": [], "year": 2023, "venue": "近代科学社", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "https://www.kindaikagaku.co.jp/book_list/detail/9784764906631/", "citations": null, "abstract": "",
+    "categories": ["11_japanese_literature", "02_bayesian_optimization"], "manual": true,
+    "note": "日本語のベイズ最適化入門（2023、ISBN 9784764906631）。著者は未確認。手動登録。"
+  },
+  {
+    "title": "問題解決プロフェッショナル 思考と技術",
+    "authors": ["齋藤嘉則"], "year": null, "venue": "ダイヤモンド社", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["11_japanese_literature", "06_hypothesis_logic_tree"], "manual": true,
+    "note": "仮説思考・ロジックツリーの日本語実務書。出版年未確認。手動登録。"
+  },
+  {
+    "title": "リーン・スタートアップ ムダのない起業プロセスでイノベーションを生みだす",
+    "authors": ["エリック・リース", "井口耕二 (訳)"], "year": 2012, "venue": "日経BP社", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "https://ndlsearch.ndl.go.jp/books/R100000002-I023539606", "citations": null, "abstract": "",
+    "categories": ["11_japanese_literature", "07_lean_experimentation"], "manual": true,
+    "note": "The Lean Startup の邦訳（2012）。手動登録。"
+  },
+  {
+    "title": "調査観察データの統計科学 因果推論・選択バイアス・データ融合",
+    "authors": ["星野崇宏"], "year": 2009, "venue": "岩波書店", "type": "book",
+    "doi": null, "arxiv_id": null, "url": "", "citations": null, "abstract": "",
+    "categories": ["11_japanese_literature", "05_causal_inference"], "manual": true,
+    "note": "観察データからの因果推論の日本語教科書。手動登録。"
+  }
+]

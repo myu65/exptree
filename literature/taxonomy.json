@@ -1,0 +1,72 @@
+{
+  "version": "0.1",
+  "note": "文献分類のマスタ。id はフォルダ名・DuckDBの category 値と一致させる。",
+  "categories": [
+    {
+      "id": "01_doe_classical",
+      "name": "DoE classical & optimal design",
+      "name_ja": "実験計画法の基礎・古典",
+      "scope": "要因計画、部分実施要因計画、スクリーニング、応答曲面法、混合物計画、最適計画(D/A/I-optimal)、ブロック・反復・検出力。wet lab の実務で使う土台。"
+    },
+    {
+      "id": "02_bayesian_optimization",
+      "name": "Bayesian optimization foundations",
+      "name_ja": "ベイズ最適化の基礎",
+      "scope": "GPサロゲート、EI/UCB/ES/KG、チュートリアルとレビュー、高次元・多忠実度の基礎。"
+    },
+    {
+      "id": "03_bo_advanced",
+      "name": "Advanced BO (constrained, multi-objective, batch, mixed)",
+      "name_ja": "ベイズ最適化の拡張",
+      "scope": "制約付き、多目的、バッチ/qEI、カテゴリ・混合変数、打ち切り・失敗観測、頑健最適化、化学プロセスへのBO。"
+    },
+    {
+      "id": "04_bayesian_experimental_design",
+      "name": "Bayesian experimental design & active learning",
+      "name_ja": "ベイズ実験計画・能動学習",
+      "scope": "OED、情報量基準、VOI、逐次設計、適応設計、変分・amortized BED。"
+    },
+    {
+      "id": "05_causal_inference",
+      "name": "Causal inference & causal discovery",
+      "name_ja": "因果推論・因果グラフ",
+      "scope": "潜在結果、DAG、do計算、因果探索、実験と観察の接続、外部妥当性。"
+    },
+    {
+      "id": "06_hypothesis_logic_tree",
+      "name": "Hypothesis-driven reasoning, logic trees, strong inference",
+      "name_ja": "仮説思考・ロジックツリー・強い推論",
+      "scope": "ロジックツリー/イシューツリー、MECE、Strong Inference、反証主義、アブダクション、科学的発見の認知。"
+    },
+    {
+      "id": "07_lean_experimentation",
+      "name": "Lean experimentation & continuous improvement",
+      "name_ja": "リーン検証・継続的改善",
+      "scope": "Lean Startup、MVP実験、Build-Measure-Learn、PDCA/A3/DMAIC、トヨタ生産方式の学習観。"
+    },
+    {
+      "id": "08_chemistry_materials_application",
+      "name": "Chemistry, materials & process applications",
+      "name_ja": "化学・材料・プロセス応用",
+      "scope": "反応条件最適化、自己駆動ラボ、自律実験、ハイスループット実験、材料インフォマティクス、プロセス開発への応用。"
+    },
+    {
+      "id": "09_ai_llm_agents",
+      "name": "LLM agents & AI for science",
+      "name_ja": "LLMエージェント・AIサイエンティスト",
+      "scope": "LLMによる仮説生成、実験計画、自律実験エージェント、文献RAG、AI Scientist。"
+    },
+    {
+      "id": "10_tools_software",
+      "name": "Tools, libraries & benchmarks",
+      "name_ja": "ツール・ライブラリ・ベンチマーク",
+      "scope": "BoTorch/Ax/Optuna/Olympus/Phoenics/Gryffin/EDBO/BayBE など実装とベンチマーク。"
+    },
+    {
+      "id": "11_japanese_literature",
+      "name": "Japanese literature (textbooks, reviews, standards)",
+      "name_ja": "日本語文献（教科書・総説・規格）",
+      "scope": "日本語の実験計画法・品質工学・ベイズ最適化・因果推論・ロジックツリーの教科書と総説。"
+    }
+  ]
+}

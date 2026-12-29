@@ -1,0 +1,116 @@
+project: surfactant-viscosity
+title: "AES系液体洗剤の低温粘度上昇（界面活性剤・増粘ポリマー）"
+goal:
+  id: G0
+  claim: "冬場（5°C）でも注ぎやすい粘度（≤5,000 mPa·s）を保てる"
+  kpi: "5°C 粘度 ≤ 5,000 mPa·s / 20°C 3,000–5,000 mPa·s"
+  voi_value_units_per_nat: 30
+cost_unit:
+  runs: 1
+leak: 0.0
+threshold_hi: 0.95
+threshold_lo: 0.05
+nodes:
+  - id: G0
+    kind: question
+    logic: AND
+    claim: "冬場の粘度上昇の原因を特定し、規格内に抑えられる"
+    rationale: "計測系が正常であること（前提）と、原因が特定できること（OR）の両方が必要。"
+  - id: PRE
+    parent: G0
+    kind: assumption
+    claim: "計測系は正常（粘度計の校正・測定温度 20±0.5°C・サンプリング手順）"
+    rationale: "測定が狂っていれば他の実験は無意味。最初に確認する。"
+    falsification: "標準液の測定が規格から外れる／温度記録が 20±0.5°C を外れる"
+    prior: 0.90
+    cost: {runs: 1}
+    tags: [measurement]
+  - id: SOL
+    parent: G0
+    kind: question
+    logic: OR
+    claim: "粘度上昇の原因があり、対策できる"
+  - id: A
+    parent: SOL
+    kind: question
+    logic: OR
+    claim: "配合の調整で下がる"
+    rationale: "配合（Method）の候補: 塩濃度・増粘ポリマー・pH・界面活性剤ブレンド。"
+  - id: H_salt
+    parent: A
+    kind: claim
+    claim: "NaCl 濃度が最適域（0.5–1.5%）から外れている"
+    rationale: "NaCl 増粘は塩濃度に対して放物線。最適域を外れると粘度が落ちる／過剰で上がる（PMC10568579）。"
+    falsification: "NaCl 0.5/1.0/1.5% の3点で 5°C 粘度差が 1,000 mPa·s 未満"
+    prior: 0.45
+    cost: {runs: 2}
+    tags: [method]
+  - id: H_polymer
+    parent: A
+    kind: claim
+    claim: "キサンタンガム（増粘ポリマー）が多い"
+    rationale: "QbD の報告ではキサンタンガム比がゲル物性に正の影響（PMC11354169）。"
+    falsification: "キサンタン 0.2/0.45% で 5°C 粘度差が 1,000 mPa·s 未満"
+    prior: 0.30
+    cost: {runs: 2}
+    tags: [material]
+  - id: H_pH
+    parent: A
+    kind: claim
+    claim: "pH が 8.0 から外れている"
+    rationale: "AES 系の粘度–温度パラボラは pH 8.0 付近で評価されている（PMC10568579）。"
+    falsification: "pH 7.5/8.0/8.5 で 5°C 粘度差が 1,000 mPa·s 未満"
+    prior: 0.25
+    cost: {runs: 1}
+    tags: [method]
+  - id: H_blend
+    parent: A
+    kind: claim
+    claim: "AES/LAS 比が低温側でパラボラを強めている"
+    rationale: "エトキシル化アニオン（AES）はパラボラ、非エトキシ（LAS）は単調（PMC10568579）。"
+    falsification: "AES/LAS 比 2水準で 5°C 粘度差が 1,000 mPa·s 未満"
+    prior: 0.30
+    cost: {runs: 4}
+    tags: [method]
+  - id: B
+    parent: SOL
+    kind: question
+    logic: OR
+    claim: "配合以外が原因"
+  - id: H_lot
+    parent: B
+    kind: claim
+    claim: "AES 原料ロットのエトキシレート分布の差"
+    rationale: "AES のエトキシレート分布は水和挙動（粘度–温度）に効く。"
+    falsification: "ロット2水準で 5°C 粘度差が 1,000 mPa·s 未満"
+    prior: 0.25
+    cost: {runs: 3}
+    tags: [material]
+  - id: H_mix
+    parent: B
+    kind: claim
+    claim: "攪拌条件（泡の混入）"
+    rationale: "泡が混じると見かけ粘度が下がる／上がる。"
+    falsification: "攪拌速度2水準で粘度差が 1,000 mPa·s 未満"
+    prior: 0.15
+    cost: {runs: 2}
+    tags: [machine]
+  - id: H_store
+    parent: B
+    kind: claim
+    claim: "冬場の保管温度（5°C 以下）"
+    rationale: "低温で粘度が急上昇する（PMC10568579 の動機）。"
+    falsification: "20°C/5°C 保管で粘度差が 1,000 mPa·s 未満"
+    prior: 0.15
+    cost: {runs: 1}
+    tags: [environment]
+  - id: OUT
+    parent: SOL
+    kind: question
+    outside: true
+    claim: "ツリーに無い原因（設備の温度制御・原料の不純物など）"
+    rationale: "MECE の漏れを吸収する受け皿。ここが支持されたらツリーを拡張する。"
+    falsification: "該当なし（メタ仮説）"
+    prior: 0.12
+    cost: {runs: 10}
+    tags: [outside]

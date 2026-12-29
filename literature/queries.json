@@ -1,0 +1,345 @@
+{
+  "version": "0.1",
+  "note": "カテゴリ別の探索クエリ。crossref は query.bibliographic、arxiv は arXiv API の search_query。seeds はタイトル一致でメタデータを解決する核心文献。",
+  "queries": {
+    "01_doe_classical": {
+      "crossref": [
+        "design of experiments response surface methodology",
+        "optimal experimental design D-optimal",
+        "definitive screening design",
+        "mixture experiments design Scheffe",
+        "fractional factorial design resolution",
+        "Plackett-Burman screening design",
+        "Box-Behnken design three level",
+        "Taguchi robust parameter design",
+        "sample size power analysis factorial design",
+        "sequential experimental design"
+      ],
+      "arxiv": [
+        "all:\"optimal experimental design\"",
+        "all:\"definitive screening design\""
+      ],
+      "seeds": [
+        "The Design of Experiments Fisher",
+        "On the Experimental Attainment of Optimum Conditions Box Wilson",
+        "Some New Three Level Designs for the Study of Quantitative Variables Box Behnken",
+        "The Design of Optimum Multifactorial Experiments Plackett Burman",
+        "Optimum Experimental Designs Kiefer Wolfowitz",
+        "A Class of Three-Level Designs for Definitive Screening in the Presence of Second-Order Effects Jones Nachtsheim",
+        "Experiments with Mixtures Scheffe",
+        "Multi-Factor Experimental Designs for Exploring Response Surfaces Box Hunter",
+        "Design and Analysis of Experiments Montgomery",
+        "Experiments: Planning, Analysis, and Optimization Wu Hamada",
+        "Optimal Design of Experiments Pukelsheim"
+      ]
+    },
+    "02_bayesian_optimization": {
+      "crossref": [
+        "Bayesian optimization expensive black-box functions",
+        "expected improvement Gaussian process optimization",
+        "Bayesian optimization review tutorial",
+        "Gaussian process surrogate model optimization",
+        "Bayesian optimization noisy observations",
+        "entropy search Bayesian optimization",
+        "multi-fidelity Bayesian optimization",
+        "trust region Bayesian optimization high dimensional",
+        "knowledge gradient Bayesian optimization"
+      ],
+      "arxiv": [
+        "all:\"Bayesian optimization\"",
+        "ti:\"Bayesian optimization\" AND ti:tutorial",
+        "all:\"expected improvement\" AND all:\"Gaussian process\"",
+        "all:\"multi-fidelity\" AND all:\"Bayesian optimization\""
+      ],
+      "seeds": [
+        "Efficient Global Optimization of Expensive Black-Box Functions Jones Schonlau Welch",
+        "A Tutorial on Bayesian Optimization of Expensive Cost Functions Brochu Cora de Freitas",
+        "Taking the Human Out of the Loop: A Review of Bayesian Optimization Shahriari",
+        "A Tutorial on Bayesian Optimization Frazier",
+        "Practical Bayesian Optimization of Machine Learning Algorithms Snoek",
+        "Gaussian Process Optimization in the Bandit Setting: No Regret and Experimental Design Srinivas",
+        "Gaussian Processes for Machine Learning Rasmussen Williams",
+        "Sequential Model-Based Optimization for General Algorithm Configuration Hutter",
+        "Algorithms for Hyper-Parameter Optimization Bergstra",
+        "Entropy Search for Information-Efficient Global Optimization Hennig Schuler",
+        "Predictive Entropy Search for Efficient Global Optimization of Black-box Functions Hernandez-Lobato",
+        "The Correlated Knowledge Gradient for Simulation Optimization of Continuous Parameters Frazier Powell Dayanik"
+      ]
+    },
+    "03_bo_advanced": {
+      "crossref": [
+        "constrained Bayesian optimization inequality constraints",
+        "multi-objective Bayesian optimization hypervolume",
+        "batch Bayesian optimization",
+        "Bayesian optimization categorical variables",
+        "Bayesian optimization mixed variable",
+        "Bayesian optimization chemical reaction conditions",
+        "Bayesian optimization process development",
+        "Bayesian optimization censored observations failure",
+        "robust Bayesian optimization",
+        "multi-objective optimization experimental design Pareto"
+      ],
+      "arxiv": [
+        "all:\"constrained Bayesian optimization\"",
+        "all:\"multi-objective Bayesian optimization\"",
+        "all:\"batch Bayesian optimization\"",
+        "all:\"categorical\" AND all:\"Bayesian optimization\"",
+        "all:\"Bayesian optimization\" AND all:chemistry"
+      ],
+      "seeds": [
+        "Bayesian Optimization with Inequality Constraints Gardner",
+        "ParEGO: a hybrid algorithm with on-line landscape approximation for expensive multiobjective optimization problems Knowles",
+        "Differentiable Expected Hypervolume Improvement for Parallel Multi-Objective Bayesian Optimization Daulton",
+        "BoTorch: A Framework for Efficient Monte-Carlo Bayesian Optimization Balandat",
+        "Scalable Batch Bayesian Optimization with Batch Upper Confidence Bound Desautels",
+        "Dealing with Categorical and Integer-valued Variables in Bayesian Optimization with Gaussian Processes Garrido-Merchan",
+        "Bayesian optimisation for chemical process development Ru",
+        "Bayesian reaction optimization as a tool for chemical synthesis Shields",
+        "Constrained Bayesian Optimization with Noisy, Censored Observations Letham",
+        "Batch Bayesian Optimization via Local Penalization Gonzalez",
+        "Bayesian Optimization with Robust Gaussian Processes Bogunovic"
+      ]
+    },
+    "04_bayesian_experimental_design": {
+      "crossref": [
+        "Bayesian experimental design review",
+        "optimal design of experiments Bayesian models",
+        "value of information experimental design",
+        "active learning experimental design",
+        "sequential design of experiments Bayesian",
+        "Bayesian adaptive design clinical trials",
+        "D-optimal design nonlinear models",
+        "variational Bayesian optimal experimental design",
+        "amortized Bayesian experimental design"
+      ],
+      "arxiv": [
+        "all:\"Bayesian experimental design\"",
+        "all:\"optimal experimental design\" AND all:Bayesian",
+        "all:\"active learning\" AND all:\"experimental design\"",
+        "all:\"value of information\" AND all:experiment"
+      ],
+      "seeds": [
+        "Bayesian Experimental Design: A Review Chaloner Verdinelli",
+        "On a Measure of the Information Provided by an Experiment Lindley",
+        "Modern Bayesian Experimental Design Rainforth",
+        "Variational Bayesian Optimal Experimental Design Foster",
+        "A Review of Statistical Methods for the Design of Experiments Ryan",
+        "Optimal Design of Experiments for Nonlinear Models",
+        "The Econometrics of Randomized Experiments Athey Imbens",
+        "Bayesian Adaptive Design for Clinical Trials",
+        "Active Learning in Materials Science Lookman"
+      ]
+    },
+    "05_causal_inference": {
+      "crossref": [
+        "causal inference randomized experiments",
+        "causal discovery observational data",
+        "directed acyclic graph causal identification",
+        "do-calculus causal inference",
+        "experimental design causal inference",
+        "potential outcomes causal inference",
+        "heterogeneous treatment effects",
+        "structural causal model",
+        "external validity transportability"
+      ],
+      "arxiv": [
+        "all:\"causal discovery\"",
+        "all:\"causal inference\" AND all:experiment",
+        "all:\"causal representation learning\""
+      ],
+      "seeds": [
+        "Estimating causal effects of treatments in randomized and nonrandomized studies Rubin",
+        "Causality: Models, Reasoning, and Inference Pearl",
+        "Causal Inference: What If Hernan Robins",
+        "Causation, Prediction, and Search Spirtes Glymour Scheines",
+        "DAGs with NO TEARS: Continuous Optimization for Structure Learning Zheng",
+        "Causal inference in statistics: An overview Pearl",
+        "The Design of Experiments and Causal Inference",
+        "Heterogeneous Treatment Effects",
+        "Causal Inference for Statistics, Social, and Biomedical Sciences Imbens Rubin"
+      ]
+    },
+    "06_hypothesis_logic_tree": {
+      "crossref": [
+        "strong inference multiple hypotheses",
+        "hypothesis generation scientific discovery",
+        "logic tree problem solving MECE",
+        "abductive reasoning hypothesis",
+        "falsification hypothesis testing philosophy of science",
+        "hypothesis driven problem solving consulting",
+        "argumentation hypothesis evidence",
+        "scientific method hypothesis testing",
+        "multiple working hypotheses"
+      ],
+      "arxiv": [
+        "all:\"hypothesis generation\"",
+        "all:\"abductive reasoning\"",
+        "all:\"strong inference\""
+      ],
+      "seeds": [
+        "Strong Inference Platt",
+        "The Method of Multiple Working Hypotheses Chamberlin",
+        "The Logic of Scientific Discovery Popper",
+        "Error and the Growth of Experimental Knowledge Mayo",
+        "The Uses of Argument Toulmin",
+        "The Pyramid Principle Minto",
+        "The McKinsey Mind Rasiel Friga",
+        "The Structure of Scientific Revolutions Kuhn",
+        "Science and Statistics Box"
+      ]
+    },
+    "07_lean_experimentation": {
+      "crossref": [
+        "lean startup experimentation",
+        "minimum viable product experiment",
+        "lean experimentation innovation",
+        "build measure learn",
+        "continuous improvement PDCA",
+        "A3 problem solving",
+        "lean six sigma DMAIC",
+        "experimentation matters innovation",
+        "learning before doing",
+        "lean product development"
+      ],
+      "arxiv": [],
+      "seeds": [
+        "The Lean Startup Ries",
+        "Experimentation Matters Thomke",
+        "Do's and Don'ts of Innovation Thomke Bell",
+        "Lean Analytics Croll Yoskovitz",
+        "The Four Steps to the Epiphany Blank",
+        "Decoding the DNA of the Toyota Production System Spear Bowen",
+        "Understanding A3 Thinking",
+        "Toyota Kata Rother",
+        "Gemba Kaizen Imai",
+        "Lean Thinking Womack Jones"
+      ]
+    },
+    "08_chemistry_materials_application": {
+      "crossref": [
+        "Bayesian reaction optimization chemical synthesis",
+        "self-driving laboratory materials discovery",
+        "autonomous experimentation chemistry",
+        "active learning materials science",
+        "high-throughput experimentation reaction optimization",
+        "self-optimization chemical reactions",
+        "materials acceleration platform",
+        "experimental design materials informatics",
+        "machine learning reaction condition optimization",
+        "autonomous laboratory synthesis materials"
+      ],
+      "arxiv": [
+        "all:\"self-driving lab\"",
+        "all:\"autonomous experimentation\"",
+        "all:\"active learning\" AND all:materials",
+        "all:\"Bayesian optimization\" AND all:\"reaction\""
+      ],
+      "seeds": [
+        "Self-driving laboratory for accelerated discovery of thin-film materials MacLeod",
+        "The rise of self-driving labs in chemical and materials sciences Abolhasani Kumacheva",
+        "An autonomous laboratory for the accelerated synthesis of novel materials Szymanski",
+        "Active learning in materials science with emphasis on adaptive sampling using uncertainties Lookman",
+        "Autonomous chemical research with large language models Boiko",
+        "Materials Acceleration Platforms: On the way to autonomous experimentation Flores-Leonar",
+        "Progress and prospects for accelerating materials science with automated and autonomous workflows Stein Gregoire",
+        "Chimera: enabling hierarchical Bayesian optimization of chemical reactions Hase",
+        "Phoenics: A Bayesian Optimizer for Chemistry Hase",
+        "Olympus: a benchmarking framework for noisy optimization and experiment planning Hase",
+        "Gryffin: An algorithm for Bayesian optimization of categorical variables informed by expert knowledge Hase",
+        "Data-efficient self-optimization of chemical reactions Christensen"
+      ]
+    },
+    "09_ai_llm_agents": {
+      "crossref": [
+        "large language model scientific discovery agent",
+        "large language models Bayesian optimization",
+        "autonomous laboratory large language models",
+        "AI scientist automated research",
+        "LLM hypothesis generation",
+        "agent laboratory research",
+        "foundation models chemistry",
+        "retrieval augmented generation scientific literature",
+        "LLM experiment planning",
+        "AI agent experimental design"
+      ],
+      "arxiv": [
+        "all:\"large language model\" AND all:\"scientific discovery\"",
+        "all:\"large language model\" AND all:\"Bayesian optimization\"",
+        "all:\"AI scientist\"",
+        "all:\"autonomous\" AND all:\"laboratory\" AND all:\"language model\"",
+        "all:\"hypothesis generation\" AND all:\"language model\"",
+        "all:\"LLM\" AND all:\"experiment design\""
+      ],
+      "seeds": [
+        "Autonomous chemical research with large language models Boiko",
+        "Augmenting large language models with chemistry tools Bran ChemCrow",
+        "The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery Lu",
+        "Agent Laboratory: Using LLM Agents as Research Assistants Schmidgall",
+        "Large Language Models to Enhance Bayesian Optimization Liu",
+        "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks Lewis",
+        "Emergent autonomous scientific research capabilities of large language models Boiko",
+        "The AI Scientist-v2",
+        "LLM-based agents for scientific discovery survey"
+      ]
+    },
+    "10_tools_software": {
+      "crossref": [
+        "BoTorch Bayesian optimization library",
+        "Ax adaptive experimentation platform",
+        "Optuna hyperparameter optimization framework",
+        "Olympus benchmarking noisy optimization",
+        "Phoenics Bayesian optimizer chemistry",
+        "Gryffin Bayesian optimization",
+        "EDBO Bayesian optimization reaction",
+        "BayBE Bayesian optimization",
+        "scikit-optimize",
+        "Dragonfly Bayesian optimization"
+      ],
+      "arxiv": [
+        "all:BoTorch",
+        "all:Optuna",
+        "all:Olympus AND all:\"Bayesian optimization\"",
+        "all:BayBE",
+        "all:\"pyDOE\" OR all:\"experimental design\" AND all:python"
+      ],
+      "seeds": [
+        "BoTorch: A Framework for Efficient Monte-Carlo Bayesian Optimization Balandat",
+        "Optuna: A Next Generation Hyperparameter Optimization Framework Akiba",
+        "Olympus: a benchmarking framework for noisy optimization and experiment planning Hase",
+        "Phoenics: A Bayesian Optimizer for Chemistry Hase",
+        "Gryffin: An algorithm for Bayesian optimization of categorical variables informed by expert knowledge Hase",
+        "EDBO: An Efficient Bayesian Optimization Platform for Reaction Optimization",
+        "BayBE: A Bayesian optimization framework",
+        "Nevergrad: A Python toolbox for performing gradient-free optimization Rapin Teytaud",
+        "The Dragonfly Bayesian Optimization Package",
+        "GPyOpt: A Bayesian Optimization framework in Python"
+      ]
+    },
+    "11_japanese_literature": {
+      "crossref": [
+        "実験計画法",
+        "応答曲面法",
+        "ベイズ最適化",
+        "品質工学 タグチメソッド",
+        "統計的因果推論",
+        "混合実験計画",
+        "ロジックツリー 仮説思考",
+        "リーンスタートアップ",
+        "自己駆動ラボ 自動実験",
+        "材料インフォマティクス 実験計画",
+        "ベイズ最適化 材料開発"
+      ],
+      "arxiv": [],
+      "seeds": [
+        "実験計画法 奥野 芳賀",
+        "実験計画法 永田",
+        "タグチメソッド 品質工学",
+        "統計的因果推論 黒木",
+        "ベイズ最適化",
+        "ロジックツリー",
+        "リーンスタートアップ",
+        "実験計画法 大村"
+      ]
+    }
+  }
+}

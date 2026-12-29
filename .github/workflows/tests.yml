@@ -1,0 +1,27 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install optional MCP dependency
+        run: pip install mcp
+      - name: Run stdlib tests
+        run: |
+          python tests/test_tree_priority.py
+          python tests/test_cheminfo.py
+          python tests/test_literature.py
+          python tests/test_paper_helicopter.py
+          python tests/test_surfactant_case.py
+          python tests/test_ledger.py
+          python tests/test_mcp_server.py
+          python tests/test_store.py

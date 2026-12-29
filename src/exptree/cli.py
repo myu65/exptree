@@ -1,0 +1,453 @@
+"""Command line interface: python -m exptree.cli <command> <tree.yaml> [options]."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import priority as P
+from .tree import Tree
+
+__all__ = ["main"]
+
+
+def _cmd_show(args: argparse.Namespace) -> int:
+    tree = Tree.load(args.tree)
+    print(f"project: {tree.name or '(unnamed)'}")
+    print(f"root P = {tree.root_prob():.3f}")
+    print()
+    for nid in tree._dfs_order():
+        n = tree.nodes[nid]
+        depth = 0
+        p = n.parent
+        while p:
+            depth += 1
+            p = tree.nodes[p].parent
+        tag = f"[{n.logic}]" if n.logic else f"cost={n.cost.weighted(tree.cost_unit):.2f}"
+        print(f"{'  ' * depth}{nid:<5} P={tree.prob(nid):.2f} {tag:<10} {n.claim}")
+    print()
+    print(tree.mermaid())
+    warnings = tree.validate()
+    if warnings:
+        print("\nwarnings:")
+        for w in warnings:
+            print(" -", w)
+    return 0
+
+
+def _cmd_prioritize(args: argparse.Namespace) -> int:
+    tree = Tree.load(args.tree)
+    res = P.prioritize(tree)
+    if args.json:
+        print(json.dumps({
+            "root_p": res["root_p"],
+            "expected_cost": res["expected_cost"],
+            "stop": res["stop"],
+            "lean_stop": res["lean_stop"],
+            "order": res["order"],
+        }, ensure_ascii=False, indent=1))
+    else:
+        print(P.format_ranking(res, top=args.top))
+        if res["next"]:
+            n = res["next"]
+            print()
+            print(f"次の実験: {n['node_id']} — {n['claim']}")
+            print(f"理由: {n['rule']} / score={n['score']:.2f} / VOI={n['voi']:.3f} nat")
+    if args.report:
+        out = Path(args.report)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(P.report_markdown(tree, res, title=args.title or tree.name), encoding="utf-8")
+        print(f"\nreport: {out}")
+    return 0
+
+
+def _cmd_whatif(args: argparse.Namespace) -> int:
+    tree = Tree.load(args.tree)
+    out = P.what_if(tree, args.node, args.outcome, se=args.se, sp=args.sp)
+    ap = out["applied"]
+    res = out["result"]
+    print(f"{ap['node']}: prior {ap['prior']:.3f} -> posterior {ap['posterior']:.3f} ({ap['status']})")
+    print(f"root P = {res['root_p']:.3f}")
+    print()
+    print(P.format_ranking(res, top=args.top))
+    return 0
+
+
+def _cmd_update(args: argparse.Namespace) -> int:
+    tree = Tree.load(args.tree)
+    if args.outcome:
+        out = tree.apply_outcome(args.node, args.outcome, se=args.se, sp=args.sp)
+    elif args.lr is not None:
+        out = tree.apply_lr(args.node, args.lr)
+    else:
+        print("need --lr or --outcome", file=sys.stderr)
+        return 2
+    pruned = tree.prune()
+    print(f"{out['node']}: prior {out['prior']:.3f} -> posterior {out['posterior']:.3f} ({out['status']})")
+    print(f"root P = {tree.root_prob():.3f}")
+    if pruned:
+        print("pruned:", ", ".join(pruned))
+    if args.save:
+        tree.save(args.tree)
+        print(f"saved: {args.tree}")
+    if args.ledger:
+        from . import ledger as L
+        L.record_experiment(
+            args.ledger,
+            project=Path(args.tree).resolve().parent.name,
+            hypothesis_ids=[args.node],
+            design=args.outcome and f"outcome={args.outcome}" or "lr update",
+            verdict=out["status"],
+            lr=args.lr,
+            note=args.note,
+        )
+        print(f"recorded in {args.ledger}")
+    return 0
+
+
+def _cmd_advise(args: argparse.Namespace) -> int:
+    tree = Tree.load(args.tree)
+    if args.lr is not None:
+        if not args.node:
+            print("--lr needs --node", file=sys.stderr)
+            return 2
+        tree.apply_lr(args.node, args.lr)
+    res = P.advise(tree, node_id=args.node, repeat_cost_factor=args.repeat_cost_factor)
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=1))
+    else:
+        print(P.format_advice(res))
+    return 0
+
+
+def _cmd_cheminfo(args: argparse.Namespace) -> int:
+    from . import cheminfo as C
+    rows = C.load_table(args.csv)
+    excl = [c.strip() for c in (args.exclude or "").split(",") if c.strip()]
+    res = C.analyze(rows, args.target, smiles_col=args.smiles, exclude=excl, n_perm=args.n_perm, seed=args.seed)
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=1))
+    else:
+        print(C.format_report(res, top=args.top))
+    return 0
+
+
+def _cmd_viz(args: argparse.Namespace) -> int:
+    from . import viz
+    tree = Tree.load(args.tree)
+    viz.render_html(tree, title=args.title or tree.name, out=args.out)
+    print(f"wrote {args.out}")
+    return 0
+
+
+def _cmd_coverage(args: argparse.Namespace) -> int:
+    tree = Tree.load(args.tree)
+    cov = tree.coverage()
+    if args.json:
+        print(json.dumps(cov, ensure_ascii=False, indent=1))
+        return 0
+    print(f"leaves={cov['n_leaves']}  outside={cov['has_outside']}  P(outside)={cov['p_outside']}")
+    print(f"ORゲートでOUT未設定: {cov['or_gates_without_outside'] or 'なし'}")
+    print(f"魚骨カテゴリ使用: {cov['fishbone_used'] or 'なし'}")
+    print(f"魚骨カテゴリ未カバー: {cov['missing_categories'] or 'なし'}")
+    return 0
+
+
+def _cmd_blob(args: argparse.Namespace) -> int:
+    from . import blob as B
+    if args.blob_cmd == "put":
+        print(json.dumps(B.put(args.file, args.root), ensure_ascii=False, indent=1))
+    else:
+        print(str(B.path_for(args.uri, args.root)))
+    return 0
+
+
+def _cmd_record(args: argparse.Namespace) -> int:
+    from . import blob as B
+    from . import ledger as L
+    files = []
+    for f in (args.file or []):
+        files.append(B.put(f, args.blob_root))
+    rec = L.record_experiment(
+        args.ledger,
+        project=args.project or Path(args.ledger).resolve().parent.name,
+        hypothesis_ids=[h.strip() for h in args.hyp.split(",") if h.strip()],
+        design=args.design,
+        conditions=L.parse_kv(args.cond),
+        measurements=L.parse_measurements(args.measure),
+        cost=L.parse_kv(args.cost),
+        operator=args.operator,
+        instrument=args.instrument,
+        lot=args.lot,
+        literature=[x.strip() for x in (args.lit or "").split(",") if x.strip()],
+        verdict=args.verdict,
+        lr=args.lr,
+        note=args.note,
+        files=files,
+    )
+    print(json.dumps(rec, ensure_ascii=False, indent=1))
+    return 0
+
+
+def _cmd_ledger(args: argparse.Namespace) -> int:
+    from . import ledger as L
+    print(L.summary(args.ledger))
+    return 0
+
+
+def _cmd_doe(args: argparse.Namespace) -> int:
+    from . import doe as D
+    if args.factorial:
+        levels: dict[str, list[str]] = {}
+        for part in args.factorial.split(";"):
+            k, _, v = part.partition("=")
+            levels[k.strip()] = [x.strip() for x in v.split(",") if x.strip()]
+        rows = D.full_factorial(levels)
+        print("\t".join(levels))
+        for r in rows:
+            print("\t".join(str(r[k]) for k in levels))
+        print(f"runs: {len(rows)}")
+    elif args.effect is not None and args.sd is not None:
+        print(D.format_plan(args.effect, args.sd, args.alpha, args.power))
+    else:
+        print("need --effect/--sd or --factorial", file=sys.stderr)
+        return 2
+    return 0
+
+
+def _cmd_report(args: argparse.Namespace) -> int:
+    from . import priority as P
+    from . import store as S
+    from . import viz as V
+    from .tree import Tree
+
+    st = S.open_store(args.backend, args.dsn)
+    try:
+        st.init()
+        if args.report_cmd == "save":
+            t = Tree.load(args.tree)
+            res = P.prioritize(t)
+            title = args.title or t.name or Path(args.tree).resolve().parent.name
+            doc = V.render_html(t, title=title)
+            meta = {"root_p": res["root_p"], "next": (res["next"] or {}).get("node_id"),
+                    "stop": res["stop"], "outside_p": t.outside_probability()}
+            rid = st.save_report(project=args.project or Path(args.tree).resolve().parent.name,
+                                 title=title, tree_path=args.tree, html=doc, meta=meta)
+            print(f"saved report {rid} ({len(doc)} chars) into {args.backend}")
+            if args.out:
+                Path(args.out).write_text(doc, encoding="utf-8")
+                print(f"wrote {args.out}")
+        elif args.report_cmd == "list":
+            for r in st.list_reports(args.project):
+                print(f"{r['id']}  {r['project']}  {r['ts']}  {r['title']}")
+        elif args.report_cmd == "show":
+            r = st.get_report(args.id)
+            if not r:
+                print(f"report {args.id} not found")
+                return 1
+            if args.out:
+                Path(args.out).write_text(r["html"], encoding="utf-8")
+                print(f"wrote {args.out}")
+            else:
+                print(r["html"])
+    finally:
+        st.close()
+    return 0
+
+
+def _cmd_store(args: argparse.Namespace) -> int:
+    from . import store as S
+    st = S.open_store(args.backend, args.dsn)
+    try:
+        if args.store_cmd == "init":
+            st.init()
+            print(f"initialized {args.backend} store: {args.dsn}")
+        elif args.store_cmd == "sync":
+            st.init()
+            n = 0
+            for path in args.files:
+                fp = Path(path)
+                if fp.suffix != ".jsonl":
+                    continue
+                for line in fp.read_text(encoding="utf-8").splitlines():
+                    line = line.strip()
+                    if not line:
+                        continue
+                    rec = json.loads(line)
+                    if "paper_id" in rec:
+                        st.upsert_literature(rec)
+                        n += 1
+                    elif "id" in rec and "hypothesis_ids" in rec:
+                        st.upsert_experiment(rec)
+                        n += 1
+            print(f"synced {n} records into {args.backend}")
+        elif args.store_cmd == "list":
+            rows = st.list_experiments(args.project)
+            if not rows:
+                print("(no experiments)")
+            for r in rows:
+                print(f"{r.get('id')}  {r.get('project')}  {r.get('ts')}  {r.get('note', '')[:60]}")
+        elif args.store_cmd == "query":
+            rows = st.query(args.sql)
+            print(json.dumps(rows, ensure_ascii=False, indent=1))
+    finally:
+        st.close()
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(prog="exptree", description="Experiment planning assistant (Phase 1: logic tree + minimal order)")
+    sub = ap.add_subparsers(dest="command", required=True)
+
+    s = sub.add_parser("show", help="show tree structure, probabilities and mermaid")
+    s.add_argument("tree")
+    s.set_defaults(func=_cmd_show)
+
+    s = sub.add_parser("prioritize", help="rank experiments by the minimal-order rule")
+    s.add_argument("tree")
+    s.add_argument("--top", type=int, default=None)
+    s.add_argument("--report", default=None, help="write a markdown report to this path")
+    s.add_argument("--title", default=None)
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=_cmd_prioritize)
+
+    s = sub.add_parser("whatif", help="apply a hypothetical outcome and re-rank (not saved)")
+    s.add_argument("tree")
+    s.add_argument("--node", required=True)
+    s.add_argument("--outcome", required=True, choices=["true", "false"])
+    s.add_argument("--se", type=float, default=1.0)
+    s.add_argument("--sp", type=float, default=1.0)
+    s.add_argument("--top", type=int, default=None)
+    s.set_defaults(func=_cmd_whatif)
+
+    s = sub.add_parser("update", help="apply an observed LR or outcome (optionally save)")
+    s.add_argument("tree")
+    s.add_argument("--node", required=True)
+    s.add_argument("--lr", type=float, default=None)
+    s.add_argument("--outcome", default=None, choices=["true", "false"])
+    s.add_argument("--se", type=float, default=1.0)
+    s.add_argument("--sp", type=float, default=1.0)
+    s.add_argument("--save", action="store_true")
+    s.add_argument("--ledger", default=None, help="also append this result to the ledger JSONL")
+    s.add_argument("--note", default="")
+    s.set_defaults(func=_cmd_update)
+
+    s = sub.add_parser("advise", help="recommend the next action after an inconclusive result")
+    s.add_argument("tree")
+    s.add_argument("--node", default=None)
+    s.add_argument("--lr", type=float, default=None, help="apply this LR in memory before advising")
+    s.add_argument("--repeat-cost-factor", type=float, default=2.5)
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=_cmd_advise)
+
+    s = sub.add_parser("cheminfo", help="small-N feature discovery from a mixed table (+ SMILES descriptors)")
+    s.add_argument("csv")
+    s.add_argument("--target", required=True)
+    s.add_argument("--smiles", default="smiles")
+    s.add_argument("--exclude", default="", help="comma separated columns to drop (e.g. other outcomes)")
+    s.add_argument("--top", type=int, default=8)
+    s.add_argument("--n-perm", type=int, default=2000)
+    s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=_cmd_cheminfo)
+
+    s = sub.add_parser("viz", help="render the tree to a self-contained HTML (SVG)")
+    s.add_argument("tree")
+    s.add_argument("--out", required=True)
+    s.add_argument("--title", default=None)
+    s.set_defaults(func=_cmd_viz)
+
+    s = sub.add_parser("coverage", help="check hypothesis-space coverage (outside node, 6M tags)")
+    s.add_argument("tree")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=_cmd_coverage)
+
+    s = sub.add_parser("record", help="append an experiment record to the ledger (GEMD-lite JSONL)")
+    s.add_argument("ledger")
+    s.add_argument("--project", default=None)
+    s.add_argument("--hyp", required=True, help="hypothesis ids, comma separated")
+    s.add_argument("--design", default="", help="design name (e.g. 3点系列)")
+    s.add_argument("--cond", default="", help="conditions: 'NaCl_pct=0.5,1.0,1.5; temp_C=5'")
+    s.add_argument("--measure", default="", help="measurements: 'viscosity=7200,4800,8100 mPa·s'")
+    s.add_argument("--cost", default="", help="cost: 'runs=2; days=3'")
+    s.add_argument("--operator", default="")
+    s.add_argument("--instrument", default="")
+    s.add_argument("--lot", default="")
+    s.add_argument("--lit", default="", help="literature ids, comma separated")
+    s.add_argument("--verdict", default=None, choices=["supported", "refuted", "inconclusive"])
+    s.add_argument("--lr", type=float, default=None)
+    s.add_argument("--note", default="")
+    s.add_argument("--file", action="append", default=[], help="attach a file (copied to the blob store)")
+    s.add_argument("--blob-root", default="data/blobs")
+    s.set_defaults(func=_cmd_record)
+
+    s = sub.add_parser("ledger", help="summarize the experiment ledger")
+    s.add_argument("ledger")
+    s.set_defaults(func=_cmd_ledger)
+
+    s = sub.add_parser("blob", help="content-addressed blob store (local blob:// URIs)")
+    bsub = s.add_subparsers(dest="blob_cmd", required=True)
+    p2 = bsub.add_parser("put")
+    p2.add_argument("file")
+    p2.add_argument("--root", default="data/blobs")
+    p2.set_defaults(func=_cmd_blob)
+    p2 = bsub.add_parser("path")
+    p2.add_argument("uri")
+    p2.add_argument("--root", default="data/blobs")
+    p2.set_defaults(func=_cmd_blob)
+
+    s = sub.add_parser("doe", help="DoE-lite: sample size from effect/sd, full factorial tables")
+    s.add_argument("--effect", type=float, default=None)
+    s.add_argument("--sd", type=float, default=None)
+    s.add_argument("--alpha", type=float, default=0.05)
+    s.add_argument("--power", type=float, default=0.8)
+    s.add_argument("--factorial", default=None, help='e.g. "NaCl=0.5,1.5; pH=7.5,8.5"')
+    s.set_defaults(func=_cmd_doe)
+
+    s = sub.add_parser("report", help="render a report (HTML) and keep it in the SQL store")
+    rsub = s.add_subparsers(dest="report_cmd", required=True)
+    p2 = rsub.add_parser("save")
+    p2.add_argument("tree")
+    p2.add_argument("--backend", default="sqlite", choices=["sqlite", "duckdb", "postgres", "snowflake", "databricks"])
+    p2.add_argument("--dsn", required=True if False else True)
+    p2.add_argument("--title", default=None)
+    p2.add_argument("--project", default=None)
+    p2.add_argument("--out", default=None)
+    p2.set_defaults(func=_cmd_report)
+    p2 = rsub.add_parser("list")
+    p2.add_argument("--backend", default="sqlite", choices=["sqlite", "duckdb", "postgres", "snowflake", "databricks"])
+    p2.add_argument("--dsn", required=True)
+    p2.add_argument("--project", default=None)
+    p2.set_defaults(func=_cmd_report)
+    p2 = rsub.add_parser("show")
+    p2.add_argument("id")
+    p2.add_argument("--backend", default="sqlite", choices=["sqlite", "duckdb", "postgres", "snowflake", "databricks"])
+    p2.add_argument("--dsn", required=True)
+    p2.add_argument("--out", default=None)
+    p2.set_defaults(func=_cmd_report)
+
+    st = sub.add_parser("store", help="SQL store backends (sqlite/duckdb/postgres/snowflake/databricks)")
+    stsub = st.add_subparsers(dest="store_cmd", required=True)
+    for name in ("init", "sync", "list", "query"):
+        p2 = stsub.add_parser(name)
+        p2.add_argument("--backend", default="sqlite", choices=["sqlite", "duckdb", "postgres", "snowflake", "databricks"])
+        p2.add_argument("--dsn", required=True)
+        if name == "sync":
+            p2.add_argument("files", nargs="+")
+        if name == "list":
+            p2.add_argument("--project", default=None)
+        if name == "query":
+            p2.add_argument("sql")
+        p2.set_defaults(func=_cmd_store)
+    return ap
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = build_parser()
+    args = ap.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

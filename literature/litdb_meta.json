@@ -1,0 +1,5 @@
+{
+ "fts": true,
+ "duckdb": "lindera-search\\duckdb.exe",
+ "papers": 165
+}

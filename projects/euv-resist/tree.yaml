@@ -1,0 +1,110 @@
+project: euv-resist-rls
+title: "EUV化学増幅レジストの RLS トレードオフ（公開文献ベースの練習ケース）"
+goal:
+  id: G0
+  claim: "EUVレジストで E-size ≤ 30 mJ/cm² かつ LWR ≤ 2.0 nm を同時に達成できる"
+  kpi: "E-size ≤ 30 mJ/cm² / LWR ≤ 2.0 nm（hp 20 nm 相当）"
+  voi_value_units_per_nat: 100
+cost_unit:
+  money_jpy: 200000
+  days: 7
+  runs: 1
+leak: 0.0
+threshold_hi: 0.95
+threshold_lo: 0.05
+nodes:
+  - id: G0
+    kind: question
+    logic: OR
+    claim: "EUVレジストで E-size ≤ 30 mJ/cm² かつ LWR ≤ 2.0 nm を同時に達成できる"
+    rationale: "RLSトレードオフ（感度・解像度・LWR）が最大の課題。CAR処方の最適化か、材料系の変更（MOR等）かの2ルート。"
+  - id: CAR
+    parent: G0
+    kind: claim
+    logic: AND
+    claim: "化学増幅レジスト（CAR）の処方最適化で両立できる"
+    rationale: "感度要件とLWR要件の両方を満たす必要がある（AND）。"
+  - id: S
+    parent: CAR
+    kind: question
+    logic: OR
+    claim: "感度要件（E-size ≤ 30 mJ/cm²）を満たせる"
+    rationale: "PAG濃度・PAG種・増感剤の3案。"
+  - id: S1
+    parent: S
+    kind: claim
+    claim: "PAG濃度を上げると酸発生量が増え、E-size が 30 以下になる"
+    rationale: "酸発生剤濃度の増加で量子収率（酸発生効率）が上がるとされる（Kozawa 2013 レビュー等）。"
+    falsification: "PAG 1.5倍で E-size の低下が 10% 未満"
+    prior: 0.55
+    cost: {money_jpy: 200000, days: 7, runs: 1}
+    tags: [sensitivity, PAG]
+  - id: S2
+    parent: S
+    kind: claim
+    claim: "PAG をナフタルイミド系（高量子収率）に変えると E-size が 30 以下になる"
+    rationale: "PAG の分子設計（ナフタルイミド系、高分子結合型）で感度を上げる報告がある。"
+    falsification: "E-size の低下が 10% 未満"
+    prior: 0.45
+    cost: {money_jpy: 200000, days: 7, runs: 1}
+    tags: [sensitivity, PAG]
+  - id: S3
+    parent: S
+    kind: claim
+    claim: "増感剤（電子供与性添加剤）の添加で E-size が 30 以下になる"
+    rationale: "増感剤・光増感 CAR の報告。ただし添加剤は LWR を悪化させ得る。"
+    falsification: "増感剤 5 wt% で E-size の低下が 10% 未満"
+    prior: 0.40
+    cost: {money_jpy: 200000, days: 10, runs: 1}
+    tags: [sensitivity, sensitizer]
+  - id: L
+    parent: CAR
+    kind: question
+    logic: OR
+    claim: "LWR ≤ 2.0 nm を満たせる"
+    rationale: "クエンチャー・PEB・PAG分布・膜厚の4案。"
+  - id: L1
+    parent: L
+    kind: claim
+    claim: "クエンチャー濃度を上げると酸拡散長が短くなり LWR が 2.0 nm 以下になる"
+    rationale: "クエンチャーは酸拡散長を制御する（Kozawa 2024）。ただし感度は下がる方向。"
+    falsification: "クエンチャー 1.5倍で LWR 改善が 0.3 nm 未満"
+    prior: 0.50
+    cost: {money_jpy: 200000, days: 7, runs: 1}
+    tags: [LWR, quencher, diffusion]
+  - id: L2
+    parent: L
+    kind: claim
+    claim: "PEB 温度を下げる（110→90°C）と酸拡散が抑えられ LWR が 2.0 nm 以下になる"
+    rationale: "PEB 条件は酸拡散長と反応速度に効く。低温短時間で拡散を抑える。"
+    falsification: "LWR 改善が 0.3 nm 未満"
+    prior: 0.40
+    cost: {money_jpy: 150000, days: 5, runs: 1}
+    tags: [LWR, PEB, diffusion]
+  - id: L3
+    parent: L
+    kind: claim
+    claim: "PAG 結合型レジンで PAG 分布を均一化すると LWR が 2.0 nm 以下になる"
+    rationale: "PAG 結合型レジンは薄膜中の PAG 分布・蒸散を抑える（老泉ら）。"
+    falsification: "LWR 改善が 0.3 nm 未満"
+    prior: 0.35
+    cost: {money_jpy: 400000, days: 21, runs: 2}
+    tags: [LWR, polymer-bound-PAG]
+  - id: L4
+    parent: L
+    kind: claim
+    claim: "膜厚を 60→40 nm に薄くすると LWR が 2.0 nm 以下になる"
+    rationale: "薄膜化で現像時の溶解均一性が上がる一方、エッチング耐性・感度は不利。"
+    falsification: "LWR 改善が 0.3 nm 未満"
+    prior: 0.45
+    cost: {money_jpy: 150000, days: 5, runs: 1}
+    tags: [LWR, thickness]
+  - id: MOR
+    parent: G0
+    kind: claim
+    claim: "金属酸化物レジスト（MOR）に切り替えると両立できる"
+    rationale: "MOR は高吸収・高耐エッチング。ただし現像・欠陥・材料コストが課題。"
+    falsification: "E-size > 30 または LWR > 2.0 のまま"
+    prior: 0.35
+    cost: {money_jpy: 600000, days: 21, runs: 3}
+    tags: [alternative, metal-oxide]

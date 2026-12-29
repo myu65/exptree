@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AES系液体洗剤の低温粘度上昇 — 仮説ツリー</title>
+<style>
+  :root { --fg:#1f2937; --muted:#6b7280; --line:#e5e7eb; --bg:#ffffff; --card:#f8fafc; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px; font-family: "Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;
+         color:var(--fg); background:var(--bg); }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:12px; }
+  .verdict { font-size:14px; font-weight:700; padding:10px 14px; border-radius:10px; margin-bottom:12px; border:1px solid var(--line); }
+  .kpis { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; min-width:130px; }
+  .kpi b { display:block; font-size:18px; }
+  .kpi span { color:var(--muted); font-size:12px; }
+  .controls { display:flex; gap:16px; align-items:center; font-size:13px; margin-bottom:8px; color:var(--muted); }
+  .panel { border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:18px; overflow:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--card); position:sticky; top:0; }
+  td.num { text-align:right; white-space:nowrap; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:8px; }
+  .sw { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:4px; vertical-align:-2px; border:1px solid #94a3b8; }
+  code { background:var(--card); padding:1px 5px; border-radius:4px; }
+  /* hide pruned when the toggle is on */
+  body.hide-pruned g.node.st-pruned { display:none; }
+  body.hide-pruned path.edge { stroke:#e2e8f0; }
+</style>
+</head>
+<body>
+  <h1>AES系液体洗剤の低温粘度上昇 — 仮説ツリー</h1>
+  <div class="sub">冬場（5°C）でも注ぎやすい粘度（≤5,000 mPa·s）を保てる</div>
+  <div class="verdict" style="background:#eff6ff">未解決 — 次の一手: PRE（計測系は正常（粘度計の校正・測定温度 20±0.5°C・サンプリング手順））</div>
+  <div class="kpis">
+    <div class="kpi"><span>root P</span><b>0.813</b></div>
+    <div class="kpi"><span>期待コスト (units)</span><b>5.91</b></div>
+    <div class="kpi"><span>停止規則</span><b style="font-size:13px">継続（未解決）</b></div>
+    <div class="kpi"><span>次の実験</span><b style="font-size:13px">PRE</b></div>
+    <div class="kpi"><span>ツリー外の確率</span><b>0.11</b></div>
+  </div>
+  <div class="controls">
+    <label><input type="checkbox" id="hidePruned"> 剪定(pruned)を隠す</label>
+    <span>色が濃いほど P が高い / 青枠=NEXT</span>
+  </div>
+  <div class="panel">
+    <svg xmlns="http://www.w3.org/2000/svg" width="966" height="996" viewBox="0 0 966 996" style="max-width:100%;height:auto" font-family="Segoe UI, Hiragino Sans, Yu Gothic, sans-serif">
+<path class="edge to-PRE" d="M230.0,308.0 C247.0,308.0 247.0,35.0 264.0,35.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-SOL" d="M230.0,308.0 C247.0,308.0 247.0,581.0 264.0,581.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-A" d="M464.0,581.0 C481.0,581.0 481.0,295.0 498.0,295.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-B" d="M464.0,581.0 C481.0,581.0 481.0,659.0 498.0,659.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-OUT" d="M464.0,581.0 C481.0,581.0 481.0,867.0 498.0,867.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_salt" d="M698.0,295.0 C715.0,295.0 715.0,139.0 732.0,139.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_polymer" d="M698.0,295.0 C715.0,295.0 715.0,243.0 732.0,243.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_pH" d="M698.0,295.0 C715.0,295.0 715.0,347.0 732.0,347.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_blend" d="M698.0,295.0 C715.0,295.0 715.0,451.0 732.0,451.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_lot" d="M698.0,659.0 C715.0,659.0 715.0,555.0 732.0,555.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_mix" d="M698.0,659.0 C715.0,659.0 715.0,659.0 732.0,659.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<path class="edge to-H_store" d="M698.0,659.0 C715.0,659.0 715.0,763.0 732.0,763.0" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+<g class="node st-open" data-id="G0">
+<rect x="30.0" y="273.0" width="200" height="70" rx="10" fill="#bedcfd" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="38.0" y="330.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="38.0" y="330.0" width="149.6" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="36.0" y="279.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="59.0" y="291.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">AND</text>
+<text x="88.0" y="291.0" font-size="11" fill="#1f2937" font-weight="700">G0</text>
+<text x="38.0" y="309.0" font-size="11" fill="#1f2937">冬場の粘度上昇の原因を特定し、</text>
+<text x="38.0" y="323.0" font-size="11" fill="#1f2937">規格内に抑えられる</text>
+</g>
+<g class="node st-open" data-id="PRE">
+<rect x="264.0" y="0.0" width="200" height="70" rx="10" fill="#b9d9fd" stroke="#2563eb" stroke-width="3.2"/>
+<rect x="420.0" y="-9.0" width="44" height="18" rx="9" fill="#2563eb"/>
+<text x="442.0" y="4.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">NEXT</text>
+<rect x="272.0" y="57.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="57.0" width="165.6" height="6" rx="3" fill="#2563eb"/>
+<rect x="270.0" y="6.0" width="46" height="16" rx="5" fill="#2563eb" opacity="0.92"/>
+<text x="293.0" y="18.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.90</text>
+<text x="322.0" y="18.0" font-size="11" fill="#1f2937" font-weight="700">PRE  #1</text>
+<text x="272.0" y="36.0" font-size="11" fill="#1f2937">計測系は正常（粘度計の校正・測</text>
+<text x="272.0" y="50.0" font-size="11" fill="#1f2937">定温度 20±0.5°C・サ…</text>
+</g>
+<g class="node st-open" data-id="SOL">
+<rect x="264.0" y="546.0" width="200" height="70" rx="10" fill="#b9d9fd" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="272.0" y="603.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="272.0" y="603.0" width="166.3" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="270.0" y="552.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="293.0" y="564.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="322.0" y="564.0" font-size="11" fill="#1f2937" font-weight="700">SOL</text>
+<text x="272.0" y="582.0" font-size="11" fill="#1f2937">粘度上昇の原因があり、対策でき</text>
+<text x="272.0" y="596.0" font-size="11" fill="#1f2937">る</text>
+</g>
+<g class="node st-open" data-id="A">
+<rect x="498.0" y="260.0" width="200" height="70" rx="10" fill="#bfdcfd" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="506.0" y="317.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="317.0" width="146.8" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="504.0" y="266.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="527.0" y="278.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="556.0" y="278.0" font-size="11" fill="#1f2937" font-weight="700">A</text>
+<text x="506.0" y="296.0" font-size="11" fill="#1f2937">配合の調整で下がる</text>
+</g>
+<g class="node st-open" data-id="H_salt">
+<rect x="732.0" y="104.0" width="200" height="70" rx="10" fill="#d4e7fe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="740.0" y="161.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="161.0" width="82.8" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="738.0" y="110.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="761.0" y="122.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.45</text>
+<text x="790.0" y="122.0" font-size="11" fill="#1f2937" font-weight="700">H_salt  #3</text>
+<text x="740.0" y="140.0" font-size="11" fill="#1f2937">NaCl 濃度が最適域（0.5</text>
+<text x="740.0" y="154.0" font-size="11" fill="#1f2937">–1.5%）から外れている</text>
+</g>
+<g class="node st-open" data-id="H_polymer">
+<rect x="732.0" y="208.0" width="200" height="70" rx="10" fill="#dcecfe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="740.0" y="265.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="265.0" width="55.2" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="738.0" y="214.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="761.0" y="226.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.30</text>
+<text x="790.0" y="226.0" font-size="11" fill="#1f2937" font-weight="700">H_polymer  #4</text>
+<text x="740.0" y="244.0" font-size="11" fill="#1f2937">キサンタンガム（増粘ポリマー）</text>
+<text x="740.0" y="258.0" font-size="11" fill="#1f2937">が多い</text>
+</g>
+<g class="node st-open" data-id="H_pH">
+<rect x="732.0" y="312.0" width="200" height="70" rx="10" fill="#dfeefe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="740.0" y="369.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="369.0" width="46.0" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="738.0" y="318.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="761.0" y="330.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.25</text>
+<text x="790.0" y="330.0" font-size="11" fill="#1f2937" font-weight="700">H_pH  #2</text>
+<text x="740.0" y="348.0" font-size="11" fill="#1f2937">pH が 8.0 から外れてい</text>
+<text x="740.0" y="362.0" font-size="11" fill="#1f2937">る</text>
+</g>
+<g class="node st-open" data-id="H_blend">
+<rect x="732.0" y="416.0" width="200" height="70" rx="10" fill="#dcecfe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="740.0" y="473.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="473.0" width="55.2" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="738.0" y="422.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="761.0" y="434.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.30</text>
+<text x="790.0" y="434.0" font-size="11" fill="#1f2937" font-weight="700">H_blend  #5</text>
+<text x="740.0" y="452.0" font-size="11" fill="#1f2937">AES/LAS 比が低温側でパ</text>
+<text x="740.0" y="466.0" font-size="11" fill="#1f2937">ラボラを強めている</text>
+</g>
+<g class="node st-open" data-id="B">
+<rect x="498.0" y="624.0" width="200" height="70" rx="10" fill="#d3e7fe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="506.0" y="681.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="681.0" width="84.3" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="504.0" y="630.0" width="46" height="16" rx="5" fill="#334155" opacity="0.92"/>
+<text x="527.0" y="642.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OR</text>
+<text x="556.0" y="642.0" font-size="11" fill="#1f2937" font-weight="700">B</text>
+<text x="506.0" y="660.0" font-size="11" fill="#1f2937">配合以外が原因</text>
+</g>
+<g class="node st-open" data-id="H_lot">
+<rect x="732.0" y="520.0" width="200" height="70" rx="10" fill="#dfeefe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="740.0" y="577.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="577.0" width="46.0" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="738.0" y="526.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="761.0" y="538.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.25</text>
+<text x="790.0" y="538.0" font-size="11" fill="#1f2937" font-weight="700">H_lot  #7</text>
+<text x="740.0" y="556.0" font-size="11" fill="#1f2937">AES 原料ロットのエトキシレ</text>
+<text x="740.0" y="570.0" font-size="11" fill="#1f2937">ート分布の差</text>
+</g>
+<g class="node st-open" data-id="H_mix">
+<rect x="732.0" y="624.0" width="200" height="70" rx="10" fill="#e5f1fe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="740.0" y="681.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="681.0" width="27.6" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="738.0" y="630.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="761.0" y="642.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.15</text>
+<text x="790.0" y="642.0" font-size="11" fill="#1f2937" font-weight="700">H_mix  #8</text>
+<text x="740.0" y="660.0" font-size="11" fill="#1f2937">攪拌条件（泡の混入）</text>
+</g>
+<g class="node st-open" data-id="H_store">
+<rect x="732.0" y="728.0" width="200" height="70" rx="10" fill="#e5f1fe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="740.0" y="785.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="740.0" y="785.0" width="27.6" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="738.0" y="734.0" width="46" height="16" rx="5" fill="#9aa4b2" opacity="0.92"/>
+<text x="761.0" y="746.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">P=0.15</text>
+<text x="790.0" y="746.0" font-size="11" fill="#1f2937" font-weight="700">H_store  #6</text>
+<text x="740.0" y="764.0" font-size="11" fill="#1f2937">冬場の保管温度（5°C 以下）</text>
+</g>
+<g class="node st-open" data-id="OUT">
+<rect x="498.0" y="832.0" width="200" height="70" rx="10" fill="#e7f2fe" stroke="#9aa4b2" stroke-width="1.6"/>
+<rect x="506.0" y="889.0" width="184" height="6" rx="3" fill="#e5e7eb"/>
+<rect x="506.0" y="889.0" width="22.1" height="6" rx="3" fill="#9aa4b2"/>
+<rect x="504.0" y="838.0" width="46" height="16" rx="5" fill="#7c3aed" opacity="0.92"/>
+<text x="527.0" y="850.0" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="600">OUT</text>
+<text x="556.0" y="850.0" font-size="11" fill="#1f2937" font-weight="700">OUT</text>
+<text x="506.0" y="868.0" font-size="11" fill="#1f2937">ツリーに無い原因（設備の温度制</text>
+<text x="506.0" y="882.0" font-size="11" fill="#1f2937">御・原料の不純物など）</text>
+</g>
+</svg>
+    <div class="legend">
+      <span><i class="sw" style="background:#ffffff"></i>open</span>
+      <span><i class="sw" style="background:#dcfce7;border-color:#16a34a"></i>supported ✓</span>
+      <span><i class="sw" style="background:#fee2e2;border-color:#dc2626"></i>refuted ✗</span>
+      <span><i class="sw" style="background:#fef3c7;border-color:#d97706"></i>inconclusive ?</span>
+      <span><i class="sw" style="background:#f1f5f9;border-color:#cbd5e1"></i>pruned –</span>
+      <span>葉の #n は最小順の順位</span>
+    </div>
+  </div>
+  <div class="panel">
+    <table>
+      <thead><tr><th>#</th><th>ノード</th><th>P</th><th>コスト</th><th>スコア</th><th>主張</th></tr></thead>
+      <tbody><tr><td class='num'>1</td><td><code>PRE</code></td><td class='num'>0.90</td><td class='num'>1.0</td><td class='num'>10.00</td><td>計測系は正常（粘度計の校正・測定温度 20±0.5°C・サンプリング手順）</td></tr>
+<tr><td class='num'>2</td><td><code>H_pH</code></td><td class='num'>0.25</td><td class='num'>1.0</td><td class='num'>4.00</td><td>pH が 8.0 から外れている</td></tr>
+<tr><td class='num'>3</td><td><code>H_salt</code></td><td class='num'>0.45</td><td class='num'>2.0</td><td class='num'>4.44</td><td>NaCl 濃度が最適域（0.5–1.5%）から外れている</td></tr>
+<tr><td class='num'>4</td><td><code>H_polymer</code></td><td class='num'>0.30</td><td class='num'>2.0</td><td class='num'>6.67</td><td>キサンタンガム（増粘ポリマー）が多い</td></tr>
+<tr><td class='num'>5</td><td><code>H_blend</code></td><td class='num'>0.30</td><td class='num'>4.0</td><td class='num'>13.33</td><td>AES/LAS 比が低温側でパラボラを強めている</td></tr>
+<tr><td class='num'>6</td><td><code>H_store</code></td><td class='num'>0.15</td><td class='num'>1.0</td><td class='num'>6.67</td><td>冬場の保管温度（5°C 以下）</td></tr>
+<tr><td class='num'>7</td><td><code>H_lot</code></td><td class='num'>0.25</td><td class='num'>3.0</td><td class='num'>12.00</td><td>AES 原料ロットのエトキシレート分布の差</td></tr>
+<tr><td class='num'>8</td><td><code>H_mix</code></td><td class='num'>0.15</td><td class='num'>2.0</td><td class='num'>13.33</td><td>攪拌条件（泡の混入）</td></tr></tbody>
+    </table>
+  </div>
+  <script>
+    const cb = document.getElementById('hidePruned');
+    cb.addEventListener('change', () => document.body.classList.toggle('hide-pruned', cb.checked));
+  </script>
+</body>
+</html>

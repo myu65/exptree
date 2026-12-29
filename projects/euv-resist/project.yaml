@@ -1,0 +1,12 @@
+project: euv-resist-rls
+title: "EUV化学増幅レジストの RLS トレードオフ（公開文献ベースの練習ケース）"
+status: sample
+owner: myuu
+kpi:
+  - "E-size <= 30 mJ/cm2"
+  - "LWR <= 2.0 nm (hp 20 nm 相当)"
+assumptions:
+  - "事前確率・コストは練習用の仮置き（社内実データではない）"
+  - "E-size と LWR は同一ウェハから同時測定（コスト共有は未実装）"
+  - "OR ノードは子の独立を仮定"
+sources: references.md

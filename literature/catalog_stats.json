@@ -1,0 +1,19 @@
+{
+ "total": 165,
+ "curated": 23,
+ "with_abstract": 85,
+ "with_arxiv": 20,
+ "per_category": {
+  "01_doe_classical": 22,
+  "02_bayesian_optimization": 21,
+  "03_bo_advanced": 19,
+  "04_bayesian_experimental_design": 16,
+  "05_causal_inference": 19,
+  "06_hypothesis_logic_tree": 17,
+  "07_lean_experimentation": 17,
+  "08_chemistry_materials_application": 16,
+  "09_ai_llm_agents": 16,
+  "10_tools_software": 16,
+  "11_japanese_literature": 14
+ }
+}

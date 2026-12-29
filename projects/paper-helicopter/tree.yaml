@@ -1,0 +1,90 @@
+project: paper-helicopter
+title: "紙ヘリコプターの滞空時間（Box 1991 の品質管理・実験計画の古典教材）"
+goal:
+  id: G0
+  claim: "紙ヘリコプターの滞空時間を平均 3.2 s 以上にできる設計因子が少なくとも1つある（現状 2.5 s）"
+  kpi: "平均滞空時間 >= 3.2 s（現状 2.5 s, 目標 +28%）"
+  voi_value_units_per_nat: 20
+cost_unit:
+  runs: 1
+leak: 0.0
+threshold_hi: 0.95
+threshold_lo: 0.05
+nodes:
+  - id: G0
+    kind: question
+    logic: OR
+    claim: "滞空時間を平均 3.2 s 以上にできる設計因子が少なくとも1つある"
+    rationale: "8つの設計因子候補（Box 1991 の教材）から、効く因子を絞る。"
+  - id: H_W
+    parent: G0
+    kind: claim
+    claim: "翼長を 3.00→4.75 インチにすると滞空時間が伸びる（|効果| >= 0.3 s）"
+    rationale: "翼面積が増えると揚力・抵抗が増え、落下が遅くなるという直感。"
+    falsification: "16ラン実験の主効果が 0.3 s 未満"
+    prior: 0.50
+    cost: {runs: 1}
+    tags: [shape]
+  - id: H_L
+    parent: G0
+    kind: claim
+    claim: "胴長を 4.75→3.00 インチに短くすると滞空時間が伸びる（|効果| >= 0.3 s）"
+    rationale: "短い胴は回転半径が小さく、回転が速くなり落下が遅くなる？"
+    falsification: "主効果が 0.3 s 未満"
+    prior: 0.40
+    cost: {runs: 1}
+    tags: [shape]
+  - id: H_P
+    parent: G0
+    kind: claim
+    claim: "紙質を Regular→Bond にすると伸びる（|効果| >= 0.3 s）"
+    rationale: "厚い紙のほうが空気抵抗が大きい？"
+    falsification: "主効果が 0.3 s 未満"
+    prior: 0.25
+    cost: {runs: 1}
+    tags: [material]
+  - id: H_B
+    parent: G0
+    kind: claim
+    claim: "胴幅を 1.25→2.00 インチにすると伸びる（|効果| >= 0.3 s）"
+    rationale: "幅が広いと安定する？"
+    falsification: "主効果が 0.3 s 未満"
+    prior: 0.20
+    cost: {runs: 1}
+    tags: [shape]
+  - id: H_C
+    parent: G0
+    kind: claim
+    claim: "ペーパークリップを付けると伸びる（|効果| >= 0.3 s）"
+    rationale: "重心が下がって安定する？"
+    falsification: "主効果が 0.3 s 未満"
+    prior: 0.15
+    cost: {runs: 1}
+    tags: [weight]
+  - id: H_F
+    parent: G0
+    kind: claim
+    claim: "折り目を付けると伸びる（|効果| >= 0.3 s）"
+    rationale: "折り目で翼の角度が付き、回転が安定する？"
+    falsification: "主効果が 0.3 s 未満"
+    prior: 0.15
+    cost: {runs: 1}
+    tags: [fold]
+  - id: H_T
+    parent: G0
+    kind: claim
+    claim: "胴をテープで補強すると伸びる（|効果| >= 0.3 s）"
+    rationale: "胴の剛性が上がって形が崩れにくい？"
+    falsification: "主効果が 0.3 s 未満"
+    prior: 0.20
+    cost: {runs: 1}
+    tags: [material]
+  - id: H_M
+    parent: G0
+    kind: claim
+    claim: "翼をテープで補強すると伸びる（|効果| >= 0.3 s）"
+    rationale: "翼のしなりが減って安定する？"
+    falsification: "主効果が 0.3 s 未満"
+    prior: 0.25
+    cost: {runs: 1}
+    tags: [material]

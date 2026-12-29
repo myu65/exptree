@@ -1,0 +1,122 @@
+[
+ {
+  "paper_id": "P0015",
+  "status": "downloaded",
+  "path": "literature/pdfs/02_bayesian_optimization/P0015_1910.06403.pdf",
+  "bytes": 2129527
+ },
+ {
+  "paper_id": "P0022",
+  "status": "downloaded",
+  "path": "literature/pdfs/02_bayesian_optimization/P0022_1406.2541.pdf",
+  "bytes": 730810
+ },
+ {
+  "paper_id": "P0026",
+  "status": "downloaded",
+  "path": "literature/pdfs/03_bo_advanced/P0026_1801.01469.pdf",
+  "bytes": 2242318
+ },
+ {
+  "paper_id": "P0032",
+  "status": "downloaded",
+  "path": "literature/pdfs/03_bo_advanced/P0032_2003.12127.pdf",
+  "bytes": 13080707
+ },
+ {
+  "paper_id": "P0040",
+  "status": "downloaded",
+  "path": "literature/pdfs/02_bayesian_optimization/P0040_1206.2944.pdf",
+  "bytes": 595633
+ },
+ {
+  "paper_id": "P0041",
+  "status": "downloaded",
+  "path": "literature/pdfs/02_bayesian_optimization/P0041_1807.02811.pdf",
+  "bytes": 1241317
+ },
+ {
+  "paper_id": "P0042",
+  "status": "downloaded",
+  "path": "literature/pdfs/02_bayesian_optimization/P0042_2211.00162.pdf",
+  "bytes": 988134
+ },
+ {
+  "paper_id": "P0044",
+  "status": "downloaded",
+  "path": "literature/pdfs/02_bayesian_optimization/P0044_1012.2599.pdf",
+  "bytes": 5799414
+ },
+ {
+  "paper_id": "P0057",
+  "status": "downloaded",
+  "path": "literature/pdfs/03_bo_advanced/P0057_2006.05078.pdf",
+  "bytes": 2630013
+ },
+ {
+  "paper_id": "P0059",
+  "status": "downloaded",
+  "path": "literature/pdfs/02_bayesian_optimization/P0059_1910.01739.pdf",
+  "bytes": 3788105
+ },
+ {
+  "paper_id": "P0060",
+  "status": "downloaded",
+  "path": "literature/pdfs/02_bayesian_optimization/P0060_2206.03301.pdf",
+  "bytes": 1914531
+ },
+ {
+  "paper_id": "P0063",
+  "status": "downloaded",
+  "path": "literature/pdfs/03_bo_advanced/P0063_1505.08052.pdf",
+  "bytes": 1031251
+ },
+ {
+  "paper_id": "P0064",
+  "status": "downloaded",
+  "path": "literature/pdfs/02_bayesian_optimization/P0064_1706.07094.pdf",
+  "bytes": 718664
+ },
+ {
+  "paper_id": "P0066",
+  "status": "downloaded",
+  "path": "literature/pdfs/04_bayesian_experimental_design/P0066_2302.14545.pdf",
+  "bytes": 370606
+ },
+ {
+  "paper_id": "P0071",
+  "status": "downloaded",
+  "path": "literature/pdfs/03_bo_advanced/P0071_1301.1942.pdf",
+  "bytes": 1239934
+ },
+ {
+  "paper_id": "P0072",
+  "status": "downloaded",
+  "path": "literature/pdfs/02_bayesian_optimization/P0072_1403.5607.pdf",
+  "bytes": 1727404
+ },
+ {
+  "paper_id": "P0075",
+  "status": "downloaded",
+  "path": "literature/pdfs/02_bayesian_optimization/P0075_2105.08195.pdf",
+  "bytes": 3304264
+ },
+ {
+  "paper_id": "P0076",
+  "status": "downloaded",
+  "path": "literature/pdfs/04_bayesian_experimental_design/P0076_1108.4146.pdf",
+  "bytes": 7296066
+ },
+ {
+  "paper_id": "P0082",
+  "status": "downloaded",
+  "path": "literature/pdfs/04_bayesian_experimental_design/P0082_1903.05480.pdf",
+  "bytes": 9864405
+ },
+ {
+  "paper_id": "P0088",
+  "status": "downloaded",
+  "path": "literature/pdfs/04_bayesian_experimental_design/P0088_2103.02438.pdf",
+  "bytes": 1142430
+ }
+]
