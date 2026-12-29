@@ -12,25 +12,38 @@
 <rect x="1190" y="390" width="400" height="340" rx="16" fill="#fff1f2" stroke="#e11d48" stroke-width="2.4"/>
 <path d="M1190,406 q0,-16 16,-16 h368 q16,0 16,16 v22 h-400 z" fill="#e11d48"/>
 <text x="1208" y="417" font-size="13" font-weight="700" fill="#ffffff">問題（ゴール）</text>
-<text x="1208" y="452" font-size="14" font-weight="700" fill="#881337">この構成（現状の ExpTree）で、第三者が</text>
-<text x="1208" y="473" font-size="14" font-weight="700" fill="#881337">MCP/CLI で実験計画を回せる状態で公開できるか？</text>
+<text x="1208" y="452" font-size="14" font-weight="700" fill="#881337">第三者が実験計画を回せる状態で ExpTree</text>
+<text x="1208" y="473" font-size="14" font-weight="700" fill="#881337">を公開できる</text>
 <text x="1208" y="498" font-size="11" fill="#9f1239">KPI: README の最短手順が動く / テスト全パス /</text>
 <text x="1208" y="515" font-size="11" fill="#9f1239">MCP ツールで一巡できる</text>
 <text x="1208" y="544" font-size="13" fill="#334155">root P = <tspan font-weight="700" font-size="15">0.220</tspan></text>
 <text x="1208" y="568" font-size="12" fill="#334155">ツリー外 P = 0.00　葉 15 件</text>
 <line x1="360" y1="560" x2="230" y2="170" stroke="#7c3aed" stroke-width="2.4" opacity="0.6"/>
 <rect x="150" y="96" width="268.0" height="30" rx="8" fill="#7c3aed"/>
-<text x="284.0" y="116" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">人  Man (1)</text>
-<text x="154" y="148" font-size="11" font-weight="700" fill="#7c3aed">▸ この構成で、品質が担保できるか？（テスト …</text>
-<g><title>H_review: この構成で、第三者レビューで重大な指摘が出ないか？
-P=0.50 (open)
-反証: 再現できないバグ・誤った主張が1件以上見つかる
-コスト: 5  タグ: man</title>
+<text x="284.0" y="116" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">人  Man (2)</text>
+<text x="154" y="148" font-size="11" font-weight="700" fill="#7c3aed">▸ 伝わる方法のどれかがある</text>
+<g><title>H_handson: 初見の人に1サイクル回してもらえる（ハンズオン）
+P=0.30 (open)
+根拠: 実験: 第三者に README だけ渡して1サイクル回してもらう。
+反証: 詰まって完了できない箇所が1つ以上ある
+コスト: 3  タグ: man</title>
 <rect x="160.0" y="176.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
 <rect x="160.0" y="176.0" width="4" height="30" rx="2" fill="#94a3b8"/>
-<text x="172.0" y="189.0" font-size="11" font-weight="700" fill="#0f172a">H_review</text>
-<text x="410.0" y="189.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.50</text>
-<text x="172.0" y="201.0" font-size="10" fill="#475569">この構成で、第三者レビューで重大な指摘が出ない…</text>
+<text x="172.0" y="189.0" font-size="11" font-weight="700" fill="#0f172a">H_handson</text>
+<text x="410.0" y="189.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.30</text>
+<text x="172.0" y="201.0" font-size="10" fill="#475569">初見の人に1サイクル回してもらえる（ハンズオン）</text>
+</g>
+<text x="154" y="236" font-size="11" font-weight="700" fill="#7c3aed">▸ 品質が担保される（テスト × CI …</text>
+<g><title>H_review: 第三者レビューで重大な指摘が出ない
+P=0.50 (open)
+根拠: 実験: 第三者にコードと docs を読んでもらう。
+反証: 再現できないバグ・誤った主張が1件以上見つかる
+コスト: 5  タグ: man</title>
+<rect x="160.0" y="264.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="160.0" y="264.0" width="4" height="30" rx="2" fill="#94a3b8"/>
+<text x="172.0" y="277.0" font-size="11" font-weight="700" fill="#0f172a">H_review</text>
+<text x="410.0" y="277.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.50</text>
+<text x="172.0" y="289.0" font-size="10" fill="#475569">第三者レビューで重大な指摘が出ない</text>
 </g>
 <line x1="660" y1="560" x2="530" y2="170" stroke="#ea580c" stroke-width="2.4" opacity="0.6"/>
 <rect x="450" y="96" width="268.0" height="30" rx="8" fill="#ea580c"/>
@@ -42,74 +55,70 @@ P=0.50 (open)
 <text x="754" y="150" font-size="11" fill="#94a3b8">（仮説なし）</text>
 <line x1="360" y1="560" x2="230" y2="950" stroke="#2563eb" stroke-width="2.4" opacity="0.6"/>
 <rect x="150" y="996" width="268.0" height="30" rx="8" fill="#2563eb"/>
-<text x="284.0" y="1016" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">方法  Method (11)</text>
-<text x="154" y="978" font-size="11" font-weight="700" fill="#2563eb">▸ この構成で、入口にたどり着けるか？</text>
-<g><title>H_cli: この構成で、CLI だけで1サイクル回せるか？（26コマンド）
+<text x="284.0" y="1016" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">方法  Method (10)</text>
+<text x="154" y="978" font-size="11" font-weight="700" fill="#2563eb">▸ 入口のどれかで1サイクル回せる（競合する仮…</text>
+<g><title>H_cli: CLI だけで1サイクル回せる（新規 venv で README 6コマンド）
 P=0.99 (supported)
+根拠: 実験: 新規 venv で README の最短手順を実行する。
 反証: README のコマンドが1つでも失敗する
 コスト: 1  タグ: method</title>
 <rect x="160.0" y="918.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
 <rect x="160.0" y="918.0" width="4" height="30" rx="2" fill="#16a34a"/>
 <text x="172.0" y="931.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_cli</text>
 <text x="410.0" y="931.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.99</text>
-<text x="172.0" y="943.0" font-size="10" fill="#475569">この構成で、CL…</text>
+<text x="172.0" y="943.0" font-size="10" fill="#475569">CLI だけで1サイクル回せる（新規 ven…</text>
 </g>
-<g><title>H_mcp: この構成で、MCP 経由で1サイクル回せるか？（15ツール）
+<g><title>H_mcp: MCP だけで1サイクル回せる（ハーネスに MCP ツールだけ渡す）
 P=0.99 (supported)
-反証: pi mcp list のツール数が15未満 / 呼んで落ちる
+根拠: 実験: pi に exptree MCP だけ渡して advise→実行→update を回させる。
+反証: ハーネスが MCP ツールだけで一巡できない
 コスト: 2  タグ: method</title>
 <rect x="160.0" y="874.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
 <rect x="160.0" y="874.0" width="4" height="30" rx="2" fill="#16a34a"/>
 <text x="172.0" y="887.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_mcp</text>
 <text x="410.0" y="887.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.99</text>
-<text x="172.0" y="899.0" font-size="10" fill="#475569">この構成で、MC…</text>
+<text x="172.0" y="899.0" font-size="10" fill="#475569">MCP だけで1サイクル回せる（ハーネス…</text>
 </g>
-<g><title>H_pip: この構成で、pip install だけで `exptree` が使えるか？
+<g><title>H_pip: pip install した exptree で回せる（uv venv→install→実行）
 P=0.99 (supported)
-反証: uv pip install -e . の後に exptree --help が失敗する
+根拠: 実験: 新規 venv に install して exptree show を実行する。
+反証: install 後に exptree --help が失敗する
 コスト: 2  タグ: method</title>
 <rect x="160.0" y="830.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
 <rect x="160.0" y="830.0" width="4" height="30" rx="2" fill="#16a34a"/>
 <text x="172.0" y="843.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_pip</text>
 <text x="410.0" y="843.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.99</text>
-<text x="172.0" y="855.0" font-size="10" fill="#475569">この構成で、pip install だけ…</text>
+<text x="172.0" y="855.0" font-size="10" fill="#475569">pip install した exptre…</text>
 </g>
-<text x="154" y="802" font-size="11" font-weight="700" fill="#2563eb">▸ この構成で、読んで回せるか？</text>
-<g><title>H_docs: この構成で、docs だけで迷わず回せるか？（00〜23 の24本）
+<text x="154" y="802" font-size="11" font-weight="700" fill="#2563eb">▸ 伝わる方法のどれかがある</text>
+<g><title>H_quick: README の最短手順だけで回せる
 P=0.99 (supported)
-反証: docs が24本未満 / リンク切れ / 手順の欠番
-コスト: 2  タグ: method</title>
-<rect x="160.0" y="742.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
-<rect x="160.0" y="742.0" width="4" height="30" rx="2" fill="#16a34a"/>
-<text x="172.0" y="755.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_docs</text>
-<text x="410.0" y="755.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.99</text>
-<text x="172.0" y="767.0" font-size="10" fill="#475569">この構成で、doc…</text>
-</g>
-<g><title>H_quick: この構成で、README の最短手順がそのまま通るか？
-P=0.99 (supported)
+根拠: 実験: README だけを渡して最短手順を実行する。
 反証: コピペで1つでも失敗する
 コスト: 1  タグ: method</title>
+<rect x="160.0" y="742.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="160.0" y="742.0" width="4" height="30" rx="2" fill="#16a34a"/>
+<text x="172.0" y="755.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_quick</text>
+<text x="410.0" y="755.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.99</text>
+<text x="172.0" y="767.0" font-size="10" fill="#475569">README の最短手順だけで回せる</text>
+</g>
+<g><title>H_docs: docs だけで回せる（00〜23 の24本）
+P=0.99 (supported)
+根拠: 実験: docs だけを読んで1サイクル回せるか試す。
+反証: docs が24本未満 / 手順の欠番
+コスト: 2  タグ: method</title>
 <rect x="160.0" y="698.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
 <rect x="160.0" y="698.0" width="4" height="30" rx="2" fill="#16a34a"/>
-<text x="172.0" y="711.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_quick</text>
+<text x="172.0" y="711.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_docs</text>
 <text x="410.0" y="711.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.99</text>
-<text x="172.0" y="723.0" font-size="10" fill="#475569">この構成で、READM…</text>
+<text x="172.0" y="723.0" font-size="10" fill="#475569">docs だけで回せる（00〜23 の24本）</text>
 </g>
-<g><title>H_demo: この構成で、合成データの実演が再現するか？
-P=0.99 (supported)
-反証: 実演の出力が再現しない
-コスト: 1  タグ: method</title>
-<rect x="160.0" y="654.0" width="258.0" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
-<rect x="160.0" y="654.0" width="4" height="30" rx="2" fill="#16a34a"/>
-<text x="172.0" y="667.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_demo</text>
-<text x="410.0" y="667.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.99</text>
-<text x="172.0" y="679.0" font-size="10" fill="#475569">この構成で、合成データの実演が再現するか？</text>
-</g>
-<text x="154" y="630" font-size="11" fill="#64748b">… 他 8 行</text>
+<text x="154" y="670" font-size="11" font-weight="700" fill="#2563eb">▸ 品質が担保される（テスト × CI …</text>
+<text x="154" y="630" font-size="11" fill="#64748b">… 他 7 行</text>
 <line x1="660" y1="560" x2="530" y2="950" stroke="#0891b2" stroke-width="2.4" opacity="0.6"/>
 <rect x="450" y="996" width="268.0" height="30" rx="8" fill="#0891b2"/>
 <text x="584.0" y="1016" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">測定  Measurement (3)</text>
-<g><title>P1: この構成で、テストと CI が通るか？（76件・CI green）
+<g><title>P1: テストと CI が通る（76件・CI green）
 P=0.99 (supported)
 反証: テストが1件でも落ちる / 件数が76未満 / CI が赤
 コスト: 1  タグ: measurement</title>
@@ -117,10 +126,10 @@ P=0.99 (supported)
 <rect x="460.0" y="962.0" width="4" height="30" rx="2" fill="#16a34a"/>
 <text x="472.0" y="975.0" font-size="11" font-weight="700" fill="#0f172a">✓ P1</text>
 <text x="710.0" y="975.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.99</text>
-<text x="472.0" y="987.0" font-size="10" fill="#475569">この構成で、テストと C…</text>
+<text x="472.0" y="987.0" font-size="10" fill="#475569">テストと CI が通る（76件・C…</text>
 </g>
-<text x="454" y="934" font-size="11" font-weight="700" fill="#0891b2">▸ この構成で、品質が担保できるか？（テスト …</text>
-<g><title>H_tests: この構成で、テストが76件あり全パスするか？
+<text x="454" y="934" font-size="11" font-weight="700" fill="#0891b2">▸ 品質が担保される（テスト × CI …</text>
+<g><title>H_tests: テストが76件あり全パスする
 P=0.99 (supported)
 反証: 1件でも落ちる / 件数が76未満
 コスト: 1  タグ: measurement</title>
@@ -128,9 +137,9 @@ P=0.99 (supported)
 <rect x="460.0" y="874.0" width="4" height="30" rx="2" fill="#16a34a"/>
 <text x="472.0" y="887.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_tests</text>
 <text x="710.0" y="887.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.99</text>
-<text x="472.0" y="899.0" font-size="10" fill="#475569">この構成で、テストが76件あり全パスするか？</text>
+<text x="472.0" y="899.0" font-size="10" fill="#475569">テストが76件あり全パスする</text>
 </g>
-<g><title>H_ci: この構成で、GitHub Actions が green か？
+<g><title>H_ci: GitHub Actions が green
 P=0.99 (supported)
 反証: 直近の run が failure
 コスト: 1  タグ: measurement</title>
@@ -138,7 +147,7 @@ P=0.99 (supported)
 <rect x="460.0" y="830.0" width="4" height="30" rx="2" fill="#16a34a"/>
 <text x="472.0" y="843.0" font-size="11" font-weight="700" fill="#0f172a">✓ H_ci</text>
 <text x="710.0" y="843.0" font-size="10.5" fill="#64748b" text-anchor="end">P=0.99</text>
-<text x="472.0" y="855.0" font-size="10" fill="#475569">この構成で、GitHub Actions …</text>
+<text x="472.0" y="855.0" font-size="10" fill="#475569">GitHub Actions が green</text>
 </g>
 <line x1="960" y1="560" x2="830" y2="950" stroke="#a16207" stroke-width="2.4" opacity="0.6"/>
 <rect x="750" y="996" width="268.0" height="30" rx="8" fill="#a16207"/>

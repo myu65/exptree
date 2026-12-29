@@ -1,8 +1,8 @@
 project: exp-design-dev
-title: "ExpTree 本体の開発 —「この構成で目的を達成できるか？」"
+title: "ExpTree 本体の開発 — 実験ベース（複数仮説）"
 goal:
   id: G0
-  claim: "この構成（現状の ExpTree）で、第三者が MCP/CLI で実験計画を回せる状態で公開できるか？"
+  claim: "第三者が実験計画を回せる状態で ExpTree を公開できる"
   kpi: "README の最短手順が動く / テスト全パス / MCP ツールで一巡できる"
   voi_value_units_per_nat: 30
 cost_unit:
@@ -14,92 +14,95 @@ nodes:
   - id: G0
     kind: question
     logic: AND
-    claim: "この構成で、公開できるか？（動く × 入口 × わかる × 品質 × 機能）"
+    claim: "公開できる（動く × 入口 × 伝わる × 品質 × 機能）"
   - id: P1
     parent: G0
     kind: assumption
-    claim: "この構成で、テストと CI が通るか？（76件・CI green）"
+    claim: "テストと CI が通る（76件・CI green）"
     falsification: "テストが1件でも落ちる / 件数が76未満 / CI が赤"
     prior: 0.99
     cost: {runs: 1}
     tags: [measurement]
     status: supported
-  - id: C
+  - id: R
     parent: G0
     kind: question
     logic: OR
-    claim: "この構成で、入口にたどり着けるか？"
-    status: supported
+    claim: "入口のどれかで1サイクル回せる（競合する仮説）"
   - id: H_cli
-    parent: C
+    parent: R
     kind: claim
-    claim: "この構成で、CLI だけで1サイクル回せるか？（26コマンド）"
+    claim: "CLI だけで1サイクル回せる（新規 venv で README 6コマンド）"
+    rationale: "実験: 新規 venv で README の最短手順を実行する。"
     falsification: "README のコマンドが1つでも失敗する"
     prior: 0.99
     cost: {runs: 1}
     tags: [method]
     status: supported
   - id: H_mcp
-    parent: C
+    parent: R
     kind: claim
-    claim: "この構成で、MCP 経由で1サイクル回せるか？（15ツール）"
-    falsification: "pi mcp list のツール数が15未満 / 呼んで落ちる"
+    claim: "MCP だけで1サイクル回せる（ハーネスに MCP ツールだけ渡す）"
+    rationale: "実験: pi に exptree MCP だけ渡して advise→実行→update を回させる。"
+    falsification: "ハーネスが MCP ツールだけで一巡できない"
     prior: 0.99
     cost: {runs: 2}
     tags: [method]
     status: supported
   - id: H_pip
-    parent: C
+    parent: R
     kind: claim
-    claim: "この構成で、pip install だけで `exptree` が使えるか？"
-    falsification: "uv pip install -e . の後に exptree --help が失敗する"
+    claim: "pip install した exptree で回せる（uv venv→install→実行）"
+    rationale: "実験: 新規 venv に install して exptree show を実行する。"
+    falsification: "install 後に exptree --help が失敗する"
     prior: 0.99
     cost: {runs: 2}
     tags: [method]
     status: supported
-  - id: OUT_C
-    parent: C
+  - id: OUT_R
+    parent: R
     kind: question
     outside: true
     claim: "この構成に無い入口（別カテゴリで追加）"
     prior: 0.10
     cost: {runs: 10}
     tags: [outside]
-  - id: D
+  - id: T
     parent: G0
     kind: question
     logic: OR
-    claim: "この構成で、読んで回せるか？"
-    status: supported
-  - id: H_docs
-    parent: D
-    kind: claim
-    claim: "この構成で、docs だけで迷わず回せるか？（00〜23 の24本）"
-    falsification: "docs が24本未満 / リンク切れ / 手順の欠番"
-    prior: 0.99
-    cost: {runs: 2}
-    tags: [method]
-    status: supported
+    claim: "伝わる方法のどれかがある"
   - id: H_quick
-    parent: D
+    parent: T
     kind: claim
-    claim: "この構成で、README の最短手順がそのまま通るか？"
+    claim: "README の最短手順だけで回せる"
+    rationale: "実験: README だけを渡して最短手順を実行する。"
     falsification: "コピペで1つでも失敗する"
     prior: 0.99
     cost: {runs: 1}
     tags: [method]
     status: supported
-  - id: H_demo
-    parent: D
+  - id: H_docs
+    parent: T
     kind: claim
-    claim: "この構成で、合成データの実演が再現するか？"
-    falsification: "実演の出力が再現しない"
+    claim: "docs だけで回せる（00〜23 の24本）"
+    rationale: "実験: docs だけを読んで1サイクル回せるか試す。"
+    falsification: "docs が24本未満 / 手順の欠番"
     prior: 0.99
-    cost: {runs: 1}
+    cost: {runs: 2}
     tags: [method]
     status: supported
-  - id: OUT_D
-    parent: D
+  - id: H_handson
+    parent: T
+    kind: claim
+    claim: "初見の人に1サイクル回してもらえる（ハンズオン）"
+    rationale: "実験: 第三者に README だけ渡して1サイクル回してもらう。"
+    falsification: "詰まって完了できない箇所が1つ以上ある"
+    prior: 0.30
+    cost: {runs: 3}
+    tags: [man]
+  - id: OUT_T
+    parent: T
     kind: question
     outside: true
     claim: "この構成に無い説明（別カテゴリで追加）"
@@ -110,11 +113,11 @@ nodes:
     parent: G0
     kind: question
     logic: AND
-    claim: "この構成で、品質が担保できるか？（テスト × CI × lint × レビュー）"
+    claim: "品質が担保される（テスト × CI × lint × レビュー）"
   - id: H_tests
     parent: Q
     kind: claim
-    claim: "この構成で、テストが76件あり全パスするか？"
+    claim: "テストが76件あり全パスする"
     falsification: "1件でも落ちる / 件数が76未満"
     prior: 0.99
     cost: {runs: 1}
@@ -123,7 +126,7 @@ nodes:
   - id: H_ci
     parent: Q
     kind: claim
-    claim: "この構成で、GitHub Actions が green か？"
+    claim: "GitHub Actions が green"
     falsification: "直近の run が failure"
     prior: 0.99
     cost: {runs: 1}
@@ -132,7 +135,7 @@ nodes:
   - id: H_lint
     parent: Q
     kind: claim
-    claim: "この構成で、仮説の書き方 lint が動くか？（exptree lint）"
+    claim: "仮説の書き方 lint が動く（exptree lint）"
     falsification: "lint コマンドが動かない / 指摘ゼロにならない"
     prior: 0.99
     cost: {runs: 1}
@@ -141,7 +144,8 @@ nodes:
   - id: H_review
     parent: Q
     kind: claim
-    claim: "この構成で、第三者レビューで重大な指摘が出ないか？"
+    claim: "第三者レビューで重大な指摘が出ない"
+    rationale: "実験: 第三者にコードと docs を読んでもらう。"
     falsification: "再現できないバグ・誤った主張が1件以上見つかる"
     prior: 0.50
     cost: {runs: 5}
@@ -150,16 +154,16 @@ nodes:
     parent: G0
     kind: question
     logic: AND
-    claim: "この構成で、機能が揃うか？（ツール連携 × UI）"
+    claim: "機能が揃う（ツール連携 × UI）"
   - id: F1
     parent: F
     kind: question
     logic: OR
-    claim: "この構成で、ツール連携が揃うか？"
+    claim: "ツール連携のどれかがある"
   - id: H_history
     parent: F1
     kind: claim
-    claim: "この構成で、仮説更新の差分が見えるか？（exptree diff）"
+    claim: "仮説更新の差分が見える（exptree diff）"
     falsification: "diff コマンドが変更を表示しない / スナップショットが記録されない"
     prior: 0.99
     cost: {runs: 2}
@@ -168,7 +172,7 @@ nodes:
   - id: H_mcp_cycle
     parent: F1
     kind: claim
-    claim: "この構成で、MCP から cycle / doe / infer / draft を呼べるか？（15→19ツール）"
+    claim: "MCP から cycle / doe / infer / draft を呼べる（15→19ツール）"
     falsification: "pi mcp list のツール数が19未満"
     prior: 0.45
     cost: {runs: 2}
@@ -176,7 +180,7 @@ nodes:
   - id: H_lit
     parent: F1
     kind: claim
-    claim: "この構成で、文献検索を葉の根拠に紐づけられるか？"
+    claim: "文献検索を葉の根拠に紐づけられる"
     falsification: "葉の根拠に文献IDが1件も引けない"
     prior: 0.50
     cost: {runs: 3}
@@ -193,11 +197,12 @@ nodes:
     parent: F
     kind: question
     logic: OR
-    claim: "この構成で、UI があるか？"
+    claim: "UI がある"
   - id: H_ui
     parent: F2
     kind: claim
-    claim: "この構成で、Web UI で1サイクル回せるか？"
+    claim: "Web UI で1サイクル回せる"
+    rationale: "実験: ブラウザでツリー編集→viz 表示→更新まで回す。"
     falsification: "UI で1サイクル回せない"
     prior: 0.40
     cost: {runs: 4}
