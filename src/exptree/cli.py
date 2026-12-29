@@ -196,6 +196,39 @@ def _cmd_ledger(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_select(args: argparse.Namespace) -> int:
+    from . import cheminfo as C
+    from . import ml as M
+    from . import select as S
+
+    rows = C.load_table(args.csv)
+    X, names = M.featurize(rows, args.target, smiles_col=args.smiles,
+                           include_transforms=not args.no_transforms,
+                           include_interactions=args.interactions,
+                           include_ratios=args.interactions)
+    y = [float(r[args.target]) for r in rows]
+    if args.method == "mi":
+        res = S.mi_screen(X, y, names)
+    elif args.method == "stability":
+        res = S.stability_selection(X, y, names, n_boot=args.n_boot, alpha=args.alpha)
+    elif args.method == "best":
+        res = S.best_subset(X, y, names, max_k=args.max_k)
+    elif args.method == "lasso":
+        path = S.lasso_path(X, y)
+        res = [{"alpha": p["alpha"], "nnz": p["nnz"],
+                "features": [names[j] for j, c in enumerate(p["coef"]) if abs(c) > 1e-9]} for p in path]
+    else:  # forward
+        fw = C.forward_select(X, names, y, max_features=args.max_k)
+        res = [{"k": len(fw.get("features", [])), "r2": fw.get("best_r2", 0.0),
+                "features": fw.get("features", [])}]
+    out = {"method": args.method, "n": len(y), "p": len(names), "results": res}
+    if args.json:
+        print(json.dumps(out, ensure_ascii=False, indent=1, default=str))
+    else:
+        print(S.format_report(out, top=args.top))
+    return 0
+
+
 def _cmd_ml(args: argparse.Namespace) -> int:
     from . import cheminfo as C
     from . import ml as M
@@ -486,6 +519,20 @@ def build_parser() -> argparse.ArgumentParser:
     p2.add_argument("uri")
     p2.add_argument("--root", default="data/blobs")
     p2.set_defaults(func=_cmd_blob)
+
+    s = sub.add_parser("select", help="explanatory-variable discovery (MI, LASSO, stability selection, best subset)")
+    s.add_argument("csv")
+    s.add_argument("--target", required=True)
+    s.add_argument("--smiles", default=None)
+    s.add_argument("--method", default="stability", choices=["mi", "lasso", "stability", "best", "forward"])
+    s.add_argument("--alpha", type=float, default=None)
+    s.add_argument("--n-boot", type=int, default=40)
+    s.add_argument("--max-k", type=int, default=3)
+    s.add_argument("--interactions", action="store_true")
+    s.add_argument("--no-transforms", action="store_true")
+    s.add_argument("--top", type=int, default=10)
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=_cmd_select)
 
     s = sub.add_parser("ml", help="small-data ML + explainability (permutation importance, SHAP, PDP)")
     s.add_argument("csv")

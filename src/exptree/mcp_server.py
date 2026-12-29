@@ -160,6 +160,30 @@ def exptree_ml(csv_path: str, target: str, smiles: str | None = None, model: str
 
 
 @server.tool()
+def exptree_select(csv_path: str, target: str, method: str = "stability", smiles: str | None = None,
+                   alpha: float | None = None, max_k: int = 3) -> str:
+    """Explanatory-variable discovery: MI, LASSO path, stability selection, best subset."""
+    from . import cheminfo as C
+    from . import ml as M
+    from . import select as S
+
+    rows = C.load_table(csv_path)
+    X, names = M.featurize(rows, target, smiles_col=smiles)
+    y = [float(r[target]) for r in rows]
+    if method == "mi":
+        res = S.mi_screen(X, y, names)[:10]
+    elif method == "best":
+        res = S.best_subset(X, y, names, max_k=max_k)
+    elif method == "lasso":
+        res = [{"alpha": p["alpha"], "nnz": p["nnz"],
+                "features": [names[j] for j, c in enumerate(p["coef"]) if abs(c) > 1e-9]}
+               for p in S.lasso_path(X, y)]
+    else:
+        res = S.stability_selection(X, y, names, alpha=alpha)[:10]
+    return json.dumps({"method": method, "results": res}, ensure_ascii=False, default=str)
+
+
+@server.tool()
 def exptree_ledger(ledger_path: str) -> str:
     """Summarize the experiment ledger."""
     return L.summary(ledger_path)
