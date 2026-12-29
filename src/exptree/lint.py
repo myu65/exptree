@@ -65,8 +65,8 @@ def lint_tree(tree: Tree) -> list[dict[str, Any]]:
         elif not n.is_leaf:
             if n.logic == "OR" and len(n.children) > 4:
                 kids = [tree.nodes[c] for c in n.children if c in tree.nodes]
-                is_6m_shape = bool(kids) and all(
-                    any(t in tree.SIX_M for t in k.tags) or k.outside for k in kids)
+                cats = [next((t for t in k.tags if t in tree.SIX_M), None) for k in kids if not k.outside]
+                is_6m_shape = (len(cats) >= 5 and None not in cats and len(set(cats)) == len(cats))
                 if not is_6m_shape:
                     add("warn", nid, "or_many_children",
                         f"OR の子が {len(n.children)} 個（確率が膨らむ）— AND で分けるか子を絞る")
