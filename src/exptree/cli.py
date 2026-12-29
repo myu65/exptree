@@ -196,6 +196,18 @@ def _cmd_ledger(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_lint(args: argparse.Namespace) -> int:
+    from . import lint as L
+
+    tree = Tree.load(args.tree)
+    findings = L.lint_tree(tree)
+    if args.json:
+        print(json.dumps(findings, ensure_ascii=False, indent=1))
+    else:
+        print(L.format_lint(findings, top=args.top))
+    return 0
+
+
 def _cmd_cycle(args: argparse.Namespace) -> int:
     from . import cycle as CY
     from . import ledger as L
@@ -642,6 +654,12 @@ def build_parser() -> argparse.ArgumentParser:
     p2.add_argument("uri")
     p2.add_argument("--root", default="data/blobs")
     p2.set_defaults(func=_cmd_blob)
+
+    s = sub.add_parser("lint", help="hypothesis lint: are leaves written as testable claims?")
+    s.add_argument("tree")
+    s.add_argument("--top", type=int, default=30)
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=_cmd_lint)
 
     s = sub.add_parser("cycle", help="cycle report: 目的/仮説/実験/結果/結論/次のアクション (HTML)")
     s.add_argument("tree")
