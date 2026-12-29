@@ -38,7 +38,10 @@ exptree fishbone projects/surfactant-viscosity/tree.yaml \
     --out projects/surfactant-viscosity/reports/fishbone.html
 ```
 
-- 頭 = `goal.claim`、骨 = 6M、各骨に葉（`id: claim`）を最大4件（残りは「…他 n 件」）みょ
+- 頭（赤いボックス）= `goal.claim`・KPI・root P・ツリー外 P・葉の数みょ
+- 骨 = 6M（カテゴリ色つきヘッダに件数）、各骨に**葉カード**を最大5件（残りは「…他 n 件」）みょ
+  - カード: 状態の色バー（open/supported/refuted/inconclusive/pruned）・id・claim・P みょ
+  - **ホバー（title）**で 根拠・反証・コスト・タグ の詳細が出るみょ
 - タグのない葉は「その他」の骨へ、仮説がない骨は「（仮説なし）」みょ
 - 葉のタグは `--tags man` など6M名で付けるみょ
 

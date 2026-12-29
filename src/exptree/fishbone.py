@@ -1,6 +1,7 @@
 """Fishbone (Ishikawa / 6M) diagram and starter templates.
 
-- fishbone_svg(tree): draw the 6M fishbone from the tree's tagged leaves
+- fishbone_svg(tree): 6M fishbone with per-leaf cards (status dot, id, claim, P)
+  and hover tooltips (rationale / falsification / cost / tags)
 - fishbone_template(effect, project): a tree.yaml skeleton with the 6M gates
   (man / machine / material / method / measurement / environment) + OUT
 
@@ -11,6 +12,7 @@ Usage (CLI):
 from __future__ import annotations
 
 import html
+from pathlib import Path
 from typing import Any
 
 from .tree import Tree
@@ -18,18 +20,29 @@ from .tree import Tree
 __all__ = ["SIX_M_JA", "fishbone_svg", "render_fishbone_html", "fishbone_template", "group_leaves"]
 
 SIX_M_JA = {
-    "man": "人 (Man)",
-    "machine": "設備 (Machine)",
-    "material": "原料 (Material)",
-    "method": "方法 (Method)",
-    "measurement": "測定 (Measurement)",
-    "environment": "環境 (Environment)",
+    "man": "人  Man",
+    "machine": "設備  Machine",
+    "material": "原料  Material",
+    "method": "方法  Method",
+    "measurement": "測定  Measurement",
+    "environment": "環境  Environment",
 }
 _ORDER = list(SIX_M_JA)
+_CAT_COLOR = {
+    "man": "#7c3aed", "machine": "#ea580c", "material": "#16a34a",
+    "method": "#2563eb", "measurement": "#0891b2", "environment": "#a16207",
+    "other": "#64748b",
+}
+_STATUS_COLOR = {
+    "open": "#94a3b8", "supported": "#16a34a", "refuted": "#dc2626",
+    "inconclusive": "#d97706", "pruned": "#cbd5e1",
+}
+_STATUS_GLYPH = {"supported": "✓", "refuted": "✗", "inconclusive": "?", "pruned": "–", "open": ""}
+_STATUS_JA = {"open": "未解決", "supported": "支持", "refuted": "反証", "inconclusive": "保留", "pruned": "剪定"}
 
 
 def group_leaves(tree: Tree) -> dict[str, list[str]]:
-    """Group leaf claims by their first 6M tag ('other' if none)."""
+    """Group leaf node ids by their first 6M tag ('other' if none)."""
     groups: dict[str, list[str]] = {k: [] for k in _ORDER}
     groups["other"] = []
     for nid in tree._dfs_order():
@@ -37,39 +50,8 @@ def group_leaves(tree: Tree) -> dict[str, list[str]]:
         if not n.is_leaf or n.outside:
             continue
         cat = next((t for t in n.tags if t in SIX_M_JA), "other")
-        groups[cat].append(f"{nid}: {n.claim}")
+        groups[cat].append(nid)
     return groups
-
-
-def fishbone_svg(tree: Tree, *, title: str | None = None) -> str:
-    W, H = 1240, 780
-    spine_y = 390
-    parts: list[str] = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-        f'style="max-width:100%;height:auto" font-family="Segoe UI, Hiragino Sans, Yu Gothic, sans-serif">',
-        f'<rect x="0" y="0" width="{W}" height="{H}" fill="#ffffff"/>',
-    ]
-    effect = (tree.goal or {}).get("claim") or (title or tree.name or "Effect")
-    # spine + head
-    parts.append(f'<line x1="30" y1="{spine_y}" x2="930" y2="{spine_y}" stroke="#334155" stroke-width="3"/>')
-    parts.append('<path d="M930,390 L960,370 L960,410 Z" fill="#334155"/>')
-    parts.append('<rect x="960" y="340" width="260" height="100" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>')
-    for i, line in enumerate(_wrap(effect, 16, 3)):
-        parts.append(f'<text x="1090" y="{372 + i * 18}" font-size="13" fill="#7f1d1d" text-anchor="middle" '
-                     f'font-weight="700">{html.escape(line)}</text>')
-
-    groups = group_leaves(tree)
-    cats = _ORDER + (["other"] if groups.get("other") else [])
-    top = cats[: (len(cats) + 1) // 2]
-    bottom = cats[(len(cats) + 1) // 2:]
-    for i, cat in enumerate(top):
-        bx = 180 + i * 300
-        parts += _bone(bx, spine_y, 170, -1, SIX_M_JA.get(cat, "その他"), groups.get(cat, []), parts_len=None)
-    for i, cat in enumerate(bottom):
-        bx = 300 + i * 300
-        parts += _bone(bx, spine_y, 620, +1, SIX_M_JA.get(cat, "その他"), groups.get(cat, []), parts_len=None)
-    parts.append("</svg>")
-    return "\n".join(parts)
 
 
 def _wrap(text: str, width: int, max_lines: int) -> list[str]:
@@ -87,27 +69,116 @@ def _wrap(text: str, width: int, max_lines: int) -> list[str]:
     return lines
 
 
-def _bone(bx: int, spine_y: int, tip_y: int, direction: int, label: str, leaves: list[str],
-          parts_len: Any = None) -> list[str]:
-    tip_x = bx - 110
-    out = [f'<line x1="{bx}" y1="{spine_y}" x2="{tip_x}" y2="{tip_y}" stroke="#64748b" stroke-width="2.2"/>']
-    if direction < 0:  # top bone: label above the tip, leaves go upward
-        out.append(f'<text x="{tip_x - 6}" y="{tip_y - 10}" font-size="14" font-weight="700" fill="#0f172a" '
-                   f'text-anchor="start">{html.escape(label)}</text>')
-        y0, step = tip_y - 28, -16
-    else:              # bottom bone: label below the tip, leaves go downward
-        out.append(f'<text x="{tip_x - 6}" y="{tip_y + 20}" font-size="14" font-weight="700" fill="#0f172a" '
-                   f'text-anchor="start">{html.escape(label)}</text>')
-        y0, step = tip_y + 38, 16
+def _card_svg(tree: Tree, nid: str, x: float, y: float, w: float = 268.0) -> list[str]:
+    n = tree.nodes[nid]
+    p = tree.prob(nid)
+    col = _STATUS_COLOR.get(n.status, "#94a3b8")
+    glyph = _STATUS_GLYPH.get(n.status, "")
+    tip = (f"{nid}: {n.claim}\nP={p:.2f} ({n.status})\n"
+           + (f"根拠: {n.rationale}\n" if n.rationale else "")
+           + (f"反証: {n.falsification}\n" if n.falsification else "")
+           + f"コスト: {n.cost.weighted(tree.cost_unit):g}  タグ: {','.join(n.tags) or '-'}")
+    claim = _wrap(n.claim, 24, 1)[0]
+    label = (glyph + " " if glyph else "") + nid
+    return [
+        f'<g><title>{html.escape(tip)}</title>',
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{w}" height="30" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>',
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="4" height="30" rx="2" fill="{col}"/>',
+        f'<text x="{x + 12:.1f}" y="{y + 13:.1f}" font-size="11" font-weight="700" fill="#0f172a">'
+        f'{html.escape(label[:16])}</text>',
+        f'<text x="{x + w - 8:.1f}" y="{y + 13:.1f}" font-size="10.5" fill="#64748b" text-anchor="end">'
+        f'P={p:.2f}</text>',
+        f'<text x="{x + 12:.1f}" y="{y + 25:.1f}" font-size="10" fill="#475569">{html.escape(claim)}</text>',
+        "</g>",
+    ]
+
+
+def fishbone_svg(tree: Tree, *, title: str | None = None) -> str:
+    W, H = 1620, 1120
+    spine_y = 560
+    parts: list[str] = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
+        f'style="max-width:100%;height:auto" font-family="Segoe UI, Hiragino Sans, Yu Gothic, sans-serif">',
+        f'<rect x="0" y="0" width="{W}" height="{H}" fill="#ffffff"/>',
+    ]
+    name = title or tree.name or "Fishbone"
+    parts.append(f'<text x="32" y="40" font-size="20" font-weight="700" fill="#0f172a">{html.escape(name)}</text>')
+    parts.append('<text x="32" y="62" font-size="12" fill="#64748b">6M フィッシュボーン — 葉の色=状態、P=確率、カードにホバーで根拠・反証・コスト</text>')
+
+    # spine + arrow
+    parts.append(f'<line x1="30" y1="{spine_y}" x2="1160" y2="{spine_y}" stroke="#334155" stroke-width="3.2"/>')
+    parts.append(f'<path d="M1160,{spine_y} L1194,{spine_y - 14} L1194,{spine_y + 14} Z" fill="#334155"/>')
+
+    # ---- head (goal)
+    goal = tree.goal or {}
+    effect = goal.get("claim") or name
+    kpi = goal.get("kpi") or ""
+    hx, hy, hw, hh = 1190, 390, 400, 340
+    parts.append(f'<rect x="{hx}" y="{hy}" width="{hw}" height="{hh}" rx="16" fill="#fff1f2" stroke="#e11d48" stroke-width="2.4"/>')
+    parts.append(f'<path d="M{hx},{hy + 16} q0,-16 16,-16 h{hw - 32} q16,0 16,16 v22 h-{hw} z" fill="#e11d48"/>')
+    parts.append(f'<text x="{hx + 18}" y="{hy + 27}" font-size="13" font-weight="700" fill="#ffffff">問題（ゴール）</text>')
+    yy = hy + 62
+    for line in _wrap(effect, 28, 4):
+        parts.append(f'<text x="{hx + 18}" y="{yy}" font-size="14" font-weight="700" fill="#881337">{html.escape(line)}</text>')
+        yy += 21
+    yy += 4
+    for line in _wrap(f"KPI: {kpi}", 33, 2) if kpi else []:
+        parts.append(f'<text x="{hx + 18}" y="{yy}" font-size="11" fill="#9f1239">{html.escape(line)}</text>')
+        yy += 17
+    yy += 12
+    parts.append(f'<text x="{hx + 18}" y="{yy}" font-size="13" fill="#334155">root P = '
+                 f'<tspan font-weight="700" font-size="15">{tree.root_prob():.3f}</tspan></text>')
+    yy += 24
+    parts.append(f'<text x="{hx + 18}" y="{yy}" font-size="12" fill="#334155">ツリー外 P = {tree.outside_probability():.2f}　'
+                 f'葉 {sum(1 for n in tree.iter_nodes() if n.is_leaf and not n.outside)} 件</text>')
+
+    # ---- bones
+    groups = group_leaves(tree)
+    cats = _ORDER + (["other"] if groups.get("other") else [])
+    n_top = (len(cats) + 1) // 2
+    top, bottom = cats[:n_top], cats[n_top:]
+    xs_top = [360 + i * 300 for i in range(len(top))]
+    xs_bot = [360 + i * 300 for i in range(len(bottom))]
+    for bx, cat in zip(xs_top, top):
+        parts += _bone(tree, bx, spine_y, 170, -1, cat, groups.get(cat, []))
+    for bx, cat in zip(xs_bot, bottom):
+        parts += _bone(tree, bx, spine_y, 950, +1, cat, groups.get(cat, []))
+
+    # legend
+    lx, ly = 32, H - 30
+    for st, col in _STATUS_COLOR.items():
+        parts.append(f'<circle cx="{lx}" cy="{ly - 4}" r="5" fill="{col}"/>')
+        parts.append(f'<text x="{lx + 10}" y="{ly}" font-size="11" fill="#475569">{st} ({_STATUS_JA[st]})</text>')
+        lx += 150
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
+def _bone(tree: Tree, bx: int, spine_y: int, tip_y: int, direction: int, cat: str,
+          leaves: list[str]) -> list[str]:
+    tip_x = bx - 200
+    col = _CAT_COLOR.get(cat, "#64748b")
+    label = SIX_M_JA.get(cat, "その他")
+    card_x = tip_x - 10
+    card_w = 268.0
+    out = [f'<line x1="{bx}" y1="{spine_y}" x2="{tip_x + 70}" y2="{tip_y}" stroke="{col}" stroke-width="2.4" opacity="0.6"/>']
+    if direction < 0:      # top: header above cards, cards go down toward the spine
+        head_y = tip_y - 74
+        card_y0, step = tip_y - 38, 44
+    else:                  # bottom: header below cards, cards go up toward the spine
+        head_y = tip_y + 46
+        card_y0, step = tip_y + 12, -44
+    out.append(f'<rect x="{card_x}" y="{head_y}" width="{card_w}" height="30" rx="8" fill="{col}"/>')
+    out.append(f'<text x="{card_x + card_w / 2}" y="{head_y + 20}" font-size="12.5" font-weight="700" fill="#ffffff" '
+               f'text-anchor="middle">{html.escape(label)} ({len(leaves)})</text>')
     if not leaves:
-        out.append(f'<text x="{tip_x - 6}" y="{y0}" font-size="11" fill="#94a3b8">（仮説なし）</text>')
+        out.append(f'<text x="{card_x + 4}" y="{card_y0 + 18}" font-size="11" fill="#94a3b8">（仮説なし）</text>')
         return out
-    for i, lf in enumerate(leaves[:4]):
-        ty = y0 + i * step
-        out.append(f'<text x="{tip_x - 6}" y="{ty}" font-size="11" fill="#334155">{html.escape(lf[:34])}</text>')
-    if len(leaves) > 4:
-        ty = y0 + 4 * step
-        out.append(f'<text x="{tip_x - 6}" y="{ty}" font-size="11" fill="#64748b">… 他 {len(leaves) - 4} 件</text>')
+    for i, nid in enumerate(leaves[:5]):
+        out += _card_svg(tree, nid, card_x, card_y0 + i * step, card_w)
+    if len(leaves) > 5:
+        y = card_y0 + 5 * step + (18 if step > 0 else 22)
+        out.append(f'<text x="{card_x + 4}" y="{y}" font-size="11" fill="#64748b">… 他 {len(leaves) - 5} 件</text>')
     return out
 
 
@@ -116,11 +187,10 @@ def render_fishbone_html(tree: Tree, *, title: str | None = None, out: str | Non
     doc = f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title or tree.name or "Fishbone")}</title>
-<style>body{{margin:0;padding:24px;font-family:"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;background:#fff;color:#0f172a}}
-h1{{font-size:18px;margin:0 0 12px}}</style></head>
-<body><h1>{html.escape(title or tree.name or "Fishbone")}</h1>{svg}</body></html>"""
+<style>body{{margin:0;padding:20px;font-family:"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;background:#fff;color:#0f172a}}
+.panel{{border:1px solid #e2e8f0;border-radius:14px;padding:8px;overflow:auto}}</style></head>
+<body><div class="panel">{svg}</div></body></html>"""
     if out:
-        from pathlib import Path
         Path(out).parent.mkdir(parents=True, exist_ok=True)
         Path(out).write_text(doc, encoding="utf-8")
     return doc
