@@ -196,6 +196,33 @@ def _cmd_ledger(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_cycle(args: argparse.Namespace) -> int:
+    from . import cycle as CY
+    from . import ledger as L
+
+    tree = Tree.load(args.tree)
+    recs = L.load(args.ledger) if args.ledger else []
+    doc = CY.build_cycle_html(tree, recs, title=args.title)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(doc, encoding="utf-8")
+        print(f"wrote {args.out}")
+    if args.dsn:
+        from . import store as S
+        st = S.open_store(args.backend, args.dsn)
+        try:
+            st.init()
+            rid = st.save_report(project=args.project or Path(args.tree).resolve().parent.name,
+                                 title=args.title or tree.name or "cycle report",
+                                 tree_path=args.tree, html=doc,
+                                 meta={"kind": "cycle", "root_p": tree.root_prob()})
+            print(f"saved report {rid} into {args.backend}")
+        finally:
+            st.close()
+    print(CY.cycle_summary(tree, recs))
+    return 0
+
+
 def _cmd_fishbone(args: argparse.Namespace) -> int:
     from . import fishbone as F
     tree = Tree.load(args.tree)
@@ -615,6 +642,16 @@ def build_parser() -> argparse.ArgumentParser:
     p2.add_argument("uri")
     p2.add_argument("--root", default="data/blobs")
     p2.set_defaults(func=_cmd_blob)
+
+    s = sub.add_parser("cycle", help="cycle report: 目的/仮説/実験/結果/結論/次のアクション (HTML)")
+    s.add_argument("tree")
+    s.add_argument("--ledger", default=None)
+    s.add_argument("--out", default=None)
+    s.add_argument("--title", default=None)
+    s.add_argument("--project", default=None)
+    s.add_argument("--backend", default="sqlite", choices=["sqlite", "duckdb", "postgres", "snowflake", "databricks"])
+    s.add_argument("--dsn", default=None)
+    s.set_defaults(func=_cmd_cycle)
 
     s = sub.add_parser("fishbone", help="render the 6M fishbone (SVG/HTML) from the tree")
     s.add_argument("tree")

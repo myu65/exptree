@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>surfactant-viscosity</title><style>
+:root{--fg:#1f2937;--muted:#6b7280;--line:#e5e7eb;--card:#f8fafc}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;font-family:"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;color:var(--fg);background:#fff}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:12px;margin-bottom:16px}
+section{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:14px}
+h2{font-size:14px;margin:0 0 8px;padding-left:8px;border-left:4px solid #2563eb}
+.verdict{font-size:14px;font-weight:700;padding:10px 12px;border-radius:8px;margin-bottom:10px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+code{background:var(--card);padding:1px 4px;border-radius:4px}
+.kpi{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px}
+.kpi b{display:block;font-size:16px}
+.empty{color:var(--muted);font-size:12px}
+</style></head>
+<body>
+<h1>surfactant-viscosity</h1>
+<div class="sub">サイクルレポート — 生成 2026-12-29 20:50</div>
+<section><h2>1. 目的</h2><p><b>目的:</b> 冬場（5°C）でも注ぎやすい粘度（≤5,000 mPa·s）を保てる</p><p><b>KPI:</b> 5°C 粘度 ≤ 5,000 mPa·s / 20°C 3,000–5,000 mPa·s</p></section>
+<section><h2>2. 仮説</h2><table><thead><tr><th>id</th><th>仮説</th><th>P</th><th>状態</th><th>反証条件</th></tr></thead><tbody><tr><td><code>PRE</code></td><td>計測系は正常（粘度計の校正・測定温度 20±0.5°C・サンプリング手順）</td><td>0.90</td><td>open</td><td>標準液の測定が規格から外れる／温度記録が 20±0.5°C を外れる</td></tr><tr><td><code>H_salt</code></td><td>NaCl 濃度が最適域（0.5–1.5%）から外れている</td><td>0.45</td><td>open</td><td>NaCl 0.5/1.0/1.5% の3点で 5°C 粘度差が 1,000 mPa·s 未満</td></tr><tr><td><code>H_polymer</code></td><td>キサンタンガム（増粘ポリマー）が多い</td><td>0.30</td><td>open</td><td>キサンタン 0.2/0.45% で 5°C 粘度差が 1,000 mPa·s 未満</td></tr><tr><td><code>H_pH</code></td><td>pH が 8.0 から外れている</td><td>0.25</td><td>open</td><td>pH 7.5/8.0/8.5 で 5°C 粘度差が 1,000 mPa·s 未満</td></tr><tr><td><code>H_blend</code></td><td>AES/LAS 比が低温側でパラボラを強めている</td><td>0.30</td><td>open</td><td>AES/LAS 比 2水準で 5°C 粘度差が 1,000 mPa·s 未満</td></tr><tr><td><code>H_lot</code></td><td>AES 原料ロットのエトキシレート分布の差</td><td>0.25</td><td>open</td><td>ロット2水準で 5°C 粘度差が 1,000 mPa·s 未満</td></tr><tr><td><code>H_mix</code></td><td>攪拌条件（泡の混入）</td><td>0.15</td><td>open</td><td>攪拌速度2水準で粘度差が 1,000 mPa·s 未満</td></tr><tr><td><code>H_store</code></td><td>冬場の保管温度（5°C 以下）</td><td>0.15</td><td>open</td><td>20°C/5°C 保管で粘度差が 1,000 mPa·s 未満</td></tr></tbody></table></section>
+<section><h2>3. 実験</h2><table><thead><tr><th>id</th><th>日時</th><th>仮説</th><th>設計</th><th>測定</th><th>判定</th><th>LR</th><th>メモ</th></tr></thead><tbody><tr><td><code>E-001</code></td><td>2026-12-29T18:41:17+0900</td><td>PRE</td><td>校正・温度記録の確認</td><td>標準液誤差=0.8 %</td><td>supported</td><td>20.0</td><td>計測系は正常</td></tr><tr><td><code>E-002</code></td><td>2026-12-29T18:41:17+0900</td><td>H_pH</td><td>pH 3点確認</td><td>viscosity=[7150.0, 7200.0, 7300.0] mPa·s</td><td>refuted</td><td>0.05</td><td>pHは8.0で正常</td></tr><tr><td><code>E-003</code></td><td>2026-12-29T18:41:17+0900</td><td>H_salt</td><td>NaCl 3点系列</td><td>viscosity=[8100.0, 4800.0, 9200.0] mPa·s</td><td>supported</td><td>30.0</td><td>塩濃度が最適域(1.0%)から外れていた</td></tr></tbody></table></section>
+<section><h2>4. 結果</h2><div class="kpi"><div>root P<b>0.813</b></div><div>期待コスト<b>5.91</b></div><div>ツリー外 P<b>0.11</b></div><div>支持 / 反証 / 未解決<b>0 / 0 / 8</b></div></div></section>
+<section><h2>5. 結論</h2><div class="verdict" style="background:#eff6ff">結論: 未解決 — 次の一手は PRE（計測系は正常（粘度計の校正・測定温度 20±0.5°C・サンプリング手順））</div><p class="empty">根拠: PRE が最上位（AND: C/(1-p) 昇順（安く反証できる子から）, score=10.00）。保留ノードは後回しにして、より安く枝を確定できる側へ移る。</p></section>
+<section><h2>6. 次のアクション</h2><p><b>PRE</b>: 計測系は正常（粘度計の校正・測定温度 20±0.5°C・サンプリング手順）</p><p>反証条件: 標準液の測定が規格から外れる／温度記録が 20±0.5°C を外れる ／ コスト: 1 ／ スコア: 10.00</p></section>
+</body></html>

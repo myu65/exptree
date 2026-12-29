@@ -31,6 +31,7 @@
 - LLMが中間変数を作る: [`docs/19_llm_features.md`](docs/19_llm_features.md)
 - データ解析→ツリーの補助: [`docs/20_data_to_tree.md`](docs/20_data_to_tree.md)
 - ハーネスがツリーを直す＋フィッシュボーン: [`docs/21_agent_edits_and_fishbone.md`](docs/21_agent_edits_and_fishbone.md)
+- サイクルレポート（目的→結論）: [`docs/22_cycle_report.md`](docs/22_cycle_report.md)
 
 ## 現状（Phase 0）
 

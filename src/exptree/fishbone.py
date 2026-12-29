@@ -54,15 +54,60 @@ def group_leaves(tree: Tree) -> dict[str, list[str]]:
     return groups
 
 
+def group_subtrees(tree: Tree) -> dict[str, list[tuple[str, str, list[str]]]]:
+    """{category: [(gate_id, gate_claim, [leaf ids]), ...]} — keeps the tree hierarchy."""
+    out: dict[str, list[tuple[str, str, list[str]]]] = {k: [] for k in _ORDER}
+    out["other"] = []
+    index: dict[tuple[str, str], int] = {}
+    for nid in tree._dfs_order():
+        n = tree.nodes[nid]
+        if not n.is_leaf or n.outside:
+            continue
+        cat = next((t for t in n.tags if t in SIX_M_JA), "other")
+        par = tree.nodes.get(n.parent) if n.parent else None
+        if par is not None and not par.is_leaf and par.id != tree.root_id:
+            gid, gclaim = par.id, par.claim
+        else:
+            gid, gclaim = "", ""
+        key = (cat, gid)
+        if key not in index:
+            index[key] = len(out[cat])
+            out[cat].append((gid, gclaim, []))
+        out[cat][index[key]][2].append(nid)
+    return out
+
+
 def _wrap(text: str, width: int, max_lines: int) -> list[str]:
-    lines, cur = [], ""
-    for ch in text:
-        cur += ch
-        if len(cur) >= width:
+    """Wrap at spaces when the text has them, otherwise hard-wrap by characters."""
+    lines: list[str] = []
+    if " " in text:
+        cur = ""
+        for w in text.split(" "):
+            if not cur:
+                cur = w
+            elif len(cur) + 1 + len(w) <= width:
+                cur += " " + w
+            else:
+                lines.append(cur)
+                cur = w
+        if cur:
             lines.append(cur)
-            cur = ""
-    if cur:
-        lines.append(cur)
+        out: list[str] = []
+        for ln in lines:
+            while len(ln) > width:
+                out.append(ln[:width])
+                ln = ln[width:]
+            out.append(ln)
+        lines = out
+    else:
+        cur = ""
+        for ch in text:
+            cur += ch
+            if len(cur) >= width:
+                lines.append(cur)
+                cur = ""
+        if cur:
+            lines.append(cur)
     if len(lines) > max_lines:
         lines = lines[:max_lines]
         lines[-1] = lines[-1][:-1] + "…"
@@ -133,7 +178,7 @@ def fishbone_svg(tree: Tree, *, title: str | None = None) -> str:
                  f'葉 {sum(1 for n in tree.iter_nodes() if n.is_leaf and not n.outside)} 件</text>')
 
     # ---- bones
-    groups = group_leaves(tree)
+    groups = group_subtrees(tree)
     cats = _ORDER + (["other"] if groups.get("other") else [])
     n_top = (len(cats) + 1) // 2
     top, bottom = cats[:n_top], cats[n_top:]
@@ -155,30 +200,44 @@ def fishbone_svg(tree: Tree, *, title: str | None = None) -> str:
 
 
 def _bone(tree: Tree, bx: int, spine_y: int, tip_y: int, direction: int, cat: str,
-          leaves: list[str]) -> list[str]:
+          groups: list[tuple[str, str, list[str]]]) -> list[str]:
     tip_x = bx - 200
     col = _CAT_COLOR.get(cat, "#64748b")
     label = SIX_M_JA.get(cat, "その他")
     card_x = tip_x - 10
     card_w = 268.0
+    total = sum(len(g[2]) for g in groups)
     out = [f'<line x1="{bx}" y1="{spine_y}" x2="{tip_x + 70}" y2="{tip_y}" stroke="{col}" stroke-width="2.4" opacity="0.6"/>']
-    if direction < 0:      # top: header above cards, cards go down toward the spine
+    if direction < 0:
         head_y = tip_y - 74
         card_y0, step = tip_y - 38, 44
-    else:                  # bottom: header below cards, cards go up toward the spine
+    else:
         head_y = tip_y + 46
         card_y0, step = tip_y + 12, -44
     out.append(f'<rect x="{card_x}" y="{head_y}" width="{card_w}" height="30" rx="8" fill="{col}"/>')
     out.append(f'<text x="{card_x + card_w / 2}" y="{head_y + 20}" font-size="12.5" font-weight="700" fill="#ffffff" '
-               f'text-anchor="middle">{html.escape(label)} ({len(leaves)})</text>')
-    if not leaves:
+               f'text-anchor="middle">{html.escape(label)} ({total})</text>')
+    if not groups:
         out.append(f'<text x="{card_x + 4}" y="{card_y0 + 18}" font-size="11" fill="#94a3b8">（仮説なし）</text>')
         return out
-    for i, nid in enumerate(leaves[:5]):
-        out += _card_svg(tree, nid, card_x, card_y0 + i * step, card_w)
-    if len(leaves) > 5:
-        y = card_y0 + 5 * step + (18 if step > 0 else 22)
-        out.append(f'<text x="{card_x + 4}" y="{y}" font-size="11" fill="#64748b">… 他 {len(leaves) - 5} 件</text>')
+    # flatten: sub-gate headers + leaf cards, capped
+    rows: list[tuple[str, Any]] = []
+    for gid, gclaim, leaves in groups:
+        if gid:
+            rows.append(("gate", (gid, gclaim)))
+        for nid in leaves:
+            rows.append(("leaf", nid))
+    for i, (kind, payload) in enumerate(rows[:8]):
+        y = card_y0 + i * step
+        if kind == "gate":
+            gid, gclaim = payload
+            out.append(f'<text x="{card_x + 4}" y="{y + 16}" font-size="11" font-weight="700" fill="{col}">'
+                       f'▸ {html.escape(_wrap(gclaim, 22, 1)[0])}</text>')
+        else:
+            out += _card_svg(tree, payload, card_x + 10, y, card_w - 10)
+    if len(rows) > 8:
+        y = card_y0 + 8 * step + (14 if step > 0 else 20)
+        out.append(f'<text x="{card_x + 4}" y="{y}" font-size="11" fill="#64748b">… 他 {len(rows) - 8} 行</text>')
     return out
 
 
@@ -205,10 +264,11 @@ def fishbone_template(effect: str, project: str = "fishbone") -> dict[str, Any]:
         gid = f"G_{cat}"
         nodes.append({"id": gid, "parent": "G0", "kind": "question", "logic": "OR",
                       "claim": SIX_M_JA[cat], "tags": [cat]})
-        nodes.append({"id": f"H_{cat}_1", "parent": gid, "kind": "claim",
-                      "claim": f"（{SIX_M_JA[cat]}の仮説を書く）",
-                      "rationale": "", "falsification": "",
-                      "prior": 0.3, "cost": {"runs": 1}, "tags": [cat]})
+        for k in range(1, 4):
+            nodes.append({"id": f"H_{cat}_{k}", "parent": gid, "kind": "claim",
+                          "claim": f"（{SIX_M_JA[cat]}の仮説 {k}）",
+                          "rationale": "", "falsification": "",
+                          "prior": 0.3, "cost": {"runs": 1}, "tags": [cat]})
     nodes.append({"id": "OUT", "parent": "G0", "kind": "question", "outside": True,
                   "claim": "ツリーに無い原因（別カテゴリで追加）", "prior": 0.1,
                   "cost": {"runs": 10}, "tags": ["outside"]})
