@@ -50,7 +50,28 @@ def binarize(tree: Tree, *, drop_undecidable: bool = False) -> Tree:
             return is_decidable(n)
         return any(_has_decidable(c) for c in n.children)
 
+    _CAT_JA = {"man": "人", "machine": "設備", "material": "原料", "method": "方法",
+               "measurement": "測定", "environment": "環境", "outside": "想定外"}
+
+    def _concepts(nid: str) -> list[str]:
+        n = tree.nodes[nid]
+        if n.is_leaf:
+            return [_CAT_JA.get(t, t) for t in n.tags if t in _CAT_JA]
+        out_c: list[str] = []
+        for c in n.children:
+            for x in _concepts(c):
+                if x not in out_c:
+                    out_c.append(x)
+        return out_c
+
+    def _actionable(nid: str) -> bool:
+        n = tree.nodes[nid]
+        if n.is_leaf:
+            return bool(n.experiment_ids or n.needs)
+        return any(_actionable(c) for c in n.children)
+
     out: dict[str, dict[str, Any]] = {}
+    order_map: dict[str, list[str]] = {}
     counter = [0]
 
     def _new_id(base: str) -> str:
@@ -81,7 +102,9 @@ def binarize(tree: Tree, *, drop_undecidable: bool = False) -> Tree:
         if not kids:
             return None
         # decidable first (by priority), undecidable pushed to the bottom
-        kids.sort(key=lambda k: (0 if _has_decidable(k) else 1, _prio(k)))
+        kids.sort(key=lambda k: (0 if _has_decidable(k) else 1,
+                                 0 if _actionable(k) else 1,
+                                 _prio(k)))
         if len(kids) == 1:
             # collapse a gate that lost all but one child: keep the child in its place
             out[kids[0]]["parent"] = parent
@@ -92,34 +115,51 @@ def binarize(tree: Tree, *, drop_undecidable: bool = False) -> Tree:
         out[nid] = d
 
         if len(kids) == 2:
+            order_map[nid] = list(kids)
             for k in kids:
                 out[k]["parent"] = nid
         else:
             # sequential: まず候補1を試す -> 反証なら残りへ（どの枝でも「やればどっちか決まる」）
             prev = nid
-            idx = 0
-            while idx < len(kids) - 1:
+            for idx in range(len(kids) - 1):
                 a = kids[idx]
                 out[a]["parent"] = prev
                 if idx == len(kids) - 2:
+                    order_map[prev] = [a, kids[idx + 1]]
                     out[kids[idx + 1]]["parent"] = prev
                     break
                 sid = _new_id(nid)
-                names = [str(out[k].get("claim", ""))[:14] for k in kids[idx + 1:]]
-                head = "・".join(names[:2])
-                rest = f" 他{len(names) - 2}件" if len(names) > 2 else ""
-                out[sid] = {"id": sid, "claim": f"残り: {head}{rest}", "kind": n.kind,
+                rest_ids = kids[idx + 1:]
+                concepts: list[str] = []
+                for k in rest_ids:
+                    for c in _concepts(k):
+                        if c not in concepts:
+                            concepts.append(c)
+                head = "・".join(concepts[:3]) if concepts else "他"
+                more = f" 他{len(rest_ids)}件"
+                out[sid] = {"id": sid, "claim": f"残り（{head}）{more}", "kind": n.kind,
                             "logic": n.logic or "OR", "status": "open", "parent": prev}
+                order_map[prev] = [a, sid]
                 prev = sid
-                idx += 1
         return nid
 
 
     root = emit(tree.root_id, None)
     if root is None:
         raise ValueError("no decidable leaves left")
+    ordered: list[str] = []
+
+    def walk(x: str) -> None:
+        ordered.append(x)
+        for c in order_map.get(x, []):
+            walk(c)
+
+    walk(root)
+    for k in out:
+        if k not in ordered:
+            ordered.append(k)
     data = tree.to_dict()
-    data["nodes"] = list(out.values())
+    data["nodes"] = [out[k] for k in ordered]
     data["goal"] = dict(data.get("goal") or {})
     data["goal"]["id"] = root
     if root != tree.root_id:

@@ -73,7 +73,7 @@ def test_priority_order() -> None:
 def test_synthetic_labels_list_remaining() -> None:
     bt = B.binarize(_tree())
     labels = [n.claim for n in bt.nodes.values() if not n.is_leaf and n.id.startswith("R_b")]
-    assert labels and all(lb.startswith("残り:") for lb in labels)
+    assert labels and all(lb.startswith("残り") for lb in labels)
 
 
 def test_describe() -> None:
