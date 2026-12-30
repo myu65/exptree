@@ -97,6 +97,7 @@ def render_html(tree: Tree, out: str | Path | None = None, title: str | None = N
  body {{ font-family:"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif; margin:16px; background:#fff; color:#0f172a; }}
  h1 {{ font-size:17px; margin:0 0 2px; }} .goal {{ color:#475569; font-size:12px; margin-bottom:8px; }}
  .wrap {{ overflow:auto; border:1px solid #e2e8f0; border-radius:8px; padding:4px; }}
+ .wrap svg {{ max-width:100%; height:auto; display:block; }}
  .ctrl button {{ font-size:12px; padding:2px 8px; margin-right:4px; border:1px solid #cbd5e1; background:#fff; border-radius:6px; cursor:pointer; }}
 </style></head><body>
 <h1>{html.escape(title or tree.name or 'logic tree')}</h1>
@@ -115,31 +116,55 @@ def render_html(tree: Tree, out: str | Path | None = None, title: str | None = N
 
 
 def render_split_html(tree: Tree, *, max_depth: int = 2, out: str | Path | None = None,
-                      title: str | None = None) -> str:
-    """Split a deep tree into panels: each panel shows max_depth levels, deeper branches
-    continue in their own panel (with a "→ パネル N" badge)."""
+                      title: str | None = None, budget: int = 6) -> str:
+    """Split a deep tree into readable panels.
+
+    Each panel shows its root plus the children; a child subtree is expanded inside the
+    panel only while the panel stays within `budget` leaves (and `max_depth` levels).
+    Otherwise the child becomes its own panel with a "→ パネル N" link.
+    """
     panels: list[dict] = []
+
+    def leaves_of(nid: str) -> int:
+        n = tree.nodes[nid]
+        if not n.children:
+            return 1
+        return sum(leaves_of(c) for c in n.children)
 
     def make_panel(root_nid: str, parent_panel: int | None) -> int:
         idx = len(panels)
-        panel: dict = {"root": root_nid, "items": {}, "links": {}, "parent": parent_panel, "children_panels": []}
+        panel: dict = {"root": root_nid, "items": {}, "edges": [], "links": {},
+                       "parent": parent_panel, "children_panels": []}
         panels.append(panel)
         if parent_panel is not None:
             panels[parent_panel]["children_panels"].append(idx)
+        budget_left = [budget]
 
-        def walk(nid: str, d: int) -> None:
+        def walk(nid: str, d: int, force: bool = False) -> None:
             panel["items"][nid] = d
             n = tree.nodes[nid]
             if not n.children:
+                budget_left[0] = max(0, budget_left[0] - 1)
                 return
-            if d >= max_depth:
+            fits = force or (leaves_of(nid) <= budget_left[0] and d < max_depth)
+            if not fits:
                 cidx = make_panel(nid, idx)
                 panel["links"][nid] = cidx
                 return
             for c in n.children:
+                panel["edges"].append((nid, c))
                 walk(c, d + 1)
 
-        walk(root_nid, 0)
+        if parent_panel is None:
+            # 根パネルは「根＋その子」だけ。子は自分のパネルへ
+            panel["items"][root_nid] = 0
+            for c in tree.nodes[root_nid].children:
+                panel["items"][c] = 1
+                panel["edges"].append((root_nid, c))
+                if tree.nodes[c].children:
+                    panel["links"][c] = make_panel(c, idx)
+        else:
+            walk(root_nid, 0, force=True)
         return idx
 
     make_panel(tree.root_id, None)
@@ -224,15 +249,13 @@ def render_split_html(tree: Tree, *, max_depth: int = 2, out: str | Path | None 
  h2 {{ font-size:13px; margin:0 0 4px; }} h2 small {{ color:#64748b; font-weight:400; margin-left:6px; }}
  h2 a {{ font-size:11px; margin-left:8px; }}
  .wrap {{ overflow:auto; border:1px solid #e2e8f0; border-radius:8px; padding:4px; }}
+ .wrap svg {{ max-width:100%; height:auto; display:block; }}
 </style></head><body>
 <h1>{html.escape(title or tree.name or 'logic tree')}</h1>
 <div class="goal">{html.escape(str(tree.goal.get('claim', '')))}</div>
 {''.join(blocks)}
 <script>
- document.querySelectorAll('.wrap').forEach(w => {{
-   const r = w.querySelector('.proot');
-   if (r) w.scrollLeft = Math.max(0, r.x.baseVal.value - w.clientWidth / 2 + 90);
- }});
+ document.querySelectorAll('.wrap').forEach(w => {{ w.scrollLeft = 0; }});
 </script>
 </body></html>"""
     if out:
