@@ -42,7 +42,7 @@ def _cmd_binarize(args: argparse.Namespace) -> int:
     from . import binarize as B
     from . import yamlite
     tree = Tree.load(args.tree)
-    bt = B.binarize(tree, drop_undecidable=not args.keep_undecidable)
+    bt = B.binarize(tree, drop_undecidable=args.drop_undecidable)
     if args.out:
         yamlite.dump(bt.to_dict(), args.out)
     if args.json:
@@ -836,7 +836,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("tree")
     s.add_argument("--out", default=None)
     s.add_argument("--top", type=int, default=8)
-    s.add_argument("--keep-undecidable", action="store_true")
+    s.add_argument("--drop-undecidable", action="store_true", help="判断不能な葉を落とす（既定は下へ寄せる）")
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=_cmd_binarize)
 

@@ -28,7 +28,7 @@ def is_decidable(node) -> bool:
     return True
 
 
-def binarize(tree: Tree, *, drop_undecidable: bool = True) -> Tree:
+def binarize(tree: Tree, *, drop_undecidable: bool = False) -> Tree:
     rows = {r["node_id"]: r for r in tree.ranking()}
     prio: dict[str, float] = {}
 
@@ -44,6 +44,12 @@ def binarize(tree: Tree, *, drop_undecidable: bool = True) -> Tree:
         prio[nid] = v
         return v
 
+    def _has_decidable(nid: str) -> bool:
+        n = tree.nodes[nid]
+        if n.is_leaf:
+            return is_decidable(n)
+        return any(_has_decidable(c) for c in n.children)
+
     out: dict[str, dict[str, Any]] = {}
     counter = [0]
 
@@ -54,11 +60,17 @@ def binarize(tree: Tree, *, drop_undecidable: bool = True) -> Tree:
     def emit(nid: str, parent: str | None) -> str | None:
         n = tree.nodes[nid]
         if n.is_leaf:
-            if drop_undecidable and not is_decidable(n):
+            dec = is_decidable(n)
+            if drop_undecidable and not dec:
                 return None
             d = n.to_dict()
             d.pop("children", None)
             d["parent"] = parent
+            if not dec:
+                # keep it, but mark as "cannot run now" so it sinks to the bottom of the ranking
+                d["feasible"] = min(float(d.get("feasible", 1.0) or 1.0), 0.01)
+                if not d.get("blocker"):
+                    d["blocker"] = "判断不能（反証条件に数値がない／実施不可）"
             out[nid] = d
             return nid
         kids: list[str] = []
@@ -68,7 +80,8 @@ def binarize(tree: Tree, *, drop_undecidable: bool = True) -> Tree:
                 kids.append(r)
         if not kids:
             return None
-        kids.sort(key=_prio)
+        # decidable first (by priority), undecidable pushed to the bottom
+        kids.sort(key=lambda k: (0 if _has_decidable(k) else 1, _prio(k)))
         if len(kids) == 1:
             # collapse a gate that lost all but one child: keep the child in its place
             out[kids[0]]["parent"] = parent

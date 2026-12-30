@@ -38,8 +38,25 @@ def test_binary_and_decidable() -> None:
     gates = [n for n in bt.nodes.values() if not n.is_leaf]
     assert gates and all(len(g.children) == 2 for g in gates)
     leaves = {n.id for n in bt.nodes.values() if n.is_leaf}
-    assert leaves == {"A", "B", "C", "D"}
-    assert "U" not in bt.nodes and "V" not in bt.nodes
+    # undecidable leaves stay in the tree (pushed to the bottom), not dropped
+    assert leaves == {"A", "B", "C", "D", "U", "V"}
+    assert not B.is_decidable(bt.nodes["U"]) and not B.is_decidable(bt.nodes["V"])
+    # ... unless asked to drop them
+    bt2 = B.binarize(t, drop_undecidable=True)
+    assert {n.id for n in bt2.nodes.values() if n.is_leaf} == {"A", "B", "C", "D"}
+
+
+def test_undecidable_at_bottom() -> None:
+    t = _tree()
+    bt = B.binarize(t)
+    order = [r["node_id"] for r in bt.ranking()]
+    # the last two entries in ranking order are the undecidable ones
+    assert set(order[-2:]) == {"U", "V"}
+    # leftmost leaf path must hit a decidable leaf
+    cur = bt.root_id
+    while not bt.nodes[cur].is_leaf:
+        cur = bt.nodes[cur].children[0]
+    assert cur in {"A", "B", "C", "D"}
 
 
 def test_priority_order() -> None:
