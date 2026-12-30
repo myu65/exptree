@@ -38,6 +38,16 @@ def _cmd_show(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_brief(args: argparse.Namespace) -> int:
+    from . import brief as B
+    tree = Tree.load(args.tree)
+    if args.json:
+        print(json.dumps(B.brief_dict(tree, top=args.top), ensure_ascii=False, indent=1, default=str))
+    else:
+        print(B.brief(tree, top=args.top))
+    return 0
+
+
 def _cmd_prioritize(args: argparse.Namespace) -> int:
     paths = args.tree if isinstance(args.tree, list) else [args.tree]
     if len(paths) > 1:
@@ -800,6 +810,12 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("show", help="show tree structure, probabilities and mermaid")
     s.add_argument("tree")
     s.set_defaults(func=_cmd_show)
+
+    s = sub.add_parser("brief", help="one-screen summary for humans (goal, progress, next 1 action, stop rule)")
+    s.add_argument("tree")
+    s.add_argument("--top", type=int, default=3)
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=_cmd_brief)
 
     s = sub.add_parser("prioritize", help="rank experiments by the minimal-order rule (one or several trees: merged by VOI/cost)")
     s.add_argument("tree", nargs="+")

@@ -197,6 +197,11 @@ def render_html(tree: Tree, *, title: str | None = None, out: str | Path | None 
         )
     table = "\n".join(rows) or "<tr><td colspan='6'>（実験候補なし）</td></tr>"
     stop = res["stop"] or ("LEAN STOP (VOI < cost)" if res["lean_stop"] else "継続（未解決）")
+    _leaves = [n for n in tree.nodes.values() if not n.children]
+    _sup = sum(1 for n in _leaves if n.status == "supported")
+    _ref = sum(1 for n in _leaves if n.status == "refuted")
+    _opn = sum(1 for n in _leaves if n.status == "open")
+    _pct = max(0.0, min(1.0, float(res["root_p"]))) * 100
     doc = f"""<!doctype html>
 <html lang="ja">
 <head>
@@ -223,6 +228,10 @@ def render_html(tree: Tree, *, title: str | None = None, out: str | Path | None 
   th, td {{ border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }}
   th {{ background:var(--card); position:sticky; top:0; }}
   td.num {{ text-align:right; white-space:nowrap; }}
+  .pbar {{ position:relative; height:18px; border-radius:9px; background:#e2e8f0; margin:10px 0 4px; overflow:hidden; }}
+  .pbar i {{ display:block; height:100%; background:#16a34a; }}
+  .pbar span {{ position:absolute; left:10px; top:1px; font-size:12px; color:#0f172a; font-weight:600; }}
+  .counts {{ font-size:12px; color:var(--muted); margin-bottom:4px; }}
   .legend {{ display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:8px; }}
   .sw {{ display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:4px; vertical-align:-2px; border:1px solid #94a3b8; }}
   code {{ background:var(--card); padding:1px 5px; border-radius:4px; }}
@@ -236,6 +245,8 @@ def render_html(tree: Tree, *, title: str | None = None, out: str | Path | None 
   <h1>{html.escape(title or tree.name or 'ExpTree')}</h1>
   <div class="sub">{html.escape(str(goal.get('claim', '')))}</div>
   <div class="verdict" style="background:{vcolor}">{html.escape(verdict)}</div>
+  <div class="pbar" title="root P"><i style="width:{_pct:.0f}%"></i><span>root P {res['root_p']:.2f}</span></div>
+  <div class="counts">葉: 支持 <b>{_sup}</b> ・ 反証 <b>{_ref}</b> ・ 未検証 <b>{_opn}</b>（計 {len(_leaves)}）</div>
   <div class="kpis">
     <div class="kpi"><span>root P</span><b>{res['root_p']:.3f}</b></div>
     <div class="kpi"><span>期待コスト (units)</span><b>{res['expected_cost']:.2f}</b></div>
