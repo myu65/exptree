@@ -74,15 +74,25 @@ def build(tree: Tree) -> dict[str, Any]:
                 return _CAT_JA[t]
         return "その他"
 
+    def _ok(nid: str, n) -> bool:
+        s_ = _series_of(tree, nid)
+        if s_ == "PRE":
+            # 事実確認は「聞く・見る」だけで Yes/No が決まるので数値の反証条件を要求しない
+            if n.status not in ("open", "inconclusive"):
+                return False
+            return not (n.feasible is not None and float(n.feasible) < 0.2)
+        return _decidable(n)
+
     per: dict[str, list[str]] = {"PRE": [], "CAUSE": [], "FIX": []}
     for nid, n in tree.nodes.items():
-        if not n.is_leaf or not _decidable(n):
+        if not n.is_leaf or not _ok(nid, n):
             continue
         s_ = _series_of(tree, nid)
         if s_ in per:
             per[s_].append(nid)
+    _PRE_RANK = {"P_hear": 0, "P_record": 1, "P_meas": 2, "P_split": 3}
     for s_ in per:
-        per[s_].sort(key=lambda k: (0 if (tree.nodes[k].experiment_ids or tree.nodes[k].needs) else 1,
+        per[s_].sort(key=lambda k: (_PRE_RANK.get(k, 9) if s_ == "PRE" else 0,
                                     float(rows.get(k, {}).get("score", 1e9) or 1e9)))
 
     def _action(leaf_id: str, series: str, yes: str, no: str, yes_label: str = "Yes", no_label: str = "No") -> str:
@@ -149,7 +159,8 @@ def build(tree: Tree) -> dict[str, Any]:
     for lid in per["CAUSE"]:
         seen_cat.setdefault(_cat(lid), []).append(lid)
     cause_groups = list(seen_cat.values())
-    cause_root = concept_tree(cause_groups, "原因確認", yes_target=fix_root, none_target=out_cause,
+    cause_yes = concl("T_cause_yes", "原因確定 → 対策の枝へ", "原因確認")
+    cause_root = concept_tree(cause_groups, "原因確認", yes_target=cause_yes, none_target=out_cause,
                               q_fmt="原因は「{}」系が有力か？", yes_label="Yes（原因確定）") if cause_groups else fix_root
 
     # --- PRE: chain (AND)
@@ -159,8 +170,16 @@ def build(tree: Tree) -> dict[str, Any]:
         prev = _action(leaf, "事実確認", yes=prev or cause_root, no=broken)
     pre_root = prev
 
-    root = pre_root or cause_root or fix_root
-    return {"project": tree.name, "goal": tree.goal.get("claim", ""), "root": root, "nodes": nodes}
+    branches = []
+    if pre_root:
+        branches.append(("事実確認", pre_root))
+    if cause_root:
+        branches.append(("原因究明", cause_root))
+    if fix_root:
+        branches.append(("対策", fix_root))
+    nodes["ROOT"] = {"id": "ROOT", "kind": "gate", "series": "", "text": "解決する（3つの枝をすべて通す）",
+                     "children": branches}
+    return {"project": tree.name, "goal": tree.goal.get("claim", ""), "root": "ROOT", "nodes": nodes}
 
 
 def _short(text: str, n: int = 26) -> str:
@@ -178,6 +197,10 @@ def _order(d: dict[str, Any]) -> list[str]:
             return
         seen.add(nid)
         n = nodes[nid]
+        if n["kind"] == "gate":
+            for _, cid in n.get("children", []):
+                walk(cid)
+            return
         if n["kind"] != "action":
             return
         order.append(nid)
@@ -203,6 +226,11 @@ def render_text(d: dict[str, Any]) -> str:
             return
         if n["kind"] == "conclusion":
             lines.append(f"{prefix}{label}【{n['text']}】")
+            return
+        if n["kind"] == "gate":
+            lines.append(f"{prefix}{label}【{n['text']}】")
+            for blabel, cid in n.get("children", []):
+                show(cid, prefix + "  ", f"{blabel} → ", depth + 1)
             return
         if nid in printed:
             lines.append(f"{prefix}{label}手順 {num.get(nid, '?')} へ")
@@ -245,11 +273,13 @@ def render_html(d: dict[str, Any], out: str | Path | None = None, title: str | N
             for k in ("yes", "no"):
                 if n.get(k):
                     n[k] = _treeify(n[k])
+        elif n["kind"] == "gate":
+            n["children"] = [(lbl, _treeify(cid)) for lbl, cid in n.get("children", [])]
         return nid
 
     root = _treeify(root)
 
-    BOX_W, BOX_H, GAP_X, GAP_Y, M = 190, 58, 14, 46, 20
+    BOX_W, BOX_H, GAP_X, GAP_Y, M = 236, 96, 16, 46, 20
     pos: dict[str, tuple[float, float]] = {}
     next_x = [0.0]
     max_depth = [0]
@@ -259,8 +289,12 @@ def render_html(d: dict[str, Any], out: str | Path | None = None, title: str | N
             return pos[nid][0]
         n = nodes[nid]
         max_depth[0] = max(max_depth[0], depth)
-        kids = [n.get("yes"), n.get("no")] if n["kind"] == "action" else []
-        kids = [k for k in kids if k]
+        if n["kind"] == "gate":
+            kids = [cid for _, cid in n.get("children", [])]
+        elif n["kind"] == "action":
+            kids = [k for k in (n.get("yes"), n.get("no")) if k]
+        else:
+            kids = []
         if not kids:
             x = next_x[0]
             next_x[0] += BOX_W + GAP_X
@@ -276,9 +310,23 @@ def render_html(d: dict[str, Any], out: str | Path | None = None, title: str | N
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.0f}" height="{H:.0f}" '
              f'viewBox="0 0 {W:.0f} {H:.0f}" font-family="Segoe UI, Hiragino Sans, Yu Gothic, sans-serif">']
     for nid, n in nodes.items():
-        if nid not in pos or n["kind"] != "action":
+        if nid not in pos:
             continue
         x, y = pos[nid]
+        if n["kind"] == "gate":
+            for lbl, cid in n.get("children", []):
+                if cid not in pos:
+                    continue
+                cx, cy = x + BOX_W / 2, y + BOX_H
+                tx, ty = pos[cid][0] + BOX_W / 2, pos[cid][1]
+                mid = (cy + ty) / 2
+                parts.append(f'<path d="M{cx:.0f},{cy:.0f} C{cx:.0f},{mid:.0f} {tx:.0f},{mid:.0f} {tx:.0f},{ty:.0f}" '
+                             f'fill="none" stroke="#64748b" stroke-width="1.6" opacity="0.9"/>')
+                parts.append(f'<text x="{(cx + tx) / 2:.0f}" y="{mid - 4:.0f}" font-size="10" fill="#334155" '
+                             f'font-weight="700" text-anchor="middle">{html.escape(str(lbl))}</text>')
+            continue
+        if n["kind"] != "action":
+            continue
         for key, color, default in (("yes", "#16a34a", "Yes"), ("no", "#dc2626", "No")):
             ch = n.get(key)
             if not ch or ch not in pos:
@@ -297,8 +345,13 @@ def render_html(d: dict[str, Any], out: str | Path | None = None, title: str | N
         x, y = pos[nid]
         if n["kind"] == "conclusion":
             parts.append(f'<rect x="{x:.0f}" y="{y:.0f}" width="{BOX_W}" height="{BOX_H}" rx="8" fill="#fef3c7" stroke="#d97706"/>')
-            for i, line in enumerate(_wrap("【結論】" + n["text"], 20, 2)):
+            for i, line in enumerate(_wrap("【結論】" + n["text"], 25, 4)):
                 parts.append(f'<text x="{x + 8:.0f}" y="{y + 20 + i * 15:.0f}" font-size="10.5" fill="#78350f">{html.escape(line)}</text>')
+            continue
+        if n["kind"] == "gate":
+            parts.append(f'<rect id="rootbox" x="{x:.0f}" y="{y:.0f}" width="{BOX_W}" height="{BOX_H}" rx="8" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>')
+            for i, line in enumerate(_wrap(n["text"], 25, 3)):
+                parts.append(f'<text x="{x + 8:.0f}" y="{y + 24 + i * 15:.0f}" font-size="11.5" font-weight="700" fill="#0f172a">{html.escape(line)}</text>')
             continue
         fill = {"事実確認": "#eff6ff", "原因確認": "#f0fdf4", "対策": "#faf5ff"}.get(n["series"], "#f8fafc")
         stroke = {"事実確認": "#2563eb", "原因確認": "#16a34a", "対策": "#9333ea"}.get(n["series"], "#64748b")
@@ -306,7 +359,7 @@ def render_html(d: dict[str, Any], out: str | Path | None = None, title: str | N
         parts.append(f'<rect{rid} x="{x:.0f}" y="{y:.0f}" width="{BOX_W}" height="{BOX_H}" rx="8" fill="{fill}" stroke="{stroke}" stroke-width="1.4"/>')
         tag = n["series"] + (f" / {n['leaf']}" if n.get("leaf") else " / 系統")
         parts.append(f'<text x="{x + 8:.0f}" y="{y + 14:.0f}" font-size="9" fill="{stroke}" font-weight="700">{html.escape(tag)}</text>')
-        for i, line in enumerate(_wrap(n["text"] + "？", 20, 2)):
+        for i, line in enumerate(_wrap(n["text"] + "？", 25, 4)):
             parts.append(f'<text x="{x + 8:.0f}" y="{y + 30 + i * 14:.0f}" font-size="10.5" fill="#0f172a">{html.escape(line)}</text>')
     parts.append("</svg>")
     doc = f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>{html.escape(title or d.get('project', 'dtree'))}</title>

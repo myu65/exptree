@@ -15,20 +15,30 @@ from exptree.tree import Tree  # noqa: E402
 def _tree() -> Tree:
     t = Tree.from_dict(F.fastest_template("テスト効果"))
     for n in t.nodes.values():
-        if n.is_leaf and not n.falsification:
+        if n.is_leaf and not n.falsification and not n.outside:
             n.falsification = "差が 10% 未満なら反証"
     return t
 
 
-def test_root_is_action_and_edges_exist() -> None:
+def test_root_gate_has_three_branches() -> None:
     d = DT.build(_tree())
     nodes = d["nodes"]
     root = nodes[d["root"]]
-    assert root["kind"] == "action"
+    assert root["kind"] == "gate"
+    labels = [lbl for lbl, _ in root["children"]]
+    assert labels == ["事実確認", "原因究明", "対策"]
+    for _, cid in root["children"]:
+        assert nodes[cid]["kind"] in ("action", "conclusion")
     for n in nodes.values():
         if n["kind"] == "action":
             assert n.get("yes") and n.get("no")
             assert n["yes"] in nodes and n["no"] in nodes
+
+
+def test_all_three_series_in_one_tree() -> None:
+    d = DT.build(_tree())
+    txt = DT.render_text(d)
+    assert "事実確認" in txt and "原因確認" in txt and "対策" in txt
 
 
 def test_series_order() -> None:
@@ -40,10 +50,13 @@ def test_series_order() -> None:
     assert 0 <= i_fact < i_cause < i_fix
 
 
-def test_only_decidable_actions() -> None:
+def test_checks_and_hypotheses() -> None:
     d = DT.build(_tree())
-    # P_hear has no numeric falsification -> must not appear as an action
-    assert not any(n.get("leaf") == "P_hear" for n in d["nodes"].values())
+    leaves = {n.get("leaf") for n in d["nodes"].values() if n.get("leaf")}
+    # 事実確認は聞くだけで Yes/No が決まるので P_hear も行動になる（しかも先頭）
+    assert "P_hear" in leaves
+    # 反証条件の無い 6M プレースホルダは入らない
+    assert not any(l.startswith("OUT_") for l in leaves)
 
 
 def test_render_html_svg_tree() -> None:
