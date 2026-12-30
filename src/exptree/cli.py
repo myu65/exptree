@@ -451,6 +451,8 @@ def _cmd_template(args: argparse.Namespace) -> int:
     from . import yamlite
     if args.type == "fishbone":
         data = F.fishbone_template(args.effect, project=args.project or "fishbone")
+    elif args.type == "fastest":
+        data = F.fastest_template(args.effect, project=args.project or "fastest")
     else:
         print("unknown template type", file=sys.stderr)
         return 2
@@ -942,8 +944,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--title", default=None)
     s.set_defaults(func=_cmd_fishbone)
 
-    s = sub.add_parser("template", help="starter tree templates (6M fishbone)")
-    s.add_argument("--type", default="fishbone", choices=["fishbone"])
+    s = sub.add_parser("template", help="starter tree templates (fishbone / fastest)")
+    s.add_argument("--type", default="fishbone", choices=["fishbone", "fastest"])
     s.add_argument("--effect", required=True)
     s.add_argument("--project", default=None)
     s.add_argument("--out", required=True)

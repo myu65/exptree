@@ -283,3 +283,61 @@ def fishbone_template(effect: str, project: str = "fishbone") -> dict[str, Any]:
         "threshold_lo": 0.05,
         "nodes": nodes,
     }
+
+
+def fastest_template(effect: str, project: str = "fastest") -> dict[str, Any]:
+    """Tree that carries the fastest-solving procedure (docs/34, 35).
+
+    G0 = AND( PRE , CAUSE , FIX )
+      PRE   = AND( 測定系, 記録突合(全単位操作), ヒアリング(暗黙手順), 二分対照 )
+      CAUSE = OR( 6M gates + OUT )
+      FIX   = OR( 工程条件の試作, 材料・処方, 環境・保管, OUT )
+    """
+    nodes: list[dict[str, Any]] = [
+        {"id": "G0", "kind": "question", "logic": "AND", "claim": effect},
+        {"id": "PRE", "parent": "G0", "kind": "question", "logic": "AND", "claim": "前提: 評価系と事実関係が固まっている"},
+        {"id": "P_meas", "parent": "PRE", "kind": "claim", "claim": "評価系（測定法・前処理・再現性）が妥当である",
+         "rationale": "誤った評価系の上で実験すると全部無駄になる", "falsification": "同一試料の再測定差が 5% を超えるなら反証",
+         "prior": 0.8, "cost": {"runs": 1}, "tags": ["measurement"]},
+        {"id": "P_record", "parent": "PRE", "kind": "claim", "claim": "記録突合（全単位操作 × 設定/実測/仕様/暗黙手順）で差分が洗い出せた",
+         "rationale": "部分スキャンは見落としを生む（wpu は給水工程だけ見て鎖延長を見落とした）",
+         "falsification": "未スキャンの単位操作が1つでも残るなら反証", "prior": 0.7, "cost": {"runs": 2}, "tags": ["man", "method"]},
+        {"id": "P_hear", "parent": "PRE", "kind": "claim", "claim": "ヒアリングで記録に載らない暗黙手順の変化を確認した",
+         "rationale": "手動25–40分→自動12分のような変化は書類に出ない", "falsification": "旧担当者に聞いていないなら反証",
+         "prior": 0.6, "cost": {"runs": 1}, "tags": ["man"]},
+        {"id": "P_split", "parent": "PRE", "kind": "claim", "claim": "二分する対照実験（材料か工程か）を1本で決めた",
+         "rationale": "旧/新のロット差し替え試作1本で探索範囲が半分になる（film-haze は #21 まで遅れた）",
+         "falsification": "両アームの差が 10% 未満なら反証", "prior": 0.7, "cost": {"runs": 3}, "tags": ["material", "method"]},
+        {"id": "CAUSE", "parent": "G0", "kind": "question", "logic": "OR", "claim": "原因が特定できた"},
+        {"id": "FIX", "parent": "G0", "kind": "question", "logic": "OR", "claim": "効く対策が確立できた"},
+        {"id": "F_proc", "parent": "FIX", "kind": "claim", "claim": "工程条件を振る試作（添加時間・温度・速度など）で対策が決まる",
+         "rationale": "分析より先に条件を振る試作（分析は機構の確認）", "falsification": "最良条件でも目標の 90% に届かないなら反証",
+         "prior": 0.4, "cost": {"runs": 3}, "tags": ["method"]},
+        {"id": "F_mat", "parent": "FIX", "kind": "claim", "claim": "材料・処方の変更で対策が決まる",
+         "rationale": "", "falsification": "最良処方でも目標の 90% に届かないなら反証", "prior": 0.3, "cost": {"runs": 3}, "tags": ["material"]},
+        {"id": "F_env", "parent": "FIX", "kind": "claim", "claim": "環境・保管・包装の変更で対策が決まる",
+         "rationale": "", "falsification": "最良条件でも目標の 90% に届かないなら反証", "prior": 0.2, "cost": {"runs": 3}, "tags": ["environment"]},
+        {"id": "OUT_FIX", "parent": "FIX", "kind": "question", "outside": True, "claim": "上記以外の対策（別カテゴリで追加）",
+         "prior": 0.1, "cost": {"runs": 10}, "tags": ["outside"]},
+    ]
+    for cat in _ORDER:
+        gid = f"G_{cat}"
+        nodes.append({"id": gid, "parent": "CAUSE", "kind": "question", "logic": "OR",
+                      "claim": SIX_M_JA[cat], "tags": [cat]})
+        for k in range(1, 3):
+            nodes.append({"id": f"H_{cat}_{k}", "parent": gid, "kind": "claim",
+                          "claim": f"（{SIX_M_JA[cat]}の仮説 {k}）",
+                          "rationale": "", "falsification": "",
+                          "prior": 0.2, "cost": {"runs": 2}, "tags": [cat]})
+        nodes.append({"id": f"OUT_{cat}", "parent": gid, "kind": "question", "outside": True,
+                      "claim": f"（{SIX_M_JA[cat]}の想定外）", "prior": 0.1,
+                      "cost": {"runs": 5}, "tags": ["outside"]})
+    return {
+        "project": project,
+        "goal": {"id": "G0", "claim": effect, "kpi": "", "voi_value_units_per_nat": 30},
+        "cost_unit": {"runs": 1},
+        "leak": 0.0,
+        "threshold_hi": 0.95,
+        "threshold_lo": 0.05,
+        "nodes": nodes,
+    }
