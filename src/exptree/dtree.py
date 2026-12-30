@@ -231,16 +231,18 @@ def build(tree: Tree) -> dict[str, Any]:
             return q(_FIX_Q["top"], proc, rest)
         return proc or rest or None
 
-    fix_by_cat: dict[str, list[str]] = {}
-    for lid in per["FIX"]:
-        fix_by_cat.setdefault(_cat(lid), []).append(lid)
-    fix_root = fix_tree(fix_by_cat, yes_target=done, none_target=out_fix) or done
+    _CAT_ORDER = ["method", "machine", "man", "material", "environment", "measurement", "other"]
 
-    cause_by_cat: dict[str, list[str]] = {}
-    for lid in per["CAUSE"]:
-        cause_by_cat.setdefault(_cat(lid), []).append(lid)
+    def _ordered(ids: list[str]) -> list[str]:
+        return sorted(ids, key=lambda k: (_CAT_ORDER.index(_cat(k)) if _cat(k) in _CAT_ORDER else 9,
+                                           float(rows.get(k, {}).get("score", 1e9) or 1e9)))
+
+    fix_root = _chain(_ordered(per["FIX"]), "対策", yes_target=done, none_target=out_fix,
+                      yes_label="Yes（対策確定）") if per["FIX"] else done
+
     cause_yes = concl("T_cause_yes", "原因確定 → 対策の枝へ", "原因確認")
-    cause_root = cause_tree(cause_by_cat, yes_target=cause_yes, none_target=out_cause) or fix_root
+    cause_root = _chain(_ordered(per["CAUSE"]), "原因確認", yes_target=cause_yes, none_target=out_cause,
+                        yes_label="Yes（原因確定）") if per["CAUSE"] else fix_root
 
     # --- PRE: chain (AND)
     pre_root: str | None = None
