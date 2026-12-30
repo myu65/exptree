@@ -218,7 +218,10 @@ def _cmd_dtree(args: argparse.Namespace) -> int:
     tree = Tree.load(args.tree)
     d = DT.build(tree)
     if args.out:
-        DT.render_html(d, out=args.out, title=args.title or tree.name)
+        if getattr(args, "split", 1) and args.split > 0:
+            DT.render_split_html(d, max_depth=args.split, out=args.out, title=args.title or tree.name)
+        else:
+            DT.render_html(d, out=args.out, title=args.title or tree.name)
         print(f"wrote {args.out}")
     if args.text or not args.out:
         print(DT.render_text(d))
@@ -938,6 +941,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--out", default=None)
     s.add_argument("--text", action="store_true")
     s.add_argument("--title", default=None)
+    s.add_argument("--split", type=int, default=1, help="深さ N ごとにパネルへ分割（0=分割しない、既定 1）")
     s.set_defaults(func=_cmd_dtree)
 
     s = sub.add_parser("board", help="compact human board (事実確認 / 原因確認 / 対策) as HTML")

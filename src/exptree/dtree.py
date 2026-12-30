@@ -405,3 +405,144 @@ def _wrap(text: str, width: int = 20, max_lines: int = 2) -> list[str]:
         lines = lines[:max_lines]
         lines[-1] = lines[-1][: width - 1] + "…"
     return lines or [""]
+
+
+def render_split_html(d: dict[str, Any], *, max_depth: int = 1, out: str | Path | None = None,
+                      title: str | None = None) -> str:
+    """Split the decision tree into many small panels (each panel = root + max_depth levels)."""
+    nodes = d["nodes"]
+    root = d.get("root")
+    if not root:
+        doc = "<html><body>空</body></html>"
+        if out:
+            Path(out).write_text(doc, encoding="utf-8")
+        return doc
+
+    def kids_of(n: dict[str, Any]) -> list[tuple[str | None, str]]:
+        if n["kind"] == "gate":
+            return [(lbl, cid) for lbl, cid in n.get("children", [])]
+        if n["kind"] == "action":
+            return [("yes", n["yes"]) if n.get("yes") else None, ("no", n["no"]) if n.get("no") else None]
+        return []
+
+    panels: list[dict[str, Any]] = []
+
+    def make_panel(root_nid: str, parent_panel: int | None) -> int:
+        idx = len(panels)
+        panel: dict[str, Any] = {"root": root_nid, "items": {}, "edges": [], "links": {}, "parent": parent_panel}
+        panels.append(panel)
+
+        def walk(nid: str, depth: int) -> None:
+            n = nodes[nid]
+            panel["items"][nid] = depth
+            ks = [k for k in kids_of(n) if k]
+            if not ks:
+                return
+            if depth >= max_depth:
+                cidx = make_panel(nid, idx)
+                panel["links"][nid] = cidx
+                return
+            for lbl, cid in ks:
+                panel["edges"].append((nid, cid, lbl))
+                walk(cid, depth + 1)
+
+        walk(root_nid, 0)
+        return idx
+
+    make_panel(root, None)
+
+    BOX_W, BOX_H, GAP_X, GAP_Y, M = 210, 60, 12, 34, 14
+    blocks: list[str] = []
+    for pi, panel in enumerate(panels):
+        items = panel["items"]
+        pos: dict[str, tuple[float, float]] = {}
+        next_x = [0.0]
+        maxd = [0]
+        edges_by_parent: dict[str, list[tuple[str, str]]] = {}
+        for pa, ch, lbl in panel["edges"]:
+            edges_by_parent.setdefault(pa, []).append((ch, lbl))
+
+        def dfs(nid: str, dep: int) -> float:
+            maxd[0] = max(maxd[0], dep)
+            ks = [ch for ch, _ in edges_by_parent.get(nid, [])]
+            if not ks:
+                x = next_x[0]
+                next_x[0] += BOX_W + GAP_X
+            else:
+                xs = [dfs(c, dep + 1) for c in ks]
+                x = (min(xs) + max(xs)) / 2
+            pos[nid] = (x, dep * (BOX_H + GAP_Y) + M)
+            return x
+
+        dfs(panel["root"], 0)
+        W = next_x[0] + M
+        H = (maxd[0] + 1) * (BOX_H + GAP_Y) + M
+        parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.0f}" height="{H:.0f}" '
+                 f'viewBox="0 0 {W:.0f} {H:.0f}" font-family="Segoe UI, Hiragino Sans, Yu Gothic, sans-serif">']
+        for pa, ch, lbl in panel["edges"]:
+            if pa not in pos or ch not in pos:
+                continue
+            x, y = pos[pa]
+            cx, cy = x + BOX_W / 2, y + BOX_H
+            tx, ty = pos[ch][0] + BOX_W / 2, pos[ch][1]
+            mid = (cy + ty) / 2
+            color = "#16a34a" if lbl == "yes" else ("#dc2626" if lbl == "no" else "#64748b")
+            parts.append(f'<path d="M{cx:.0f},{cy:.0f} C{cx:.0f},{mid:.0f} {tx:.0f},{mid:.0f} {tx:.0f},{ty:.0f}" '
+                         f'fill="none" stroke="{color}" stroke-width="1.5" opacity="0.85"/>')
+            if lbl in ("yes", "no"):
+                parts.append(f'<text x="{(cx + tx) / 2:.0f}" y="{mid - 3:.0f}" font-size="9.5" fill="{color}" '
+                             f'font-weight="700" text-anchor="middle">{lbl}</text>')
+        for nid, dep in items.items():
+            n = nodes[nid]
+            x, y = pos[nid]
+            if n["kind"] == "conclusion":
+                fill, stroke = "#fef3c7", "#d97706"
+            elif n["kind"] == "gate":
+                fill, stroke = "#e2e8f0", "#334155"
+            else:
+                fill, stroke = {"事実確認": ("#eff6ff", "#2563eb"), "原因確認": ("#f0fdf4", "#16a34a"),
+                                "対策": ("#faf5ff", "#9333ea")}.get(n["series"], ("#f8fafc", "#64748b"))
+            cls = ' class="proot"' if nid == panel["root"] else ""
+            parts.append(f'<rect{cls} x="{x:.0f}" y="{y:.0f}" width="{BOX_W}" height="{BOX_H}" rx="7" fill="{fill}" '
+                         f'stroke="{stroke}" stroke-width="1.4"/>')
+            if nid in panel["links"]:
+                parts.append(f'<a href="#panel{panel["links"][nid]}"><text x="{x + BOX_W - 4:.0f}" y="{y + 13:.0f}" '
+                             f'font-size="9" fill="#1d4ed8" text-anchor="end" font-weight="700">→ パネル{panel["links"][nid] + 1}</text></a>')
+            if n["kind"] != "conclusion":
+                tag = (n.get("series", "") + (" / " + n["leaf"] if n.get("leaf") else " / 分岐")).strip()
+                parts.append(f'<text x="{x + 5:.0f}" y="{y + 13:.0f}" font-size="8.5" fill="{stroke}" font-weight="700">{html.escape(tag)}</text>')
+                body = n["text"] + "？"
+            else:
+                body = "【結論】" + n["text"]
+            for i, line in enumerate(_wrap(body, 23, 3)):
+                parts.append(f'<text x="{x + 5:.0f}" y="{y + (26 if n["kind"] != "conclusion" else 20) + i * 13:.0f}" font-size="9.5" fill="#0f172a">{html.escape(line)}</text>')
+        parts.append("</svg>")
+        label = "根" if pi == 0 else _short(nodes[panel["root"]].get("text", ""), 24)
+        blocks.append(
+            f'<section id="panel{pi}"><h2>パネル {pi + 1} <small>{html.escape(label)}</small>'
+            + (f' <a href="#panel{panel["parent"]}">↑ 親パネル</a>' if panel["parent"] is not None else '')
+            + f'</h2><div class="wrap">{"".join(parts)}</div></section>'
+        )
+
+    doc = f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>{html.escape(title or d.get('project', 'dtree'))}</title>
+<style>
+ body {{ font-family:"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif; margin:16px; background:#f8fafc; color:#0f172a; }}
+ h1 {{ font-size:17px; margin:0 0 2px; }} .goal {{ color:#475569; font-size:12px; margin-bottom:10px; }}
+ section {{ margin-bottom:16px; }}
+ h2 {{ font-size:13px; margin:0 0 4px; }} h2 small {{ color:#64748b; font-weight:400; margin-left:6px; }}
+ h2 a {{ font-size:11px; margin-left:8px; }}
+ .wrap {{ overflow:auto; border:1px solid #e2e8f0; border-radius:8px; padding:4px; background:#fff; }}
+</style></head><body>
+<h1>{html.escape(title or d.get('project', 'dtree'))}</h1>
+<div class="goal">{html.escape(str(d.get('goal', '')))}</div>
+{''.join(blocks)}
+<script>
+ document.querySelectorAll('.wrap').forEach(w => {{
+   const r = w.querySelector('.proot, .proot');
+   if (r) w.scrollLeft = Math.max(0, r.x.baseVal.value - w.clientWidth / 2 + 105);
+ }});
+</script>
+</body></html>"""
+    if out:
+        Path(out).write_text(doc, encoding="utf-8")
+    return doc
