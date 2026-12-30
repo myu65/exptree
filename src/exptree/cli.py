@@ -954,7 +954,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("tree")
     s.add_argument("--out", required=True)
     s.add_argument("--title", default=None)
-    s.add_argument("--direction", default="tb", choices=["tb", "lr"], help="tb=上から下（既定）/ lr=左から右")
+    s.add_argument("--direction", default="lr", choices=["tb", "lr"], help="lr=左から右（既定・初期の見た目）/ tb=上から下")
     s.set_defaults(func=_cmd_viz)
 
     s = sub.add_parser("coverage", help="check hypothesis-space coverage (outside node, 6M tags)")

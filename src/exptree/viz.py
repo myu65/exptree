@@ -44,7 +44,7 @@ def _wrap(text: str, width: int = 15, max_lines: int = 2) -> list[str]:
     return lines
 
 
-def _layout(tree: Tree, direction: str = "tb") -> tuple[dict[str, tuple[float, float, int]], float, float]:
+def _layout(tree: Tree, direction: str = "lr") -> tuple[dict[str, tuple[float, float, int]], float, float]:
     """Layout: direction='tb' (root on top, leaves stacked in columns) or 'lr' (root left)."""
     pos: dict[str, tuple[float, float, int]] = {}
     max_depth = [0]
@@ -96,7 +96,7 @@ def _shade(hex_color: str, p: float) -> str:
 
 
 def tree_to_svg(tree: Tree, *, title: str | None = None, show_rank: bool = True,
-                next_id: str | None = None, heat: bool = True, direction: str = "tb") -> str:
+                next_id: str | None = None, heat: bool = True, direction: str = "lr") -> str:
     pos, width, height = _layout(tree, direction)
     ranking = {r["node_id"]: r["rank"] for r in tree.ranking()}
     parts: list[str] = []
@@ -192,7 +192,7 @@ def tree_to_svg(tree: Tree, *, title: str | None = None, show_rank: bool = True,
 
 
 def render_html(tree: Tree, *, title: str | None = None, out: str | Path | None = None,
-                direction: str = "tb") -> str:
+                direction: str = "lr") -> str:
     res = P.prioritize(tree)
     cov = tree.coverage()
     nxt = res.get("next")
