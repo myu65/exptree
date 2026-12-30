@@ -941,7 +941,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--out", default=None)
     s.add_argument("--text", action="store_true")
     s.add_argument("--title", default=None)
-    s.add_argument("--split", type=int, default=1, help="深さ N ごとにパネルへ分割（0=分割しない、既定 1）")
+    s.add_argument("--split", type=int, default=3, help="深さ N ごとにパネルへ分割（0=分割しない、既定 3）")
     s.set_defaults(func=_cmd_dtree)
 
     s = sub.add_parser("board", help="compact human board (事実確認 / 原因確認 / 対策) as HTML")

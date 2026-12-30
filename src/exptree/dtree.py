@@ -71,8 +71,18 @@ def build(tree: Tree) -> dict[str, Any]:
         n = tree.nodes[nid]
         for t in n.tags:
             if t in _CAT_JA:
-                return _CAT_JA[t]
-        return "その他"
+                return t
+        # fallback: category from an ancestor gate id (G_method, G_machine, ...)
+        cur = nid
+        while True:
+            par = tree.nodes[cur].parent
+            if not par:
+                break
+            for k in ("method", "machine", "man", "material", "measurement", "environment"):
+                if par.startswith("G_" + k):
+                    return k
+            cur = par
+        return "other"
 
     def _ok(nid: str, n) -> bool:
         s_ = _series_of(tree, nid)
@@ -118,50 +128,119 @@ def build(tree: Tree) -> dict[str, Any]:
                            yes_label=yes_label, no_label=none_label)
         return prev  # type: ignore[return-value]
 
-    def concept_tree(groups: list[list[str]], series: str, yes_target: str, none_target: str,
-                     q_fmt: str, yes_label: str) -> str:
-        if len(groups) == 1:
-            return group_chain(groups[0], series, yes_target, none_target, yes_label, "No")
+    # natural branch questions over the 6M categories (MECE: 工程 / 材料 / 環境・評価)
+    _CAUSE_Q = {
+        "top": "原因は「工程（やり方・設備・人）」側か？",
+        "method": "原因は「工程の手順・条件（時間・温度・撹拌）」か？",
+        "machine": "原因は「設備（装置・回転数）」か？",
+        "material": "原因は「材料（原料・用水）」か？",
+        "environment": "原因は「環境（保管・輸送）」か？",
+    }
+    _FIX_Q = {
+        "top": "対策は「工程条件の変更」でいけるか？",
+        "material": "対策は「材料・処方の変更」でいけるか？",
+    }
 
-        def labels(gs: list[list[str]]) -> str:
-            out: list[str] = []
-            for g in gs:
-                c = _cat(g[0])
-                if c not in out:
-                    out.append(c)
-            return "・".join(out)
+    def _gate_node(qid: str, series: str, text: str, yes: str, no: str) -> str:
+        nodes[qid] = {"id": qid, "kind": "action", "series": series, "leaf": "",
+                      "text": text, "falsification": "", "cost": None,
+                      "yes": yes, "no": no, "yes_label": "Yes", "no_label": "No"}
+        return qid
 
-        def split(gs: list[list[str]]) -> str:
-            if len(gs) == 1:
-                return group_chain(gs[0], series, yes_target, none_target, yes_label, "No")
-            mid = len(gs) // 2
-            left = split(gs[:mid])
-            right = split(gs[mid:])
-            qid = f"Q_{series}_{len(nodes)}"
-            nodes[qid] = {"id": qid, "kind": "action", "series": series, "leaf": "",
-                          "text": q_fmt.format(labels(gs[:mid])), "falsification": "",
-                          "cost": None, "yes": left, "no": right,
-                          "yes_label": "Yes", "no_label": "No"}
-            return qid
+    def _chain(ids: list[str], series: str, yes_target: str, none_target: str,
+               yes_label: str) -> str:
+        prev: str | None = None
+        for leaf in reversed(ids):
+            prev = _action(leaf, series, yes=yes_target, no=prev or none_target, yes_label=yes_label)
+        return prev or none_target
 
-        return split(groups)
+    def cause_tree(groups: dict[str, list[str]], yes_target: str, none_target: str) -> str | None:
+        if not groups:
+            return None
+        m = groups.get("method", []) + groups.get("machine", []) + groups.get("man", [])
+        mat = groups.get("material", [])
+        env = groups.get("environment", []) + groups.get("measurement", [])
+        if not m and not mat and not env:
+            return None
+        n = [0]
 
-    fix_groups: list[list[str]] = []
-    seen_cat: dict[str, list[str]] = {}
+        def q(text: str, yes: str, no: str) -> str:
+            n[0] += 1
+            return _gate_node(f"Q_c{n[0]}", "原因確認", text, yes, no)
+
+        # 工程 side
+        def machine_man() -> str:
+            if groups.get("machine") and groups.get("man"):
+                return q(_CAUSE_Q["machine"],
+                         _chain(groups["machine"], "原因確認", yes_target, none_target, "Yes（原因確定）"),
+                         _chain(groups["man"], "原因確認", yes_target, none_target, "Yes（原因確定）"))
+            if groups.get("machine"):
+                return _chain(groups["machine"], "原因確認", yes_target, none_target, "Yes（原因確定）")
+            return _chain(groups.get("man", []), "原因確認", yes_target, none_target, "Yes（原因確定）")
+
+        if m:
+            if groups.get("method"):
+                mnode = q(_CAUSE_Q["method"],
+                          _chain(groups["method"], "原因確認", yes_target, none_target, "Yes（原因確定）"),
+                          machine_man())
+            else:
+                mnode = machine_man()
+        else:
+            mnode = ""
+
+        # 材料・環境 side
+        if env:
+            if groups.get("environment"):
+                enode = q(_CAUSE_Q["environment"],
+                          _chain(groups["environment"], "原因確認", yes_target, none_target, "Yes（原因確定）"),
+                          _chain(groups.get("measurement", []), "原因確認", yes_target, none_target, "Yes（原因確定）")
+                          if groups.get("measurement") else none_target)
+            else:
+                enode = _chain(groups.get("measurement", []), "原因確認", yes_target, none_target, "Yes（原因確定）")
+        else:
+            enode = _chain(groups.get("measurement", []), "原因確認", yes_target, none_target, "Yes（原因確定）") if groups.get("measurement") else ""
+
+        if mat:
+            matnode = q(_CAUSE_Q["material"],
+                        _chain(mat, "原因確認", yes_target, none_target, "Yes（原因確定）"),
+                        enode or none_target)
+        else:
+            matnode = enode
+
+        if mnode and matnode:
+            return q(_CAUSE_Q["top"], mnode, matnode)
+        return mnode or matnode or None
+
+    def fix_tree(groups: dict[str, list[str]], yes_target: str, none_target: str) -> str | None:
+        if not groups:
+            return None
+        n = [0]
+
+        def q(text: str, yes: str, no: str) -> str:
+            n[0] += 1
+            return _gate_node(f"Q_f{n[0]}", "対策", text, yes, no)
+
+        proc = _chain(groups.get("method", []), "対策", yes_target, none_target, "Yes（対策確定）") if groups.get("method") else ""
+        mat = _chain(groups.get("material", []), "対策", yes_target, none_target, "Yes（対策確定）") if groups.get("material") else ""
+        env = _chain(groups.get("environment", []), "対策", yes_target, none_target, "Yes（対策確定）") if groups.get("environment") else ""
+        if mat and env:
+            rest = q(_FIX_Q["material"], mat, env)
+        else:
+            rest = mat or env
+        if proc and rest:
+            return q(_FIX_Q["top"], proc, rest)
+        return proc or rest or None
+
+    fix_by_cat: dict[str, list[str]] = {}
     for lid in per["FIX"]:
-        seen_cat.setdefault(_cat(lid), []).append(lid)
-    fix_groups = list(seen_cat.values())
-    fix_root = concept_tree(fix_groups, "対策", yes_target=done, none_target=out_fix,
-                            q_fmt="対策は「{}」系が有力か？", yes_label="Yes（対策確定）") if fix_groups else done
+        fix_by_cat.setdefault(_cat(lid), []).append(lid)
+    fix_root = fix_tree(fix_by_cat, yes_target=done, none_target=out_fix) or done
 
-    cause_groups: list[list[str]] = []
-    seen_cat = {}
+    cause_by_cat: dict[str, list[str]] = {}
     for lid in per["CAUSE"]:
-        seen_cat.setdefault(_cat(lid), []).append(lid)
-    cause_groups = list(seen_cat.values())
+        cause_by_cat.setdefault(_cat(lid), []).append(lid)
     cause_yes = concl("T_cause_yes", "原因確定 → 対策の枝へ", "原因確認")
-    cause_root = concept_tree(cause_groups, "原因確認", yes_target=cause_yes, none_target=out_cause,
-                              q_fmt="原因は「{}」系が有力か？", yes_label="Yes（原因確定）") if cause_groups else fix_root
+    cause_root = cause_tree(cause_by_cat, yes_target=cause_yes, none_target=out_cause) or fix_root
 
     # --- PRE: chain (AND)
     pre_root: str | None = None
@@ -359,7 +438,7 @@ def render_html(d: dict[str, Any], out: str | Path | None = None, title: str | N
         parts.append(f'<rect{rid} x="{x:.0f}" y="{y:.0f}" width="{BOX_W}" height="{BOX_H}" rx="8" fill="{fill}" stroke="{stroke}" stroke-width="1.4"/>')
         tag = n["series"] + (f" / {n['leaf']}" if n.get("leaf") else " / 系統")
         parts.append(f'<text x="{x + 8:.0f}" y="{y + 14:.0f}" font-size="9" fill="{stroke}" font-weight="700">{html.escape(tag)}</text>')
-        for i, line in enumerate(_wrap(n["text"] + "？", 25, 4)):
+        for i, line in enumerate(_wrap(str(n["text"]).rstrip("？?") + "？", 25, 4)):
             parts.append(f'<text x="{x + 8:.0f}" y="{y + 30 + i * 14:.0f}" font-size="10.5" fill="#0f172a">{html.escape(line)}</text>')
     parts.append("</svg>")
     doc = f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>{html.escape(title or d.get('project', 'dtree'))}</title>
@@ -511,7 +590,7 @@ def render_split_html(d: dict[str, Any], *, max_depth: int = 1, out: str | Path 
             if n["kind"] != "conclusion":
                 tag = (n.get("series", "") + (" / " + n["leaf"] if n.get("leaf") else " / 分岐")).strip()
                 parts.append(f'<text x="{x + 5:.0f}" y="{y + 13:.0f}" font-size="8.5" fill="{stroke}" font-weight="700">{html.escape(tag)}</text>')
-                body = n["text"] + "？"
+                body = str(n["text"]).rstrip("？?") + "？"
             else:
                 body = "【結論】" + n["text"]
             for i, line in enumerate(_wrap(body, 23, 3)):
