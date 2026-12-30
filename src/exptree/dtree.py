@@ -218,67 +218,127 @@ def render_text(d: dict[str, Any]) -> str:
 
 
 def render_html(d: dict[str, Any], out: str | Path | None = None, title: str | None = None) -> str:
-    """Numbered decision list: each step shows what to do and where Yes / No lead."""
+    """Draw the decision tree as an SVG (top-down), with Yes/No edges."""
     nodes = d["nodes"]
-    order: list[str] = []
-    seen: set[str] = set()
+    root = d.get("root")
+    if not root:
+        doc = "<html><body>空</body></html>"
+        if out:
+            Path(out).write_text(doc, encoding="utf-8")
+        return doc
 
-    def walk(nid: str | None) -> None:
-        if not nid or nid in seen:
-            return
-        seen.add(nid)
+    # expand shared targets: first visit -> real subtree, later visits -> small "→" chip
+    visited: set[str] = set()
+    nodes = dict(nodes)
+
+    def _treeify(nid: str) -> str:
+        if nid in visited:
+            src = nodes[nid]
+            cid = f"ref_{len(nodes)}"
+            nodes[cid] = {"id": cid, "kind": "conclusion", "series": src.get("series", ""),
+                          "text": "→ " + _short(src.get("text", ""), 18)}
+            return cid
+        visited.add(nid)
+        n = dict(nodes[nid])
+        nodes[nid] = n
+        if n["kind"] == "action":
+            for k in ("yes", "no"):
+                if n.get(k):
+                    n[k] = _treeify(n[k])
+        return nid
+
+    root = _treeify(root)
+
+    BOX_W, BOX_H, GAP_X, GAP_Y, M = 190, 58, 14, 46, 20
+    pos: dict[str, tuple[float, float]] = {}
+    next_x = [0.0]
+    max_depth = [0]
+
+    def dfs(nid: str, depth: int) -> float:
+        if nid in pos:
+            return pos[nid][0]
         n = nodes[nid]
-        if n["kind"] != "action":
-            return
-        order.append(nid)
-        walk(n.get("yes"))
-        walk(n.get("no"))
+        max_depth[0] = max(max_depth[0], depth)
+        kids = [n.get("yes"), n.get("no")] if n["kind"] == "action" else []
+        kids = [k for k in kids if k]
+        if not kids:
+            x = next_x[0]
+            next_x[0] += BOX_W + GAP_X
+        else:
+            xs = [dfs(k, depth + 1) for k in kids]
+            x = (min(xs) + max(xs)) / 2
+        pos[nid] = (x, depth * (BOX_H + GAP_Y) + M)
+        return x
 
-    walk(d.get("root"))
-    num = {nid: i for i, nid in enumerate(order, 1)}
-
-    def target(nid: str | None) -> str:
-        if not nid:
-            return "—"
-        n = nodes.get(nid)
-        if not n:
-            return "—"
+    dfs(root, 0)
+    W = next_x[0] + M
+    H = (max_depth[0] + 1) * (BOX_H + GAP_Y) + M
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.0f}" height="{H:.0f}" '
+             f'viewBox="0 0 {W:.0f} {H:.0f}" font-family="Segoe UI, Hiragino Sans, Yu Gothic, sans-serif">']
+    for nid, n in nodes.items():
+        if nid not in pos or n["kind"] != "action":
+            continue
+        x, y = pos[nid]
+        for key, color, default in (("yes", "#16a34a", "Yes"), ("no", "#dc2626", "No")):
+            ch = n.get(key)
+            if not ch or ch not in pos:
+                continue
+            cx, cy = x + BOX_W / 2, y + BOX_H
+            tx, ty = pos[ch][0] + BOX_W / 2, pos[ch][1]
+            mid = (cy + ty) / 2
+            parts.append(f'<path d="M{cx:.0f},{cy:.0f} C{cx:.0f},{mid:.0f} {tx:.0f},{mid:.0f} {tx:.0f},{ty:.0f}" '
+                         f'fill="none" stroke="{color}" stroke-width="1.6" opacity="0.85"/>')
+            label = str(n.get(key + "_label", default)).split("（")[0]
+            parts.append(f'<text x="{(cx + tx) / 2:.0f}" y="{mid - 4:.0f}" font-size="10" fill="{color}" '
+                         f'font-weight="700" text-anchor="middle">{html.escape(label)}</text>')
+    for nid, n in nodes.items():
+        if nid not in pos:
+            continue
+        x, y = pos[nid]
         if n["kind"] == "conclusion":
-            return f'<span class="concl">{html.escape(n["text"])}</span>'
-        return f'<a href="#s{num.get(nid, 0)}">手順 {num.get(nid, "?")}</a>'
-
-    rows: list[str] = []
-    for nid in order:
-        n = nodes[nid]
-        cls = {"事実確認": "s-fact", "原因確認": "s-cause", "対策": "s-fix"}.get(n["series"], "")
-        rows.append(
-            f'<div class="step {cls}" id="s{num[nid]}">'
-            f'<div class="num">{num[nid]}</div>'
-            f'<div class="body"><div class="meta">{html.escape(n["series"])} / {html.escape(n["leaf"])}</div>'
-            f'<div class="text">{html.escape(n["text"])}？</div>'
-            f'<div class="fals">反証: {html.escape(str(n.get("falsification") or ""))}</div>'
-            f'<div class="out"><span class="yes">Yes → {target(n.get("yes"))}</span>'
-            f'<span class="no">No → {target(n.get("no"))}</span></div></div></div>'
-        )
+            parts.append(f'<rect x="{x:.0f}" y="{y:.0f}" width="{BOX_W}" height="{BOX_H}" rx="8" fill="#fef3c7" stroke="#d97706"/>')
+            for i, line in enumerate(_wrap("【結論】" + n["text"], 20, 2)):
+                parts.append(f'<text x="{x + 8:.0f}" y="{y + 20 + i * 15:.0f}" font-size="10.5" fill="#78350f">{html.escape(line)}</text>')
+            continue
+        fill = {"事実確認": "#eff6ff", "原因確認": "#f0fdf4", "対策": "#faf5ff"}.get(n["series"], "#f8fafc")
+        stroke = {"事実確認": "#2563eb", "原因確認": "#16a34a", "対策": "#9333ea"}.get(n["series"], "#64748b")
+        rid = ' id="rootbox"' if nid == root else ''
+        parts.append(f'<rect{rid} x="{x:.0f}" y="{y:.0f}" width="{BOX_W}" height="{BOX_H}" rx="8" fill="{fill}" stroke="{stroke}" stroke-width="1.4"/>')
+        tag = n["series"] + (f" / {n['leaf']}" if n.get("leaf") else " / 系統")
+        parts.append(f'<text x="{x + 8:.0f}" y="{y + 14:.0f}" font-size="9" fill="{stroke}" font-weight="700">{html.escape(tag)}</text>')
+        for i, line in enumerate(_wrap(n["text"] + "？", 20, 2)):
+            parts.append(f'<text x="{x + 8:.0f}" y="{y + 30 + i * 14:.0f}" font-size="10.5" fill="#0f172a">{html.escape(line)}</text>')
+    parts.append("</svg>")
     doc = f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>{html.escape(title or d.get('project', 'dtree'))}</title>
 <style>
- body {{ font-family: "Segoe UI","Hiragino Sans","Yu Gothic",sans-serif; margin:20px; background:#f8fafc; color:#0f172a; }}
- h1 {{ font-size:18px; margin:0 0 2px; }} .goal {{ color:#475569; font-size:13px; margin-bottom:12px; }}
- .step {{ display:flex; gap:10px; background:#fff; border:1px solid #e2e8f0; border-left:5px solid #2563eb;
-          border-radius:8px; padding:8px 10px; margin-bottom:8px; max-width:760px; }}
- .step.s-cause {{ border-left-color:#16a34a; }} .step.s-fix {{ border-left-color:#9333ea; }}
- .num {{ font-weight:700; font-size:16px; color:#64748b; width:22px; text-align:right; }}
- .meta {{ font-size:10px; color:#94a3b8; font-family:ui-monospace,Consolas,monospace; }}
- .text {{ font-size:14px; font-weight:600; margin:2px 0; }}
- .fals {{ font-size:11px; color:#64748b; }}
- .out {{ font-size:12px; margin-top:4px; display:flex; gap:16px; }}
- .yes {{ color:#15803d; }} .no {{ color:#b91c1c; }}
- .concl {{ background:#fef3c7; border-radius:4px; padding:1px 6px; color:#78350f; font-weight:600; }}
- a {{ color:inherit; text-decoration:underline; }}
+ body {{ font-family:"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif; margin:18px; background:#f8fafc; color:#0f172a; }}
+ h1 {{ font-size:18px; margin:0 0 2px; }} .goal {{ color:#475569; font-size:13px; margin-bottom:8px; }}
+ .legend {{ font-size:11px; color:#64748b; margin-bottom:8px; }}
+ .wrap {{ overflow:auto; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:6px; }}
+ .wrap svg {{ max-width:none; }}
+ .controls {{ margin-bottom:6px; display:flex; gap:6px; }}
+ .controls button {{ font-size:12px; padding:2px 8px; border:1px solid #cbd5e1; background:#fff; border-radius:6px; cursor:pointer; }}
 </style></head><body>
 <h1>{html.escape(title or d.get('project', 'dtree'))}</h1>
 <div class="goal">{html.escape(str(d.get('goal', '')))}</div>
-{''.join(rows)}
+<div class="legend">■ 事実確認（青）／原因確認（緑）／対策（紫）／結論（黄） ・ 緑の枝 = Yes、赤の枝 = No</div>
+<div class="controls"><button id="zin">＋</button><button id="zout">−</button><button id="zfit">幅に合わせる</button><button id="zroot">先頭へ</button></div>
+<div class="wrap">{''.join(parts)}</div>
+<script>
+ (function() {{
+   const wrap = document.querySelector('.wrap');
+   const svg = wrap.querySelector('svg');
+   const baseW = parseFloat(svg.getAttribute('width')), baseH = parseFloat(svg.getAttribute('height'));
+   let scale = 1;
+   function apply() {{ svg.style.width = (baseW * scale) + 'px'; svg.style.height = 'auto'; }}
+   document.getElementById('zin').onclick = () => {{ scale = Math.min(2, scale * 1.2); apply(); }};
+   document.getElementById('zout').onclick = () => {{ scale = Math.max(0.15, scale / 1.2); apply(); }};
+   document.getElementById('zfit').onclick = () => {{ scale = (wrap.clientWidth - 20) / baseW; apply(); }};
+   document.getElementById('zroot').onclick = () => {{ const r = document.getElementById('rootbox'); wrap.scrollLeft = Math.max(0, r.x.baseVal.value - 120); wrap.scrollTop = 0; }};
+   const r = document.getElementById('rootbox');
+   if (r) wrap.scrollLeft = Math.max(0, r.x.baseVal.value - 120);
+ }})();
+</script>
 </body></html>"""
     if out:
         Path(out).write_text(doc, encoding="utf-8")

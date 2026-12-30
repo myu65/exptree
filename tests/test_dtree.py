@@ -46,10 +46,10 @@ def test_only_decidable_actions() -> None:
     assert not any(n.get("leaf") == "P_hear" for n in d["nodes"].values())
 
 
-def test_render_html_numbered() -> None:
+def test_render_html_svg_tree() -> None:
     d = DT.build(_tree())
     doc = DT.render_html(d)
-    assert "手順" in doc and "Yes →" in doc and "No →" in doc
+    assert "<svg" in doc and "Yes" in doc and "No" in doc and "【結論】" in doc
 
 
 if __name__ == "__main__":
