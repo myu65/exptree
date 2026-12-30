@@ -453,6 +453,17 @@ def _cmd_template(args: argparse.Namespace) -> int:
         data = F.fishbone_template(args.effect, project=args.project or "fishbone")
     elif args.type == "fastest":
         data = F.fastest_template(args.effect, project=args.project or "fastest")
+    elif args.type == "auto":
+        case_type = (getattr(args, "case", None) or "").strip().lower()
+        if case_type not in ("procedure", "mechanism"):
+            print("--type auto には --case procedure|mechanism が必要（procedure=手順・移管・工程変更型, mechanism=処方・材料・物理化学型）",
+                  file=sys.stderr)
+            return 2
+        if case_type == "procedure":
+            data = F.fastest_template(args.effect, project=args.project or "fastest")
+        else:
+            data = F.fishbone_template(args.effect, project=args.project or "fishbone")
+        print(f"case type: {case_type} -> {'fastest' if case_type == 'procedure' else 'fishbone'} template")
     else:
         print("unknown template type", file=sys.stderr)
         return 2
@@ -944,8 +955,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--title", default=None)
     s.set_defaults(func=_cmd_fishbone)
 
-    s = sub.add_parser("template", help="starter tree templates (fishbone / fastest)")
-    s.add_argument("--type", default="fishbone", choices=["fishbone", "fastest"])
+    s = sub.add_parser("template", help="starter tree templates (fishbone / fastest / auto)")
+    s.add_argument("--type", default="fishbone", choices=["fishbone", "fastest", "auto"])
+    s.add_argument("--case", default=None, choices=["procedure", "mechanism"],
+                   help="--type auto: procedure=手順・移管・工程変更型 → fastest, mechanism=処方・材料・物理化学型 → fishbone")
     s.add_argument("--effect", required=True)
     s.add_argument("--project", default=None)
     s.add_argument("--out", required=True)
