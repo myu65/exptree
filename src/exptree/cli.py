@@ -202,6 +202,14 @@ def _cmd_cheminfo(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_board(args: argparse.Namespace) -> int:
+    from . import board as BD
+    tree = Tree.load(args.tree)
+    html = BD.render_board_html(tree, out=args.out, title=args.title or tree.name)
+    print(f"wrote {args.out} ({len(html)} bytes)")
+    return 0
+
+
 def _cmd_viz(args: argparse.Namespace) -> int:
     from . import viz
     tree = Tree.load(args.tree)
@@ -894,6 +902,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--seed", type=int, default=0)
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=_cmd_cheminfo)
+
+    s = sub.add_parser("board", help="compact human board (事実確認 / 原因確認 / 対策) as HTML")
+    s.add_argument("tree")
+    s.add_argument("--out", required=True)
+    s.add_argument("--title", default=None)
+    s.set_defaults(func=_cmd_board)
 
     s = sub.add_parser("viz", help="render the tree to a self-contained HTML (SVG)")
     s.add_argument("tree")
