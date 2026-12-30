@@ -205,7 +205,10 @@ def _cmd_cheminfo(args: argparse.Namespace) -> int:
 def _cmd_logic(args: argparse.Namespace) -> int:
     from . import logic as LG
     tree = Tree.load(args.tree)
-    LG.render_html(tree, out=args.out, title=args.title or tree.name)
+    if args.split and args.split > 0:
+        LG.render_split_html(tree, max_depth=args.split, out=args.out, title=args.title or tree.name)
+    else:
+        LG.render_html(tree, out=args.out, title=args.title or tree.name)
     print(f"wrote {args.out}")
     return 0
 
@@ -927,6 +930,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("tree")
     s.add_argument("--out", required=True)
     s.add_argument("--title", default=None)
+    s.add_argument("--split", type=int, default=1, help="深さ N ごとにパネルへ分割（0=分割しない、既定 1）")
     s.set_defaults(func=_cmd_logic)
 
     s = sub.add_parser("dtree", help="decision tree: node = action (check/experiment), edge = Yes/No outcome")

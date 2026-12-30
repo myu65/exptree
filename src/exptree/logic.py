@@ -112,3 +112,127 @@ def render_html(tree: Tree, out: str | Path | None = None, title: str | None = N
     if out:
         Path(out).write_text(doc, encoding="utf-8")
     return doc
+
+
+def render_split_html(tree: Tree, *, max_depth: int = 2, out: str | Path | None = None,
+                      title: str | None = None) -> str:
+    """Split a deep tree into panels: each panel shows max_depth levels, deeper branches
+    continue in their own panel (with a "→ パネル N" badge)."""
+    panels: list[dict] = []
+
+    def make_panel(root_nid: str, parent_panel: int | None) -> int:
+        idx = len(panels)
+        panel: dict = {"root": root_nid, "items": {}, "links": {}, "parent": parent_panel, "children_panels": []}
+        panels.append(panel)
+        if parent_panel is not None:
+            panels[parent_panel]["children_panels"].append(idx)
+
+        def walk(nid: str, d: int) -> None:
+            panel["items"][nid] = d
+            n = tree.nodes[nid]
+            if not n.children:
+                return
+            if d >= max_depth:
+                cidx = make_panel(nid, idx)
+                panel["links"][nid] = cidx
+                return
+            for c in n.children:
+                walk(c, d + 1)
+
+        walk(root_nid, 0)
+        return idx
+
+    make_panel(tree.root_id, None)
+
+    BOX_W, BOX_H, GAP_X, GAP_Y, M = 176, 46, 10, 30, 14
+    blocks: list[str] = []
+    for pi, panel in enumerate(panels):
+        items = panel["items"]
+        pos: dict[str, tuple[float, float]] = {}
+        next_x = [0.0]
+        maxd = [0]
+
+        def dfs(nid: str, d: int) -> float:
+            maxd[0] = max(maxd[0], d)
+            kids = [c for c in tree.nodes[nid].children if c in items and items[c] == d + 1]
+            if not kids:
+                x = next_x[0]
+                next_x[0] += BOX_W + GAP_X
+            else:
+                xs = [dfs(c, d + 1) for c in kids]
+                x = (min(xs) + max(xs)) / 2
+            pos[nid] = (x, d * (BOX_H + GAP_Y) + M)
+            return x
+
+        dfs(panel["root"], 0)
+        W = next_x[0] + M
+        H = (maxd[0] + 1) * (BOX_H + GAP_Y) + M
+        parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.0f}" height="{H:.0f}" '
+                 f'viewBox="0 0 {W:.0f} {H:.0f}" font-family="Segoe UI, Hiragino Sans, Yu Gothic, sans-serif">']
+        for nid, d in items.items():
+            n = tree.nodes[nid]
+            x, y = pos[nid]
+            for c in n.children:
+                if c in items and items[c] == d + 1:
+                    cx, cy = x + BOX_W / 2, y + BOX_H
+                    tx, ty = pos[c][0] + BOX_W / 2, pos[c][1]
+                    mid = (cy + ty) / 2
+                    parts.append(f'<path d="M{cx:.0f},{cy:.0f} C{cx:.0f},{mid:.0f} {tx:.0f},{mid:.0f} {tx:.0f},{ty:.0f}" '
+                                 f'fill="none" stroke="#94a3b8" stroke-width="1.3"/>')
+        for nid, d in items.items():
+            n = tree.nodes[nid]
+            x, y = pos[nid]
+            p = tree.prob(nid)
+            gate = bool(n.children)
+            if n.status == "supported":
+                fill, stroke = "#dcfce7", "#16a34a"
+            elif n.status == "refuted":
+                fill, stroke = "#fee2e2", "#dc2626"
+            elif n.status == "pruned":
+                fill, stroke = "#f1f5f9", "#94a3b8"
+            else:
+                fill, stroke = ("#ffffff" if gate else "#eff6ff"), ("#334155" if gate else "#2563eb")
+            cls = ' class="proot"' if nid == panel["root"] else ""
+            parts.append(f'<rect{cls} x="{x:.0f}" y="{y:.0f}" width="{BOX_W}" height="{BOX_H}" rx="6" fill="{fill}" '
+                         f'stroke="{stroke}" stroke-width="{1.6 if gate else 1.2}"/>')
+            if gate:
+                parts.append(f'<rect x="{x + 4:.0f}" y="{y + 4:.0f}" width="30" height="14" rx="3" fill="#334155"/>')
+                parts.append(f'<text x="{x + 19:.0f}" y="{y + 14:.0f}" font-size="9" fill="#fff" text-anchor="middle" '
+                             f'font-weight="700">{html.escape(n.logic or "OR")}</text>')
+            else:
+                parts.append(f'<text x="{x + 4:.0f}" y="{y + 14:.0f}" font-size="9" fill="{stroke}" font-weight="700">P={p:.2f}</text>')
+            if nid in panel["links"]:
+                parts.append(f'<a href="#panel{panel["links"][nid]}"><text x="{x + BOX_W - 4:.0f}" y="{y + 14:.0f}" '
+                             f'font-size="9" fill="#1d4ed8" text-anchor="end" font-weight="700">→ パネル{panel["links"][nid] + 1}</text></a>')
+            for i, line in enumerate(_wrap(_short(n.claim, 16), 12, 2)):
+                parts.append(f'<text x="{x + 5:.0f}" y="{y + (24 if gate else 26) + i * 12:.0f}" font-size="9.5" fill="#0f172a">{html.escape(line)}</text>')
+        parts.append("</svg>")
+        label = "根" if pi == 0 else f"{_short(tree.nodes[panel['root']].claim, 26)}"
+        blocks.append(
+            f'<section id="panel{pi}"><h2>パネル {pi + 1} <small>{html.escape(label)}</small>'
+            + (f' <a href="#panel{panel["parent"]}">↑ 親パネル</a>' if panel["parent"] is not None else '')
+            + f'</h2><div class="wrap">{"".join(parts)}</div></section>'
+        )
+
+    doc = f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>{html.escape(title or tree.name or 'logic tree')}</title>
+<style>
+ body {{ font-family:"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif; margin:16px; background:#fff; color:#0f172a; }}
+ h1 {{ font-size:17px; margin:0 0 2px; }} .goal {{ color:#475569; font-size:12px; margin-bottom:10px; }}
+ section {{ margin-bottom:18px; }}
+ h2 {{ font-size:13px; margin:0 0 4px; }} h2 small {{ color:#64748b; font-weight:400; margin-left:6px; }}
+ h2 a {{ font-size:11px; margin-left:8px; }}
+ .wrap {{ overflow:auto; border:1px solid #e2e8f0; border-radius:8px; padding:4px; }}
+</style></head><body>
+<h1>{html.escape(title or tree.name or 'logic tree')}</h1>
+<div class="goal">{html.escape(str(tree.goal.get('claim', '')))}</div>
+{''.join(blocks)}
+<script>
+ document.querySelectorAll('.wrap').forEach(w => {{
+   const r = w.querySelector('.proot');
+   if (r) w.scrollLeft = Math.max(0, r.x.baseVal.value - w.clientWidth / 2 + 90);
+ }});
+</script>
+</body></html>"""
+    if out:
+        Path(out).write_text(doc, encoding="utf-8")
+    return doc
