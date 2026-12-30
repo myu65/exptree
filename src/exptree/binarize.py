@@ -1,0 +1,124 @@
+"""Binarize a tree for humans: every gate has exactly 2 children, only decidable leaves,
+and the higher-priority child comes first (left).
+
+- 2分岐: OR/AND の 3 子以上を、同じ論理の入れ子に畳む（確率は独立仮定のもとで不変）
+- 判断可能: 葉は status が open/inconclusive、反証条件に数値があり、feasible >= 0.2 のものだけ残す
+- 優先度順: 部分木の最小 score（C/p、小さいほど優先）で昇順に並べる
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from .tree import Tree
+
+__all__ = ["binarize", "is_decidable", "describe"]
+
+
+def is_decidable(node) -> bool:
+    """A leaf is decidable when it is still open, has a numeric falsification, and is feasible."""
+    if not node.is_leaf:
+        return True
+    if node.status not in ("open", "inconclusive", "inconclusive"):
+        return False
+    f = (node.falsification or "").strip()
+    if not f or not any(ch.isdigit() for ch in f):
+        return False
+    if node.feasible is not None and float(node.feasible) < 0.2:
+        return False
+    return True
+
+
+def binarize(tree: Tree, *, drop_undecidable: bool = True) -> Tree:
+    rows = {r["node_id"]: r for r in tree.ranking()}
+    prio: dict[str, float] = {}
+
+    def _prio(nid: str) -> float:
+        if nid in prio:
+            return prio[nid]
+        n = tree.nodes[nid]
+        if n.is_leaf:
+            v = float(rows.get(nid, {}).get("score", 1e9) or 1e9)
+        else:
+            vals = [_prio(c) for c in n.children]
+            v = min(vals) if vals else 1e9
+        prio[nid] = v
+        return v
+
+    out: dict[str, dict[str, Any]] = {}
+    counter = [0]
+
+    def _new_id(base: str) -> str:
+        counter[0] += 1
+        return f"{base}_b{counter[0]}"
+
+    def emit(nid: str, parent: str | None) -> str | None:
+        n = tree.nodes[nid]
+        if n.is_leaf:
+            if drop_undecidable and not is_decidable(n):
+                return None
+            d = n.to_dict()
+            d.pop("children", None)
+            d["parent"] = parent
+            out[nid] = d
+            return nid
+        kids: list[str] = []
+        for c in n.children:
+            r = emit(c, nid)
+            if r:
+                kids.append(r)
+        if not kids:
+            return None
+        kids.sort(key=_prio)
+        if len(kids) == 1:
+            # collapse a gate that lost all but one child: keep the child in its place
+            out[kids[0]]["parent"] = parent
+            return kids[0]
+        d = n.to_dict()
+        d.pop("children", None)
+        d["parent"] = parent
+        out[nid] = d
+
+        def fold(ids: list[str]) -> str:
+            if len(ids) == 1:
+                return ids[0]
+            if len(ids) == 2:
+                a, b = ids
+            else:
+                mid = len(ids) // 2
+                a, b = fold(ids[:mid]), fold(ids[mid:])
+            sid = _new_id(nid)
+            out[sid] = {"id": sid, "claim": "その他", "kind": n.kind,
+                        "logic": n.logic or "OR", "status": "open", "parent": parent if False else None}
+            out[a]["parent"] = sid
+            out[b]["parent"] = sid
+            return sid
+
+        if len(kids) == 2:
+            for k in kids:
+                out[k]["parent"] = nid
+        else:
+            mid = len(kids) // 2
+            left = fold(kids[:mid])
+            right = fold(kids[mid:])
+            out[left]["parent"] = nid
+            out[right]["parent"] = nid
+        return nid
+
+
+    root = emit(tree.root_id, None)
+    if root is None:
+        raise ValueError("no decidable leaves left")
+    data = tree.to_dict()
+    data["nodes"] = list(out.values())
+    data["goal"] = dict(data.get("goal") or {})
+    data["goal"]["id"] = root
+    if root != tree.root_id:
+        data["goal"].setdefault("claim", tree.nodes[root].claim)
+    return Tree.from_dict(data)
+
+
+def describe(tree: Tree) -> str:
+    leaves = [n for n in tree.nodes.values() if n.is_leaf]
+    gates = [n for n in tree.nodes.values() if not n.is_leaf]
+    bad = [n.id for n in gates if len(n.children) != 2]
+    return (f"2分岐: {'OK' if not bad else 'NG ' + ','.join(bad)} / 葉 {len(leaves)} / ゲート {len(gates)}")

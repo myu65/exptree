@@ -38,6 +38,27 @@ def _cmd_show(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_binarize(args: argparse.Namespace) -> int:
+    from . import binarize as B
+    from . import yamlite
+    tree = Tree.load(args.tree)
+    bt = B.binarize(tree, drop_undecidable=not args.keep_undecidable)
+    if args.out:
+        yamlite.dump(bt.to_dict(), args.out)
+    if args.json:
+        print(json.dumps({"ok": True, "out": args.out, "root_p": bt.root_prob(),
+                          "leaves": sum(1 for n in bt.nodes.values() if n.is_leaf)}, ensure_ascii=False))
+    else:
+        print(B.describe(bt))
+        print(f"root P {tree.root_prob():.3f} -> {bt.root_prob():.3f}")
+        if args.out:
+            print(f"wrote {args.out}")
+        else:
+            for i, r in enumerate(bt.ranking()[:args.top], 1):
+                print(f"{i:>2} {r['node_id']:<16} p={r['p']:.2f} score={r['score']:.1f}  {str(r['claim'])[:44]}")
+    return 0
+
+
 def _cmd_brief(args: argparse.Namespace) -> int:
     from . import brief as B
     tree = Tree.load(args.tree)
@@ -810,6 +831,14 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("show", help="show tree structure, probabilities and mermaid")
     s.add_argument("tree")
     s.set_defaults(func=_cmd_show)
+
+    s = sub.add_parser("binarize", help="make a binary, decidable-only tree with the top-priority branch first")
+    s.add_argument("tree")
+    s.add_argument("--out", default=None)
+    s.add_argument("--top", type=int, default=8)
+    s.add_argument("--keep-undecidable", action="store_true")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=_cmd_binarize)
 
     s = sub.add_parser("brief", help="one-screen summary for humans (goal, progress, next 1 action, stop rule)")
     s.add_argument("tree")
