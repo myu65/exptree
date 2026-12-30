@@ -933,7 +933,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("tree")
     s.add_argument("--out", required=True)
     s.add_argument("--title", default=None)
-    s.add_argument("--split", type=int, default=1, help="深さ N ごとにパネルへ分割（0=分割しない、既定 1）")
+    s.add_argument("--split", type=int, default=2, help="深さ N ごとにパネルへ分割（0=分割しない、既定 2）")
     s.set_defaults(func=_cmd_logic)
 
     s = sub.add_parser("dtree", help="decision tree: node = action (check/experiment), edge = Yes/No outcome")

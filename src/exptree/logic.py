@@ -199,6 +199,8 @@ def render_split_html(tree: Tree, *, max_depth: int = 2, out: str | Path | None 
                 parts.append(f'<rect x="{x + 4:.0f}" y="{y + 4:.0f}" width="30" height="14" rx="3" fill="#334155"/>')
                 parts.append(f'<text x="{x + 19:.0f}" y="{y + 14:.0f}" font-size="9" fill="#fff" text-anchor="middle" '
                              f'font-weight="700">{html.escape(n.logic or "OR")}</text>')
+                parts.append(f'<text x="{x + BOX_W - 5:.0f}" y="{y + 14:.0f}" font-size="9" fill="{stroke}" '
+                             f'text-anchor="end" font-weight="700">P={p:.2f}</text>')
             else:
                 parts.append(f'<text x="{x + 4:.0f}" y="{y + 14:.0f}" font-size="9" fill="{stroke}" font-weight="700">P={p:.2f}</text>')
             if nid in panel["links"]:
