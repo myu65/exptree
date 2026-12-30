@@ -229,6 +229,21 @@ def _parse_lr_range(text: str) -> tuple[float, float | None]:
     return float(t), None
 
 
+def _cmd_integrity(args: argparse.Namespace) -> int:
+    from . import integrity as I
+
+    recs = I.load_jsonl(args.path)
+    res = I.check_records(recs)
+    print(I.format_report(res))
+    if args.write:
+        I.apply_status(recs, res)
+        with open(args.path, "w", encoding="utf-8") as fh:
+            for r in recs:
+                fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+        print(f"wrote integrity status to {args.path}")
+    return 0
+
+
 def _cmd_lab(args: argparse.Namespace) -> int:
     tree = Tree.load(args.tree)
     eq = tree.equipment
@@ -843,6 +858,11 @@ def build_parser() -> argparse.ArgumentParser:
     p2.add_argument("uri")
     p2.add_argument("--root", default="data/blobs")
     p2.set_defaults(func=_cmd_blob)
+
+    s = sub.add_parser("integrity", help="deterministic evidence integrity checks (GRIM / duplicates / midpoint / retraction)")
+    s.add_argument("path")
+    s.add_argument("--write", action="store_true")
+    s.set_defaults(func=_cmd_integrity)
 
     s = sub.add_parser("lab", help="show available equipment and leaves that cannot be run")
     s.add_argument("tree")
