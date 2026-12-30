@@ -39,7 +39,21 @@ def _cmd_show(args: argparse.Namespace) -> int:
 
 
 def _cmd_prioritize(args: argparse.Namespace) -> int:
-    tree = Tree.load(args.tree)
+    paths = args.tree if isinstance(args.tree, list) else [args.tree]
+    if len(paths) > 1:
+        trees = {Path(p).stem.replace("tree-", "").replace(".yaml", ""): Tree.load(p) for p in paths}
+        rows = P.merged_ranking(trees)
+        if args.json:
+            print(json.dumps([{k: r.get(k) for k in ("tree", "node_id", "p", "cost", "voi", "key", "claim")} for r in rows],
+                             ensure_ascii=False, indent=1))
+        else:
+            print(P.format_merged(rows, top=args.top))
+            if rows:
+                r = rows[0]
+                print()
+                print(f"次の実験（統合）: [{r['tree']}] {r['node_id']} — {r.get('claim')}")
+        return 0
+    tree = Tree.load(paths[0])
     res = P.prioritize(tree)
     if args.json:
         print(json.dumps({
@@ -453,6 +467,15 @@ def _cmd_template(args: argparse.Namespace) -> int:
         data = F.fishbone_template(args.effect, project=args.project or "fishbone")
     elif args.type == "fastest":
         data = F.fastest_template(args.effect, project=args.project or "fastest")
+    elif args.type == "split":
+        out_dir = Path(args.out).parent if args.out.endswith((".yaml", ".yml")) else Path(args.out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        pair = F.split_templates(args.effect, project=args.project or "split")
+        for name, data in pair.items():
+            fp = out_dir / f"tree-{name}.yaml"
+            yamlite.dump(data, str(fp))
+            print(f"wrote {fp}")
+        return 0
     elif args.type == "auto":
         case_type = (getattr(args, "case", None) or "").strip().lower()
         if case_type not in ("procedure", "mechanism"):
@@ -778,8 +801,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("tree")
     s.set_defaults(func=_cmd_show)
 
-    s = sub.add_parser("prioritize", help="rank experiments by the minimal-order rule")
-    s.add_argument("tree")
+    s = sub.add_parser("prioritize", help="rank experiments by the minimal-order rule (one or several trees: merged by VOI/cost)")
+    s.add_argument("tree", nargs="+")
     s.add_argument("--top", type=int, default=None)
     s.add_argument("--report", default=None, help="write a markdown report to this path")
     s.add_argument("--title", default=None)
@@ -956,12 +979,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(func=_cmd_fishbone)
 
     s = sub.add_parser("template", help="starter tree templates (fishbone / fastest / auto)")
-    s.add_argument("--type", default="fishbone", choices=["fishbone", "fastest", "auto"])
+    s.add_argument("--type", default="fishbone", choices=["fishbone", "fastest", "auto", "split"])
     s.add_argument("--case", default=None, choices=["procedure", "mechanism"],
                    help="--type auto: procedure=手順・移管・工程変更型 → fastest, mechanism=処方・材料・物理化学型 → fishbone")
     s.add_argument("--effect", required=True)
     s.add_argument("--project", default=None)
-    s.add_argument("--out", required=True)
+    s.add_argument("--out", required=True, help="split のときは出力ディレクトリ（tree-cause.yaml / tree-fix.yaml）")
     s.set_defaults(func=_cmd_template)
 
     s = sub.add_parser("add-node", help="add a node to the tree (agent-friendly edit)")

@@ -341,3 +341,47 @@ def fastest_template(effect: str, project: str = "fastest") -> dict[str, Any]:
         "threshold_lo": 0.05,
         "nodes": nodes,
     }
+
+
+def split_templates(effect: str, project: str = "split") -> dict[str, dict[str, Any]]:
+    """Two trees: cause (原因追求) and fix (対策). Actions are merged by prioritize across both.
+
+    cause: G0 = AND( PRE , CAUSE )   PRE = AND(4 procedure leaves) , CAUSE = OR(6M + OUT)
+    fix  : F0 = OR( F_proc , F_mat , F_env , OUT_FIX )
+    """
+    full = fastest_template(effect, project=project)
+    nodes = full["nodes"]
+    by_id = {n["id"]: n for n in nodes}
+
+    cause_nodes = [dict(n) for n in nodes if n["id"] in
+                   {"G0", "PRE", "P_meas", "P_record", "P_hear", "P_split", "CAUSE", "FIX", "F_proc", "F_mat", "F_env", "OUT_FIX"}]
+    # drop FIX branch from the cause tree
+    cause_nodes = [n for n in cause_nodes if n["id"] not in {"FIX", "F_proc", "F_mat", "F_env", "OUT_FIX"}]
+    # 6M gates + their children
+    for n in nodes:
+        if n["id"].startswith("G_") or n["id"].startswith("H_") or n["id"].startswith("OUT_"):
+            if n["id"].startswith("OUT_FIX"):
+                continue
+            cause_nodes.append(dict(n))
+
+    cause = {
+        "project": f"{project}-cause",
+        "goal": {"id": "G0", "claim": effect, "kpi": "", "voi_value_units_per_nat": 30},
+        "cost_unit": full["cost_unit"], "leak": 0.0, "threshold_hi": 0.95, "threshold_lo": 0.05,
+        "nodes": cause_nodes,
+    }
+
+    fix_nodes = [
+        {"id": "F0", "kind": "question", "logic": "OR", "claim": f"対策: {effect}"},
+        dict(by_id["F_proc"], parent="F0"),
+        dict(by_id["F_mat"], parent="F0"),
+        dict(by_id["F_env"], parent="F0"),
+        dict(by_id["OUT_FIX"], parent="F0"),
+    ]
+    fix = {
+        "project": f"{project}-fix",
+        "goal": {"id": "F0", "claim": f"対策: {effect}", "kpi": "", "voi_value_units_per_nat": 30},
+        "cost_unit": full["cost_unit"], "leak": 0.0, "threshold_hi": 0.95, "threshold_lo": 0.05,
+        "nodes": fix_nodes,
+    }
+    return {"cause": cause, "fix": fix}

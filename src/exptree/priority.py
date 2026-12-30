@@ -250,3 +250,25 @@ def report_markdown(tree: Tree, result: dict[str, Any], title: str = "") -> str:
     if warnings:
         lines += ["## 警告", ""] + [f"- {w}" for w in warnings] + [""]
     return "\n".join(lines)
+
+
+def merged_ranking(trees: dict[str, "Tree"]) -> list[dict[str, Any]]:
+    """Rank open leaves across several trees by VOI per cost (cause tree + fix tree)."""
+    rows: list[dict[str, Any]] = []
+    for label, t in trees.items():
+        for r in t.ranking():
+            r = dict(r)
+            r["tree"] = label
+            r["key"] = float(r.get("score") or 0.0)
+            rows.append(r)
+    rows.sort(key=lambda r: r["key"])
+    return rows
+
+
+def format_merged(rows: list[dict[str, Any]], top: int | None = None) -> str:
+    out = ["（ツリー横断の並び: score = C/p 昇順。ツリー内の順序は DP の最小順）",
+           " #  tree   node            p   cost    score   VOI   claim"]
+    for i, r in enumerate(rows[: (top or len(rows))], 1):
+        out.append(f"{i:>2}  {r['tree']:<6} {r['node_id']:<14} {r['p']:.2f} {float(r['cost']):>6.1f} "
+                   f"{r['key']:>8.2f} {float(r.get('voi') or 0):>5.3f}  {str(r.get('claim'))[:40]}")
+    return "\n".join(out)
