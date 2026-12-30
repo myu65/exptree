@@ -49,7 +49,17 @@ def _decidable(node) -> bool:
     return not (node.feasible is not None and float(node.feasible) < 0.2)
 
 
+_CAT_JA = {"man": "人", "machine": "設備", "material": "原料", "method": "方法",
+           "measurement": "測定", "environment": "環境", "outside": "想定外"}
+
+
 def build(tree: Tree) -> dict[str, Any]:
+    """Concept-binary decision tree (shape A).
+
+    - 事実確認: chain of checks (AND)
+    - 原因確認 / 対策: split by concept (6M tag) with balanced binary questions, then a short
+      chain inside each concept group. Yes = 確定して次の系列へ, No = 次の候補へ.
+    """
     rows = {r["node_id"]: r for r in tree.ranking()}
     nodes: dict[str, dict[str, Any]] = {}
 
@@ -57,53 +67,99 @@ def build(tree: Tree) -> dict[str, Any]:
         nodes[cid] = {"id": cid, "kind": "conclusion", "series": series, "text": text}
         return cid
 
-    # collect decidable leaves per series, priority order
+    def _cat(nid: str) -> str:
+        n = tree.nodes[nid]
+        for t in n.tags:
+            if t in _CAT_JA:
+                return _CAT_JA[t]
+        return "その他"
+
     per: dict[str, list[str]] = {"PRE": [], "CAUSE": [], "FIX": []}
     for nid, n in tree.nodes.items():
         if not n.is_leaf or not _decidable(n):
             continue
-        s = _series_of(tree, nid)
-        if s in per:
-            per[s].append(nid)
-    for s in per:
-        per[s].sort(key=lambda k: (0 if (tree.nodes[k].experiment_ids or tree.nodes[k].needs) else 1,
-                                   float(rows.get(k, {}).get("score", 1e9) or 1e9)))
+        s_ = _series_of(tree, nid)
+        if s_ in per:
+            per[s_].append(nid)
+    for s_ in per:
+        per[s_].sort(key=lambda k: (0 if (tree.nodes[k].experiment_ids or tree.nodes[k].needs) else 1,
+                                    float(rows.get(k, {}).get("score", 1e9) or 1e9)))
 
-    # build from the last series backwards so "Yes" can point to the next series' first action
-    next_yes: str | None = concl("T_done", "対策が決まった → 完了", "対策")
-    next_series_name = ""
-    firsts: dict[str, str | None] = {}
-    for name, key, logic in reversed(_SERIES):
-        ids = per[key]
-        if not ids:
-            firsts[key] = next_yes
-            continue
-        # terminals
-        if logic == "AND":
-            term_no = concl(f"T_{key}_no", f"{name}の前提が崩れている → 事実を確認し直す（樹外）", name)
-            term_end = concl(f"T_{key}_none", "該当なし", name) if False else None
-        else:
-            term_no = concl(f"T_{key}_none", "該当なし → 樹外（範囲を広げる）", name)
-            term_end = None
+    def _action(leaf_id: str, series: str, yes: str, no: str, yes_label: str = "Yes", no_label: str = "No") -> str:
+        n = tree.nodes[leaf_id]
+        aid = f"A_{leaf_id}"
+        nodes[aid] = {"id": aid, "kind": "action", "series": series, "leaf": leaf_id,
+                      "text": str(n.claim).rstrip("。"), "falsification": n.falsification,
+                      "cost": rows.get(leaf_id, {}).get("cost"), "yes": yes, "no": no,
+                      "yes_label": yes_label, "no_label": no_label}
+        return aid
+
+    done = concl("T_done", "対策が決まった → 完了", "対策")
+    out_cause = concl("T_cause_none", "該当なし → 樹外（範囲を広げる）", "原因確認")
+    out_fix = concl("T_fix_none", "該当なし → 樹外（別の対策を検討）", "対策")
+    broken = concl("T_pre_no", "事実確認の前提が崩れている → 事実を確認し直す（樹外）", "事実確認")
+
+    # --- FIX: concept groups -> balanced binary tree of concept questions
+    def group_chain(ids: list[str], series: str, yes_target: str, none_target: str,
+                    yes_label: str, none_label: str) -> str:
         prev: str | None = None
-        for leaf_id in reversed(ids):
-            n = tree.nodes[leaf_id]
-            aid = f"A_{leaf_id}"
-            text = str(n.claim).rstrip("。")
-            if logic == "AND":
-                yes = prev or next_yes
-                no = term_no
-            else:
-                yes = next_yes
-                no = prev or term_no
-            nodes[aid] = {"id": aid, "kind": "action", "series": name, "leaf": leaf_id,
-                          "text": text, "falsification": n.falsification,
-                          "cost": rows.get(leaf_id, {}).get("cost"), "yes": yes, "no": no}
-            prev = aid
-        firsts[key] = prev
-        next_yes = prev
+        for leaf in reversed(ids):
+            prev = _action(leaf, series, yes=yes_target, no=prev or none_target,
+                           yes_label=yes_label, no_label=none_label)
+        return prev  # type: ignore[return-value]
 
-    root = firsts.get("PRE") or firsts.get("CAUSE") or firsts.get("FIX")
+    def concept_tree(groups: list[list[str]], series: str, yes_target: str, none_target: str,
+                     q_fmt: str, yes_label: str) -> str:
+        if len(groups) == 1:
+            return group_chain(groups[0], series, yes_target, none_target, yes_label, "No")
+
+        def labels(gs: list[list[str]]) -> str:
+            out: list[str] = []
+            for g in gs:
+                c = _cat(g[0])
+                if c not in out:
+                    out.append(c)
+            return "・".join(out)
+
+        def split(gs: list[list[str]]) -> str:
+            if len(gs) == 1:
+                return group_chain(gs[0], series, yes_target, none_target, yes_label, "No")
+            mid = len(gs) // 2
+            left = split(gs[:mid])
+            right = split(gs[mid:])
+            qid = f"Q_{series}_{len(nodes)}"
+            nodes[qid] = {"id": qid, "kind": "action", "series": series, "leaf": "",
+                          "text": q_fmt.format(labels(gs[:mid])), "falsification": "",
+                          "cost": None, "yes": left, "no": right,
+                          "yes_label": "Yes", "no_label": "No"}
+            return qid
+
+        return split(groups)
+
+    fix_groups: list[list[str]] = []
+    seen_cat: dict[str, list[str]] = {}
+    for lid in per["FIX"]:
+        seen_cat.setdefault(_cat(lid), []).append(lid)
+    fix_groups = list(seen_cat.values())
+    fix_root = concept_tree(fix_groups, "対策", yes_target=done, none_target=out_fix,
+                            q_fmt="対策は「{}」系が有力か？", yes_label="Yes（対策確定）") if fix_groups else done
+
+    cause_groups: list[list[str]] = []
+    seen_cat = {}
+    for lid in per["CAUSE"]:
+        seen_cat.setdefault(_cat(lid), []).append(lid)
+    cause_groups = list(seen_cat.values())
+    cause_root = concept_tree(cause_groups, "原因確認", yes_target=fix_root, none_target=out_cause,
+                              q_fmt="原因は「{}」系が有力か？", yes_label="Yes（原因確定）") if cause_groups else fix_root
+
+    # --- PRE: chain (AND)
+    pre_root: str | None = None
+    prev: str | None = None
+    for leaf in reversed(per["PRE"]):
+        prev = _action(leaf, "事実確認", yes=prev or cause_root, no=broken)
+    pre_root = prev
+
+    root = pre_root or cause_root or fix_root
     return {"project": tree.name, "goal": tree.goal.get("claim", ""), "root": root, "nodes": nodes}
 
 
@@ -112,23 +168,52 @@ def _short(text: str, n: int = 26) -> str:
     return t if len(t) <= n else t[: n - 1] + "…"
 
 
-def render_text(d: dict[str, Any]) -> str:
-    lines: list[str] = [f"■ {d.get('project', '')}", f"目標: {d.get('goal', '')}", ""]
+def _order(d: dict[str, Any]) -> list[str]:
+    nodes = d["nodes"]
+    order: list[str] = []
     seen: set[str] = set()
 
-    def walk(nid: str | None, prefix: str, label: str, depth: int) -> None:
-        if not nid or nid in seen or depth > 40:
+    def walk(nid: str | None) -> None:
+        if not nid or nid in seen:
             return
         seen.add(nid)
-        n = d["nodes"][nid]
-        if n["kind"] == "conclusion":
-            lines.append(f"{prefix}{label}→ 【{n['text']}】")
+        n = nodes[nid]
+        if n["kind"] != "action":
             return
-        lines.append(f"{prefix}{label}[{n['series']}] {_short(n['text'], 40)}？")
-        walk(n.get("yes"), prefix + "  ", "Yes → ", depth + 1)
-        walk(n.get("no"), prefix + "  ", "No  → ", depth + 1)
+        order.append(nid)
+        walk(n.get("yes"))
+        walk(n.get("no"))
 
-    walk(d.get("root"), "", "", 0)
+    walk(d.get("root"))
+    return order
+
+
+def render_text(d: dict[str, Any]) -> str:
+    nodes = d["nodes"]
+    order = _order(d)
+    num = {nid: i for i, nid in enumerate(order, 1)}
+    printed: set[str] = set()
+    lines: list[str] = [f"■ {d.get('project', '')}", f"目標: {d.get('goal', '')}", ""]
+
+    def show(nid: str | None, prefix: str, label: str, depth: int) -> None:
+        if not nid or depth > 40:
+            return
+        n = nodes.get(nid)
+        if not n:
+            return
+        if n["kind"] == "conclusion":
+            lines.append(f"{prefix}{label}【{n['text']}】")
+            return
+        if nid in printed:
+            lines.append(f"{prefix}{label}手順 {num.get(nid, '?')} へ")
+            return
+        printed.add(nid)
+        text = _short(n["text"], 44).rstrip("？?")
+        lines.append(f"{prefix}{label}[{n['series']}] {text}？")
+        show(n.get("yes"), prefix + "  ", f"{n.get('yes_label', 'Yes')} → ", depth + 1)
+        show(n.get("no"), prefix + "  ", f"{n.get('no_label', 'No')} → ", depth + 1)
+
+    show(d.get("root"), "", "", 0)
     return "\n".join(lines)
 
 
