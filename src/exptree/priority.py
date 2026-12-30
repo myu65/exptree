@@ -23,8 +23,10 @@ def prioritize(tree: Tree) -> dict[str, Any]:
     # so the myopic per-step comparison is only informational.)
     from .tree import entropy as _H
     total_voi_value = (_H(tree.root_prob()) * scale) if scale is not None else None
+    rp = tree.root_prob()
+    nearly_decided = rp >= tree.threshold_hi or rp <= tree.threshold_lo or rp >= 0.8 or rp <= 0.2
     lean_stop = bool(scale is not None and total_voi_value is not None
-                     and total_voi_value < res.cost and stop is None)
+                     and total_voi_value < res.cost and stop is None and nearly_decided)
     return {
         "order": rows,
         "expected_cost": res.cost,
@@ -201,6 +203,8 @@ def format_ranking(result: dict[str, Any], top: int | None = None) -> str:
     lines.append(f"root P = {result['root_p']:.3f} / expected cost = {result['expected_cost']:.2f} units")
     lines.append("")
     lines.append("(順序は DP の最小順。score 列は参考値で、score 昇順のソートではない)")
+    if rows and rows[0]["p"] < 0.10:
+        lines.append(f"注意: 先頭の葉 {rows[0]['node_id']} は prior={rows[0]['p']:.2f} と低い（安いだけで選ばれていないか、prior の根拠を見直す）")
     lines.append(f"{'#':>2}  {'node':<5} {'P':>5} {'cost':>6} {'C/p or C/(1-p)':>15} {'VOI(nat)':>9}  claim")
     for r in rows:
         lines.append(

@@ -46,7 +46,7 @@ _QUESTIONS = {
 }
 
 
-def review_tree(tree: Tree) -> dict[str, Any]:
+def review_tree(tree: Tree, round_no: int | None = None) -> dict[str, Any]:
     findings = L.lint_tree(tree)
     cov = tree.coverage()
     extra: list[dict[str, Any]] = []
@@ -63,6 +63,10 @@ def review_tree(tree: Tree) -> dict[str, Any]:
         p = 1 if code in _PASS1 else 2 if code in _PASS2 else 3 if code in _PASS3 else 1
         passes[p].append({"node": f.get("node", "-"), "code": code, "level": f.get("level", "warn"),
                           "message": f.get("message", ""), "question": _QUESTIONS.get(code, "")})
+    if round_no in (1, 2, 3):
+        keep = {round_no: passes[round_no]}
+        return {"passes": keep, "counts": {k: len(v) for k, v in keep.items()},
+                "total": sum(len(v) for v in keep.values())}
     return {"passes": passes, "counts": {k: len(v) for k, v in passes.items()},
             "total": sum(len(v) for v in passes.values())}
 
@@ -76,6 +80,8 @@ def format_review(res: dict[str, Any], round_no: int | None = None) -> str:
         lines.append(f"ツリーレビュー 第{round_no}回: 指摘 {res['total']} 件 "
                      f"(P1={res['counts'][1]} P2={res['counts'][2]} P3={res['counts'][3]})")
     for p in (1, 2, 3):
+        if p not in res["passes"]:
+            continue
         items = res["passes"][p]
         lines.append("")
         lines.append(f"## {titles[p]} — {len(items)} 件")
@@ -86,7 +92,8 @@ def format_review(res: dict[str, Any], round_no: int | None = None) -> str:
             if it["question"]:
                 lines.append(f"      ? {it['question']}")
     lines.append("")
-    lines.append("→ 各指摘に答えて tree.yaml を直し、もう一度 review を回す（1回のループで3回）。")
+    lines.append("→ 各指摘に答えて tree.yaml を直し、次の round の観点で review を回す（1回のループで3回）。"
+                 " round 1=分解 / round 2=検証可能性 / round 3=重み の順に --round 1,2,3 で呼ぶ。")
     return "\n".join(lines)
 
 

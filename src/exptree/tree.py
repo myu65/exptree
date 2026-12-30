@@ -72,6 +72,7 @@ class Node:
     same_object: bool = False      # AND gate: all children must be evidenced on the same object/formulation
     feasible: float | None = None  # 0..1: probability that the experiment can be run now (None = 1.0)
     blocker: str = ""              # why it cannot be run now (e.g. "AFM-IR 装置なし / 外注3週間")
+    needs: list[str] = field(default_factory=list)   # equipment / measurements this test requires
 
     @property
     def is_leaf(self) -> bool:
@@ -112,6 +113,8 @@ class Node:
             d["feasible"] = self.feasible
         if self.blocker:
             d["blocker"] = self.blocker
+        if self.needs:
+            d["needs"] = list(self.needs)
         if self.outside:
             d["outside"] = True
         if self.parent:
@@ -139,7 +142,8 @@ class Tree:
                  leak: float = 0.0, threshold_hi: float = 0.95, threshold_lo: float = 0.05,
                  goal: dict[str, Any] | None = None, name: str = "",
                  experiments: dict[str, Any] | None = None, layers: dict[str, str] | None = None,
-                 resources: dict[str, float] | None = None, deadline_days: float | None = None):
+                 resources: dict[str, float] | None = None, deadline_days: float | None = None,
+                 equipment: list[str] | None = None):
         self.nodes = nodes
         self.root_id = root_id
         self.cost_unit = dict(DEFAULT_COST_UNIT if cost_unit is None else cost_unit)
@@ -152,6 +156,7 @@ class Tree:
         self.layers: dict[str, str] = dict(layers or {})   # e.g. {"tech": "R", "practical": "P", "assurance": "A"}
         self.resources: dict[str, float] = dict(resources or {})   # capacity per resource, e.g. {"wet_slot": 6}
         self.deadline_days: float | None = (float(deadline_days) if deadline_days is not None else None)
+        self.equipment: list[str] = list(equipment or [])   # available equipment / measurements
 
     # ------------------------------------------------------------ load/save
 
@@ -185,6 +190,7 @@ class Tree:
                 same_object=bool(raw.get("same_object", False)),
                 feasible=(float(raw["feasible"]) if raw.get("feasible") is not None else None),
                 blocker=str(raw.get("blocker", "") or ""),
+                needs=list(raw.get("needs") or []),
             )
             nodes[nid] = node
         for node in nodes.values():
@@ -211,6 +217,7 @@ class Tree:
             layers=({str(k): str(v) for k, v in (data.get("layers") or {}).items()} or None),
             resources=({str(k): float(v) for k, v in (data.get("resources") or {}).items()} or None),
             deadline_days=(float(data["deadline_days"]) if data.get("deadline_days") is not None else None),
+            equipment=list(data.get("equipment") or []),
         )
 
     @classmethod
@@ -232,6 +239,7 @@ class Tree:
             "threshold_lo": self.threshold_lo,
             "resources": self.resources,
             "deadline_days": self.deadline_days,
+            "equipment": self.equipment,
             "nodes": [self.nodes[nid].to_dict() for nid in self._dfs_order()],
         }
 

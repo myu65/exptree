@@ -49,6 +49,11 @@ def lint_tree(tree: Tree) -> list[dict[str, Any]]:
             if n.requires and n.status == "supported" and any(
                     (tree.nodes.get(r) is None or tree.nodes[r].status != "supported") for r in n.requires):
                 add("warn", nid, "requires_unmet", "前提（requires）が未解決のまま supported になっている")
+            if n.needs and tree.equipment:
+                missing = [x for x in n.needs if x not in tree.equipment]
+                if missing:
+                    add("warn", nid, "needs_unavailable",
+                        "この葉が必要とする装置・測定が lab にない: " + ", ".join(missing) + "（feasible/blocker を書く）")
             if n.feasible is not None and n.feasible < 1.0 and not n.blocker:
                 add("warn", nid, "feasible_without_reason", "実施不可にしているが理由（blocker）が無い")
             if n.blocker and (n.feasible is None or n.feasible >= 1.0):

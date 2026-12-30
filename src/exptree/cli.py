@@ -76,8 +76,25 @@ def _cmd_whatif(args: argparse.Namespace) -> int:
     return 0
 
 
+def _parse_obs(text: str) -> list[dict]:
+    out = []
+    for part in (text or "").split(";"):
+        part = part.strip()
+        if not part:
+            continue
+        if "=" in part:
+            k, v = part.split("=", 1)
+            out.append({"property": k.strip(), "value": v.strip()})
+        else:
+            out.append({"property": part, "value": ""})
+    return out
+
+
 def _cmd_update(args: argparse.Namespace) -> int:
     tree = Tree.load(args.tree)
+    obs = _parse_obs(getattr(args, "obs", "") or "")
+    if not obs and not args.note:
+        print("注意: 観測値（--obs）もメモ（--note）も無い更新 — 空応答なら update しない", file=sys.stderr)
     if args.outcome:
         out = tree.apply_outcome(args.node, args.outcome, se=args.se, sp=args.sp)
     elif args.lr is not None:
@@ -101,6 +118,7 @@ def _cmd_update(args: argparse.Namespace) -> int:
             project=Path(args.tree).resolve().parent.name,
             hypothesis_ids=[args.node],
             design=args.outcome and f"outcome={args.outcome}" or "lr update",
+            measurements=obs or None,
             verdict=out["status"],
             lr=out.get("lr", args.lr),
             note=args.note,
@@ -211,11 +229,33 @@ def _parse_lr_range(text: str) -> tuple[float, float | None]:
     return float(t), None
 
 
+def _cmd_lab(args: argparse.Namespace) -> int:
+    tree = Tree.load(args.tree)
+    eq = tree.equipment
+    print("ラボの設備・可能な測定:" if eq else "（tree に equipment が書かれていない）")
+    for e in eq:
+        print("  -", e)
+    if eq:
+        blocked = []
+        for n in tree.iter_nodes():
+            if n.is_leaf and n.needs:
+                miss = [x for x in n.needs if x not in eq]
+                if miss:
+                    blocked.append((n.id, miss))
+        if blocked:
+            print("\n装置が無く実施できない葉:")
+            for nid, miss in blocked:
+                print(f"  - {nid}: 必要 {', '.join(miss)}")
+        else:
+            print("\n装置の不足で止まる葉はない")
+    return 0
+
+
 def _cmd_review(args: argparse.Namespace) -> int:
     from . import review as R
 
     tree = Tree.load(args.tree)
-    res = R.review_tree(tree)
+    res = R.review_tree(tree, round_no=(args.round or None))
     print(R.format_review(res, round_no=args.round or None))
     if args.record and args.ledger:
         R.record_review(args.ledger, res, args.round or 1)
@@ -737,6 +777,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--save", action="store_true")
     s.add_argument("--ledger", default=None, help="also append this result to the ledger JSONL")
     s.add_argument("--note", default="")
+    s.add_argument("--obs", default="", help="観測値: \"haze=3.97; sd=0.1\" 形式（; 区切り）")
     s.set_defaults(func=_cmd_update)
 
     s = sub.add_parser("advise", help="recommend the next action after an inconclusive result")
@@ -802,6 +843,10 @@ def build_parser() -> argparse.ArgumentParser:
     p2.add_argument("uri")
     p2.add_argument("--root", default="data/blobs")
     p2.set_defaults(func=_cmd_blob)
+
+    s = sub.add_parser("lab", help="show available equipment and leaves that cannot be run")
+    s.add_argument("tree")
+    s.set_defaults(func=_cmd_lab)
 
     s = sub.add_parser("review", help="3-pass tree review (decomposition / testability / weights)")
     s.add_argument("tree")
