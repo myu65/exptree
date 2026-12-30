@@ -49,6 +49,12 @@ def lint_tree(tree: Tree) -> list[dict[str, Any]]:
             if n.requires and n.status == "supported" and any(
                     (tree.nodes.get(r) is None or tree.nodes[r].status != "supported") for r in n.requires):
                 add("warn", nid, "requires_unmet", "前提（requires）が未解決のまま supported になっている")
+            if n.feasible is not None and n.feasible < 1.0 and not n.blocker:
+                add("warn", nid, "feasible_without_reason", "実施不可にしているが理由（blocker）が無い")
+            if n.blocker and (n.feasible is None or n.feasible >= 1.0):
+                add("info", nid, "blocker_but_feasible", "blocker があるのに feasible が 1.0（0 にするか削除）")
+            if n.prior is not None and not n.rationale:
+                add("info", nid, "prior_without_rationale", "prior の根拠（rationale）が空 — なぜその確率か書く")
             if n.relation == "surrogate" and n.status == "supported":
                 add("warn", nid, "surrogate_supported",
                     "代理指標（surrogate）が supported になっている — KPI で確認する実験をセットにする")

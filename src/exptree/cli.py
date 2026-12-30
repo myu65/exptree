@@ -25,6 +25,8 @@ def _cmd_show(args: argparse.Namespace) -> int:
             depth += 1
             p = tree.nodes[p].parent
         tag = f"[{n.logic}]" if n.logic else f"cost={n.cost.weighted(tree.cost_unit):.2f}"
+        if n.is_leaf and (n.feasible is not None and n.feasible < 1.0):
+            tag += f" 実施不可({n.feasible:.2f}): {n.blocker or '理由未記入'}"
         print(f"{'  ' * depth}{nid:<5} P={tree.prob(nid):.2f} {tag:<10} {n.claim}")
     print()
     print(tree.mermaid())
@@ -207,6 +209,18 @@ def _parse_lr_range(text: str) -> tuple[float, float | None]:
             a, b = t.split(sep, 1)
             return float(a), float(b)
     return float(t), None
+
+
+def _cmd_review(args: argparse.Namespace) -> int:
+    from . import review as R
+
+    tree = Tree.load(args.tree)
+    res = R.review_tree(tree)
+    print(R.format_review(res, round_no=args.round or None))
+    if args.record and args.ledger:
+        R.record_review(args.ledger, res, args.round or 1)
+        print(f"recorded review round {args.round or 1} in {args.ledger}")
+    return 0
 
 
 def _cmd_plan(args: argparse.Namespace) -> int:
@@ -788,6 +802,13 @@ def build_parser() -> argparse.ArgumentParser:
     p2.add_argument("uri")
     p2.add_argument("--root", default="data/blobs")
     p2.set_defaults(func=_cmd_blob)
+
+    s = sub.add_parser("review", help="3-pass tree review (decomposition / testability / weights)")
+    s.add_argument("tree")
+    s.add_argument("--round", type=int, default=0)
+    s.add_argument("--record", action="store_true")
+    s.add_argument("--ledger", default=None)
+    s.set_defaults(func=_cmd_review)
 
     s = sub.add_parser("plan", help="deadline-aware + resource-aware plan along the minimal order")
     s.add_argument("tree")

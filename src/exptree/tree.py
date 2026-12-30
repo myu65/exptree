@@ -70,6 +70,8 @@ class Node:
     scope: str = ""                # "" | within_lot | between_lot | ... (applicability scope, Q30)
     resource: dict[str, float] = field(default_factory=dict)   # resource consumption e.g. {"wet_slot": 2}
     same_object: bool = False      # AND gate: all children must be evidenced on the same object/formulation
+    feasible: float | None = None  # 0..1: probability that the experiment can be run now (None = 1.0)
+    blocker: str = ""              # why it cannot be run now (e.g. "AFM-IR 装置なし / 外注3週間")
 
     @property
     def is_leaf(self) -> bool:
@@ -106,6 +108,10 @@ class Node:
             d["resource"] = dict(self.resource)
         if self.same_object:
             d["same_object"] = True
+        if self.feasible is not None:
+            d["feasible"] = self.feasible
+        if self.blocker:
+            d["blocker"] = self.blocker
         if self.outside:
             d["outside"] = True
         if self.parent:
@@ -177,6 +183,8 @@ class Tree:
                 scope=str(raw.get("scope", "") or ""),
                 resource={str(k): float(v) for k, v in (raw.get("resource") or {}).items()},
                 same_object=bool(raw.get("same_object", False)),
+                feasible=(float(raw["feasible"]) if raw.get("feasible") is not None else None),
+                blocker=str(raw.get("blocker", "") or ""),
             )
             nodes[nid] = node
         for node in nodes.values():
@@ -487,6 +495,12 @@ class Tree:
                 elif all(s == "refuted" for s in st):
                     node.status = "refuted"
 
+    def feasibility(self, node: "Node") -> float:
+        """Probability that this experiment can actually be run now (0..1)."""
+        if node.feasible is None:
+            return 1.0
+        return max(0.0, min(1.0, float(node.feasible)))
+
     def leaf_cost(self, node: "Node") -> float:
         """Cost of a leaf in cost units. If the leaf references experiments (Q21),
         the experiment cost is split equally across the hypotheses it tests, so a
@@ -500,8 +514,8 @@ class Tree:
                 share = max(1, len(getattr(e, "tests", []) or []))
                 tot += float(getattr(e, "cost", 0.0)) / share
             if tot > 0:
-                return tot
-        return node.cost.weighted(self.cost_unit)
+                return tot / max(0.05, self.feasibility(node))
+        return node.cost.weighted(self.cost_unit) / max(0.05, self.feasibility(node))
 
     def broaden_signals(self) -> list[dict[str, Any]]:
         """Early signals that the hypothesis space should be widened (docs/28).
