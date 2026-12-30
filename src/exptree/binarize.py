@@ -64,6 +64,24 @@ def binarize(tree: Tree, *, drop_undecidable: bool = False) -> Tree:
                     out_c.append(x)
         return out_c
 
+    _SERIES = {"PRE": ("事実確認", 0), "CAUSE": ("原因確認", 1), "FIX": ("対策", 2)}
+
+    def _series(nid: str) -> tuple[str, int]:
+        cur = nid
+        while tree.nodes[cur].parent and tree.nodes[cur].parent != tree.root_id:
+            cur = tree.nodes[cur].parent
+        key = cur
+        if key in _SERIES:
+            return _SERIES[key]
+        # fallback: id prefixes
+        if nid.startswith("P_"):
+            return _SERIES["PRE"]
+        if nid.startswith("F_") or nid.startswith("OUT_FIX"):
+            return _SERIES["FIX"]
+        if nid.startswith(("G_", "H_", "OUT_")):
+            return _SERIES["CAUSE"]
+        return ("", 9)
+
     def _actionable(nid: str) -> bool:
         n = tree.nodes[nid]
         if n.is_leaf:
@@ -102,7 +120,8 @@ def binarize(tree: Tree, *, drop_undecidable: bool = False) -> Tree:
         if not kids:
             return None
         # decidable first (by priority), undecidable pushed to the bottom
-        kids.sort(key=lambda k: (0 if _has_decidable(k) else 1,
+        kids.sort(key=lambda k: (_series(k)[1],
+                                 0 if _has_decidable(k) else 1,
                                  0 if _actionable(k) else 1,
                                  _prio(k)))
         if len(kids) == 1:
@@ -130,11 +149,19 @@ def binarize(tree: Tree, *, drop_undecidable: bool = False) -> Tree:
                     break
                 sid = _new_id(nid)
                 rest_ids = kids[idx + 1:]
-                concepts: list[str] = []
+                sers: list[str] = []
                 for k in rest_ids:
-                    for c in _concepts(k):
-                        if c not in concepts:
-                            concepts.append(c)
+                    sn = _series(k)[0]
+                    if sn and sn not in sers:
+                        sers.append(sn)
+                concepts: list[str] = []
+                if len(sers) > 1:
+                    concepts = sers          # mixed series -> name the series
+                else:
+                    for k in rest_ids:
+                        for c in _concepts(k):
+                            if c not in concepts:
+                                concepts.append(c)
                 head = "・".join(concepts[:3]) if concepts else "他"
                 more = f" 他{len(rest_ids)}件"
                 out[sid] = {"id": sid, "claim": f"残り（{head}）{more}", "kind": n.kind,

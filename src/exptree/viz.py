@@ -44,28 +44,44 @@ def _wrap(text: str, width: int = 15, max_lines: int = 2) -> list[str]:
     return lines
 
 
-def _layout(tree: Tree) -> tuple[dict[str, tuple[float, float, int]], float, float]:
-    """Left-to-right layout: depth on x, leaves stacked on y."""
+def _layout(tree: Tree, direction: str = "tb") -> tuple[dict[str, tuple[float, float, int]], float, float]:
+    """Layout: direction='tb' (root on top, leaves stacked in columns) or 'lr' (root left)."""
     pos: dict[str, tuple[float, float, int]] = {}
-    next_y = [0.0]
     max_depth = [0]
+    if direction == "lr":
+        next_y = [0.0]
+
+        def dfs_lr(nid: str, depth: int) -> float:
+            node = tree.nodes[nid]
+            max_depth[0] = max(max_depth[0], depth)
+            if not node.children:
+                y = next_y[0]
+                next_y[0] += BOX_H + V_GAP
+            else:
+                ys = [dfs_lr(c, depth + 1) for c in node.children]
+                y = (min(ys) + max(ys)) / 2.0
+            pos[nid] = (depth * (BOX_W + H_GAP) + MARGIN, y, depth)
+            return y
+
+        dfs_lr(tree.root_id, 0)
+        return pos, (max_depth[0] + 1) * (BOX_W + H_GAP) + MARGIN, next_y[0] + MARGIN * 2
+
+    next_x = [0.0]
 
     def dfs(nid: str, depth: int) -> float:
         node = tree.nodes[nid]
         max_depth[0] = max(max_depth[0], depth)
         if not node.children:
-            y = next_y[0]
-            next_y[0] += BOX_H + V_GAP
+            x = next_x[0]
+            next_x[0] += BOX_W + H_GAP
         else:
-            ys = [dfs(c, depth + 1) for c in node.children]
-            y = (min(ys) + max(ys)) / 2.0
-        pos[nid] = (depth * (BOX_W + H_GAP) + MARGIN, y, depth)
-        return y
+            xs = [dfs(c, depth + 1) for c in node.children]
+            x = (min(xs) + max(xs)) / 2.0
+        pos[nid] = (x, depth * (BOX_H + V_GAP) + MARGIN, depth)
+        return x
 
     dfs(tree.root_id, 0)
-    width = (max_depth[0] + 1) * (BOX_W + H_GAP) + MARGIN
-    height = next_y[0] + MARGIN * 2
-    return pos, width, height
+    return pos, next_x[0] + MARGIN, (max_depth[0] + 1) * (BOX_H + V_GAP) + MARGIN
 
 
 def _shade(hex_color: str, p: float) -> str:
@@ -80,8 +96,8 @@ def _shade(hex_color: str, p: float) -> str:
 
 
 def tree_to_svg(tree: Tree, *, title: str | None = None, show_rank: bool = True,
-                next_id: str | None = None, heat: bool = True) -> str:
-    pos, width, height = _layout(tree)
+                next_id: str | None = None, heat: bool = True, direction: str = "tb") -> str:
+    pos, width, height = _layout(tree, direction)
     ranking = {r["node_id"]: r["rank"] for r in tree.ranking()}
     parts: list[str] = []
     parts.append(
@@ -94,14 +110,21 @@ def tree_to_svg(tree: Tree, *, title: str | None = None, show_rank: bool = True,
     for nid in tree._dfs_order():
         node = tree.nodes[nid]
         px, py, _ = pos[nid]
-        cx, cy = px + BOX_W, py + BOX_H / 2
         for ch in node.children:
             chx, chy, _ = pos[ch]
-            tx, ty = chx, chy + BOX_H / 2
-            mid = (cx + tx) / 2
+            if direction == "lr":
+                cx, cy = px + BOX_W, py + BOX_H / 2
+                tx, ty = chx, chy + BOX_H / 2
+                mid = (cx + tx) / 2
+                d = f"M{cx:.1f},{cy:.1f} C{mid:.1f},{cy:.1f} {mid:.1f},{ty:.1f} {tx:.1f},{ty:.1f}"
+            else:
+                cx, cy = px + BOX_W / 2, py + BOX_H
+                tx, ty = chx + BOX_W / 2, chy
+                mid = (cy + ty) / 2
+                d = f"M{cx:.1f},{cy:.1f} C{cx:.1f},{mid:.1f} {tx:.1f},{mid:.1f} {tx:.1f},{ty:.1f}"
             parts.append(
-                f'<path class="edge to-{html.escape(ch)}" data-child="{html.escape(ch)}" d="M{cx:.1f},{cy:.1f} C{mid:.1f},{cy:.1f} '
-                f'{mid:.1f},{ty:.1f} {tx:.1f},{ty:.1f}" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>'
+                f'<path class="edge to-{html.escape(ch)}" data-child="{html.escape(ch)}" d="{d}" '
+                f'fill="none" stroke="#cbd5e1" stroke-width="1.6"/>'
             )
 
     for nid in tree._dfs_order():
@@ -168,11 +191,12 @@ def tree_to_svg(tree: Tree, *, title: str | None = None, show_rank: bool = True,
     return "\n".join(parts)
 
 
-def render_html(tree: Tree, *, title: str | None = None, out: str | Path | None = None) -> str:
+def render_html(tree: Tree, *, title: str | None = None, out: str | Path | None = None,
+                direction: str = "tb") -> str:
     res = P.prioritize(tree)
     cov = tree.coverage()
     nxt = res.get("next")
-    svg = tree_to_svg(tree, title=title, next_id=(nxt["node_id"] if nxt else None))
+    svg = tree_to_svg(tree, title=title, next_id=(nxt["node_id"] if nxt else None), direction=direction)
     if res["stop"]:
         verdict = "結論: " + str(res["stop"])
         vcolor = "#dcfce7"
@@ -299,16 +323,18 @@ def render_html(tree: Tree, *, title: str | None = None, out: str | Path | None 
     const collapsed = new Set();
     let scale = 1.0, baseW = origW, baseH = origH;
     function desc(id) {{ let out = []; (kids[id] || []).forEach(c => {{ out.push(c); out = out.concat(desc(c)); }}); return out; }}
+    const DIR = '{direction}';
     function layout() {{
       const vis = new Set(nodes.filter(g => !g.classList.contains('c-hidden')).map(g => g.dataset.id));
       const pos = {{}}; let slot = 0;
       function place(id) {{
         const vkids = (kids[id] || []).filter(c => vis.has(c));
-        let y;
-        if (!vkids.length) {{ y = slot * LINE; slot++; }}
-        else {{ const ys = vkids.map(place); y = (ys[0] + ys[ys.length - 1]) / 2; }}
-        pos[id] = {{ x: 30 + depth[id] * COL, y: y }};
-        return y;
+        let s;
+        if (!vkids.length) {{ s = slot * LINE; slot++; }}
+        else {{ const ss = vkids.map(place); s = (ss[0] + ss[ss.length - 1]) / 2; }}
+        if (DIR === 'lr') pos[id] = {{ x: 30 + depth[id] * COL, y: s }};
+        else pos[id] = {{ x: s, y: 30 + depth[id] * LINE }};
+        return s;
       }}
       place(rootId);
       return pos;
@@ -366,9 +392,15 @@ def render_html(tree: Tree, *, title: str | None = None, out: str | Path | None 
         const ch = e.dataset.child, pa = parentOf[ch];
         if (!pos[ch] || !pos[pa]) {{ e.classList.add('c-hidden'); return; }}
         e.classList.remove('c-hidden');
-        const px = pos[pa].x + BOX_W, py = pos[pa].y + BOX_H / 2;
-        const tx = pos[ch].x, ty = pos[ch].y + BOX_H / 2, mid = (px + tx) / 2;
-        e.setAttribute('d', 'M' + px + ',' + py + ' C' + mid + ',' + py + ' ' + mid + ',' + ty + ' ' + tx + ',' + ty);
+        if (DIR === 'lr') {{
+          const px = pos[pa].x + BOX_W, py = pos[pa].y + BOX_H / 2;
+          const tx = pos[ch].x, ty = pos[ch].y + BOX_H / 2, mid = (px + tx) / 2;
+          e.setAttribute('d', 'M' + px + ',' + py + ' C' + mid + ',' + py + ' ' + mid + ',' + ty + ' ' + tx + ',' + ty);
+        }} else {{
+          const px = pos[pa].x + BOX_W / 2, py = pos[pa].y + BOX_H;
+          const tx = pos[ch].x + BOX_W / 2, ty = pos[ch].y, mid = (py + ty) / 2;
+          e.setAttribute('d', 'M' + px + ',' + py + ' C' + px + ',' + mid + ' ' + tx + ',' + mid + ' ' + tx + ',' + ty);
+        }}
       }});
       refit(pos);
     }}

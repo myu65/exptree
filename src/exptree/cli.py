@@ -205,7 +205,7 @@ def _cmd_cheminfo(args: argparse.Namespace) -> int:
 def _cmd_viz(args: argparse.Namespace) -> int:
     from . import viz
     tree = Tree.load(args.tree)
-    viz.render_html(tree, title=args.title or tree.name, out=args.out)
+    viz.render_html(tree, title=args.title or tree.name, out=args.out, direction=args.direction)
     print(f"wrote {args.out}")
     return 0
 
@@ -899,6 +899,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("tree")
     s.add_argument("--out", required=True)
     s.add_argument("--title", default=None)
+    s.add_argument("--direction", default="tb", choices=["tb", "lr"], help="tb=上から下（既定）/ lr=左から右")
     s.set_defaults(func=_cmd_viz)
 
     s = sub.add_parser("coverage", help="check hypothesis-space coverage (outside node, 6M tags)")
