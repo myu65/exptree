@@ -202,6 +202,14 @@ def _cmd_cheminfo(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_logic(args: argparse.Namespace) -> int:
+    from . import logic as LG
+    tree = Tree.load(args.tree)
+    LG.render_html(tree, out=args.out, title=args.title or tree.name)
+    print(f"wrote {args.out}")
+    return 0
+
+
 def _cmd_dtree(args: argparse.Namespace) -> int:
     from . import dtree as DT
     tree = Tree.load(args.tree)
@@ -914,6 +922,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--seed", type=int, default=0)
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=_cmd_cheminfo)
+
+    s = sub.add_parser("logic", help="MECE logic tree view (top-down, short labels) as HTML")
+    s.add_argument("tree")
+    s.add_argument("--out", required=True)
+    s.add_argument("--title", default=None)
+    s.set_defaults(func=_cmd_logic)
 
     s = sub.add_parser("dtree", help="decision tree: node = action (check/experiment), edge = Yes/No outcome")
     s.add_argument("tree")
