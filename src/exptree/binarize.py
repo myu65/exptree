@@ -91,30 +91,27 @@ def binarize(tree: Tree, *, drop_undecidable: bool = False) -> Tree:
         d["parent"] = parent
         out[nid] = d
 
-        def fold(ids: list[str]) -> str:
-            if len(ids) == 1:
-                return ids[0]
-            if len(ids) == 2:
-                a, b = ids
-            else:
-                mid = len(ids) // 2
-                a, b = fold(ids[:mid]), fold(ids[mid:])
-            sid = _new_id(nid)
-            out[sid] = {"id": sid, "claim": "その他", "kind": n.kind,
-                        "logic": n.logic or "OR", "status": "open", "parent": parent if False else None}
-            out[a]["parent"] = sid
-            out[b]["parent"] = sid
-            return sid
-
         if len(kids) == 2:
             for k in kids:
                 out[k]["parent"] = nid
         else:
-            mid = len(kids) // 2
-            left = fold(kids[:mid])
-            right = fold(kids[mid:])
-            out[left]["parent"] = nid
-            out[right]["parent"] = nid
+            # sequential: まず候補1を試す -> 反証なら残りへ（どの枝でも「やればどっちか決まる」）
+            prev = nid
+            idx = 0
+            while idx < len(kids) - 1:
+                a = kids[idx]
+                out[a]["parent"] = prev
+                if idx == len(kids) - 2:
+                    out[kids[idx + 1]]["parent"] = prev
+                    break
+                sid = _new_id(nid)
+                names = [str(out[k].get("claim", ""))[:14] for k in kids[idx + 1:]]
+                head = "・".join(names[:2])
+                rest = f" 他{len(names) - 2}件" if len(names) > 2 else ""
+                out[sid] = {"id": sid, "claim": f"残り: {head}{rest}", "kind": n.kind,
+                            "logic": n.logic or "OR", "status": "open", "parent": prev}
+                prev = sid
+                idx += 1
         return nid
 
 
