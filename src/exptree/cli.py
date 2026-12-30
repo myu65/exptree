@@ -202,6 +202,18 @@ def _cmd_cheminfo(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_dtree(args: argparse.Namespace) -> int:
+    from . import dtree as DT
+    tree = Tree.load(args.tree)
+    d = DT.build(tree)
+    if args.out:
+        DT.render_html(d, out=args.out, title=args.title or tree.name)
+        print(f"wrote {args.out}")
+    if args.text or not args.out:
+        print(DT.render_text(d))
+    return 0
+
+
 def _cmd_board(args: argparse.Namespace) -> int:
     from . import board as BD
     tree = Tree.load(args.tree)
@@ -902,6 +914,13 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--seed", type=int, default=0)
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=_cmd_cheminfo)
+
+    s = sub.add_parser("dtree", help="decision tree: node = action (check/experiment), edge = Yes/No outcome")
+    s.add_argument("tree")
+    s.add_argument("--out", default=None)
+    s.add_argument("--text", action="store_true")
+    s.add_argument("--title", default=None)
+    s.set_defaults(func=_cmd_dtree)
 
     s = sub.add_parser("board", help="compact human board (事実確認 / 原因確認 / 対策) as HTML")
     s.add_argument("tree")
